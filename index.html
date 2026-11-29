@@ -975,6 +975,23 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 #vRh .snkWrap{padding:6px;background:linear-gradient(145deg,#ffd23f,#3a3a46 30%,#3a3a46 70%,#ffd23f);box-shadow:0 14px 30px #000c}
 #rhCv{display:block;touch-action:none;border-radius:13px}
 .rhBar button{background:linear-gradient(180deg,#3a3a46,#1f1f28);color:#fff;box-shadow:inset 0 0 0 1.5px #ffd23f66,0 4px 0 #08080e}
+/* ---- boggle ---- */
+#vBg{--g:var(--amber)}
+#vBg .main{background:radial-gradient(70% 45% at 50% 0%,#ffb54733,transparent 70%),repeating-linear-gradient(92deg,#ffffff05 0 2px,transparent 2px 9px),linear-gradient(180deg,#2a1a10,#120a05 75%);gap:12px}
+#vBg .av.me{background:linear-gradient(145deg,#ffd58a,#ff8a3d)}
+#vBg .ring{--rc:#ffb547}
+.bgCur{min-height:34px;font-size:26px;font-weight:900;letter-spacing:3px;color:#ffe9c4;text-shadow:0 2px 0 #0008}
+.bgCur.ok{color:#2fe39a}.bgCur.ko{color:#ff6b6b;animation:mjS .3s}.bgCur.old{color:#ffc93c}
+.bgBoard{--w:min(88vw,calc(100vh - 400px),380px);width:var(--w);height:var(--w);flex:none;position:relative;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:calc(var(--w)*.03);padding:calc(var(--w)*.04);border-radius:22px;background:linear-gradient(145deg,#8a5a33,#4a2a14);box-shadow:inset 0 0 0 3px #c48a4a,inset 0 0 26px #0008,0 14px 30px #000c;touch-action:none;user-select:none}
+.bgBoard b{display:grid;place-items:center;border-radius:18%;font-size:calc(var(--w)*.13);font-weight:900;color:#5a3418;background:linear-gradient(160deg,#fffdf3,#efe3c2 60%,#d9c59a);box-shadow:inset 0 -5px 0 #0002,0 5px 0 #8a6a3c,0 8px 10px #0007;transition:transform .1s,background .1s;position:relative;z-index:1}
+.bgBoard b small{font-size:.45em}
+.bgBoard b.on{background:linear-gradient(160deg,#fff4c8,#ffc93c);color:#3a2600;transform:translateY(3px);box-shadow:0 2px 0 #8a6a3c,0 0 16px #ffc93c}
+.bgBoard.idle b{color:transparent}
+#bgPath{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.bgFound{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;width:min(94vw,440px);max-height:90px;overflow:auto}
+.bgFound span{padding:3px 8px;border-radius:8px;font-weight:800;font-size:13px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff22;letter-spacing:.5px}
+.bgFound span.miss{opacity:.45}.bgFound span.mine{background:linear-gradient(180deg,#fff7d6,#ffd86b);color:#3a2600}
+#bgGo[hidden]{display:none}
 /* ---- en ligne ---- */
 .netst{width:min(94vw,430px);text-align:center;font-weight:700;font-size:13px;color:var(--mut);margin-top:-6px}
 .netst.on{color:var(--mint)}
@@ -1254,6 +1271,10 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
         <button class="tile" data-go="vRh" style="--g:var(--red)">
           <img class="art" src="img/rushhour.svg" alt="" width="160" height="160">
           <b>Rush Hour</b><span class="rec" id="hvRh"></span>
+        </button>
+        <button class="tile" data-go="vBg" style="--g:var(--amber)">
+          <img class="art" src="img/boggle.svg" alt="" width="160" height="160">
+          <b>Boggle</b><span class="rec" id="hvBg"></span>
         </button>
         <!-- fin solo -->
       </div>
@@ -2047,6 +2068,20 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
   </div>
 </section>
 
+<!-- BOGGLE -->
+<section class="view" id="vBg">
+  <header><button class="back" aria-label="Retour"><svg style="transform:rotate(180deg)"><use href="#arrow"/></svg></button><img class="hlogo" src="img/boggle.svg" alt="" width="40" height="40"><h1>Boggle</h1>
+    <div class="chips"><div class="chip"><small>record</small><b id="bgB">0</b></div></div></header>
+  <div class="main">
+    <div class="tvBand bgBand"><div class="tvP"><i class="av me">PTS</i><b id="bgS">0</b></div><div class="tvMid"><small id="bgW">0 mot</small><div class="ring" id="bgRing"><b>180</b></div></div><div class="tvP r"><b id="bgF">0</b><i class="av mots">MOTS</i></div></div>
+    <div class="bgCur" id="bgCur">&nbsp;</div>
+    <div class="bgBoard" id="bgBoard"><svg id="bgPath"></svg></div>
+    <div class="bgFound" id="bgFound"></div>
+    <div class="msg" id="bgM">Glisse le doigt sur des lettres voisines (même en diagonale) pour former des mots de 3 lettres ou plus</div>
+    <button class="btn" id="bgGo">Commencer</button>
+  </div>
+</section>
+
 <!-- DUEL REFLEXES -->
 <section class="view" id="vDuel">
   <div class="duel">
@@ -2078,7 +2113,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 <script src="croises.js"></script>
 <script>
 'use strict';
-const APP_VERSION='2.8.7';
+const APP_VERSION='2.8.8';
 document.getElementById('ver').textContent='Koalarcade v'+APP_VERSION;
 document.getElementById('mVer').textContent='Version installée : v'+APP_VERSION;
 
@@ -2376,6 +2411,7 @@ function refreshHome(){
   const wsl=store.get('wsLevel',1);$('hvWs').textContent=wsl>1?'Niveau '+wsl:'Range chaque couleur';
   const sbl=store.get('sbLevel',1);$('hvSb').textContent=sbl>1?'Niveau '+sbl:'Pousse les caisses';
   const rhl=store.get('rhLevel',1);$('hvRh').textContent=rhl>1?'Niveau '+rhl:'Libère la voiture rouge';
+  const bgb=store.get('bgBest',0);$('hvBg').textContent=bgb?'Record '+bgb+' points':'Un max de mots en 3 minutes';
   $('hDuel').innerHTML=(d[0]||d[1])?duo(d[0],d[1]):'Le plus rapide gagne';
 }
 refreshHome();
@@ -7447,6 +7483,52 @@ window.ringSet=(id,f,sec)=>{const r=$(id);if(!r)return;f=Math.max(0,Math.min(1,f
   leaveHooks.vRh=()=>stopLoop();
   window.addEventListener('resize',()=>{if(current==='vRh')size()});
   if(location.hostname==='localhost')window.__rh={get:()=>({V,won,opt,level,moves}),gen,solve,start};
+})();
+
+/* ---------- BOGGLE ---------- */
+(function(){
+  const TIME=180,board=$('bgBoard'),svg=$('bgPath');
+  const FREQ='EEEEEEEEEEEEEEEAAAAAAAAAIIIIIIIIOOOOOOUUUUUUSSSSSSSNNNNNNRRRRRRTTTTTTLLLLLDDDCCCMMMPPPGGBBFFHHVVJQXYZK';
+  let G=[],st=null,timer=null,path=[],dragging=false,sorted=null;
+  const disp=c=>c==='Q'?'QU':c;
+  const pts=w=>w.length<=4?1:w.length===5?2:w.length===6?3:w.length===7?5:11;
+  function hasPrefix(p){let lo=0,hi=sorted.length;while(lo<hi){const m=(lo+hi)>>1;if(sorted[m]<p)lo=m+1;else hi=m}return lo<sorted.length&&sorted[lo].startsWith(p)}
+  function allWords(){const out=new Set();const nb=i=>{const r=Math.floor(i/4),c=i%4,o=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const R=r+dr,C=c+dc;if(R>=0&&R<4&&C>=0&&C<4)o.push(R*4+C)}return o};
+    const rec=(i,w,used)=>{w+=disp(G[i]);if(!hasPrefix(w))return;if(w.length>=3&&DICO.all.has(w))out.add(w);if(w.length>=9)return;for(const j of nb(i))if(!used.has(j)){used.add(j);rec(j,w,used);used.delete(j)}};
+    for(let i=0;i<16;i++)rec(i,'',new Set([i]));return[...out].sort((a,b)=>b.length-a.length||a.localeCompare(b))}
+  function roll(){for(let k=0;k<40;k++){G=[...Array(16)].map(()=>FREQ[Math.floor(Math.random()*FREQ.length)]);const v=G.filter(c=>'AEIOUY'.includes(c)).length;if(v<5||v>8)continue;const ws=allWords();if(ws.length>=40)return ws}return allWords()}
+  function render(){board.querySelectorAll('b').forEach(b=>b.remove());G.forEach((c,i)=>{const b=document.createElement('b');b.dataset.i=i;b.innerHTML=c==='Q'?'Q<small>u</small>':c;board.insertBefore(b,svg)});board.classList.toggle('idle',!st||!st.on)}
+  async function start(){
+    $('bgGo').disabled=true;$('bgM').textContent='Préparation de la grille…';
+    try{await loadDico()}catch(e){$('bgM').textContent='Dictionnaire indisponible : il faut internet la première fois';$('bgGo').disabled=false;return}
+    if(!sorted){sorted=[...DICO.all].sort()}
+    const words=roll();st={on:true,found:[],score:0,all:words,t0:Date.now()};render();$('bgS').textContent=0;$('bgF').textContent=0;$('bgW').textContent=words.length+' mots cachés';$('bgFound').innerHTML='';$('bgGo').hidden=true;$('bgGo').disabled=false;
+    $('bgM').textContent='Glisse le doigt sur des lettres voisines (même en diagonale) pour former des mots';sfx.play('start');clearInterval(timer);
+    timer=setInterval(()=>{const left=TIME-(Date.now()-st.t0)/1000;ringSet('bgRing',left/TIME,left);if(left<=10&&left>0&&Math.abs(left-Math.round(left))<.06)sfx.play('tick');if(left<=0)end()},100)}
+  function end(){if(!st||!st.on)return;st.on=false;clearInterval(timer);path=[];drawPath();render();
+    const b=store.get('bgBest',0);if(st.score>b){store.set('bgBest',st.score);$('bgB').textContent=st.score}store.set('bgGames',store.get('bgGames',0)+1);
+    $('bgM').textContent='Temps écoulé ! '+st.score+' points · '+st.found.length+' mot'+(st.found.length>1?'s':'')+' sur '+st.all.length+(st.score>b?' · nouveau record !':'');
+    $('bgFound').innerHTML=st.all.map(w=>'<span class="'+(st.found.includes(w)?'mine':'miss')+'">'+w+'</span>').join('');$('bgGo').hidden=false;$('bgGo').textContent='Rejouer';sfx.play(st.score>b?'win':'lose')}
+  function word(){return path.map(i=>disp(G[i])).join('')}
+  function drawPath(){const r=board.getBoundingClientRect();svg.setAttribute('viewBox','0 0 '+r.width+' '+r.height);
+    const pts=path.map(i=>{const b=board.querySelector('b[data-i="'+i+'"]').getBoundingClientRect();return[(b.left+b.width/2-r.left),(b.top+b.height/2-r.top)]});
+    svg.innerHTML=pts.length>1?'<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#ff8a3d" stroke-width="'+r.width*.035+'" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>':'';
+    board.querySelectorAll('b').forEach(b=>b.classList.toggle('on',path.includes(+b.dataset.i)));$('bgCur').className='bgCur';$('bgCur').textContent=path.length?word():' '}
+  function cellAt(x,y){const els=board.querySelectorAll('b');for(const b of els){const r=b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;if(Math.hypot(x-cx,y-cy)<r.width*.42)return+b.dataset.i}return-1}
+  const adj=(a,b)=>Math.abs(Math.floor(a/4)-Math.floor(b/4))<=1&&Math.abs(a%4-b%4)<=1;
+  board.addEventListener('pointerdown',e=>{if(!st||!st.on)return;e.preventDefault();const i=cellAt(e.clientX,e.clientY);if(i<0)return;dragging=true;path=[i];sfx.play('key',0);drawPath();board.setPointerCapture&&board.setPointerCapture(e.pointerId)});
+  board.addEventListener('pointermove',e=>{if(!dragging)return;const i=cellAt(e.clientX,e.clientY);if(i<0)return;
+    if(path.length>1&&i===path[path.length-2]){path.pop();drawPath();return}if(path.includes(i)||!adj(i,path[path.length-1]))return;path.push(i);sfx.play('key',Math.min(12,path.length));drawPath()});
+  const up=()=>{if(!dragging)return;dragging=false;const w=word(),el=$('bgCur');path=[];drawPath();el.textContent=w;
+    if(w.length<3){el.textContent=' ';return}
+    if(st.found.includes(w)){el.className='bgCur old';sfx.play('tick')}
+    else if(DICO.all.has(w)){st.found.unshift(w);const p=pts(w);st.score+=p;el.textContent=w+' +'+p;el.className='bgCur ok';$('bgS').textContent=st.score;$('bgF').textContent=st.found.length;$('bgFound').innerHTML=st.found.map(x=>'<span class="mine">'+x+'</span>').join('');sfx.play(p>=3?'win':'eat');vibe(10)}
+    else{el.className='bgCur ko';sfx.play('error')}};
+  board.addEventListener('pointerup',up);board.addEventListener('pointercancel',up);
+  $('bgGo').addEventListener('click',start);
+  enterHooks.vBg=()=>{$('bgB').textContent=store.get('bgBest',0);if(!G.length){G=[...'KOALABOGGLEJEUXX'];render();ringSet('bgRing',1,TIME)}};
+  leaveHooks.vBg=()=>{if(st&&st.on)end()};
+  if(location.hostname==='localhost')window.__bg={get:()=>({st,G}),start,allWords,path:p=>{path=p},up};
 })();
 
 /* ---------- DUEL REFLEXES ---------- */
