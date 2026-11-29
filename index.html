@@ -992,6 +992,26 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 .bgFound span{padding:3px 8px;border-radius:8px;font-weight:800;font-size:13px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff22;letter-spacing:.5px}
 .bgFound span.miss{opacity:.45}.bgFound span.mine{background:linear-gradient(180deg,#fff7d6,#ffd86b);color:#3a2600}
 #bgGo[hidden]{display:none}
+/* ---- drapeaux ---- */
+#vDr{--g:var(--ocean)}
+#vDr .main{background:radial-gradient(70% 45% at 50% 0%,#2ec4ff33,transparent 70%),radial-gradient(circle at 80% 90%,#2fe39a18,transparent 50%),linear-gradient(180deg,#06203f,#030c1c 75%);gap:10px}
+#drMode,#drZone{flex:none;width:min(94vw,440px)}#drZone button{font-size:11.5px;padding:6px 2px}
+.drDots{display:flex;gap:5px}.drDots i{width:22px;height:8px;border-radius:4px;background:#ffffff22}.drDots i.ok{background:#2fe39a}.drDots i.ko{background:#ff4d5e}.drDots i.cur{background:#fff;box-shadow:0 0 8px #fff}
+.drCard{width:min(94vw,440px);min-height:190px;border-radius:24px;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(circle at 50% 30%,#1f5aa0,#0d2a55);box-shadow:inset 0 0 0 2px #5aa9ff55,0 12px 26px #000a;position:relative;overflow:hidden}
+.drCard::before{content:'';position:absolute;inset:-40%;background:repeating-radial-gradient(circle at 50% 50%,#ffffff08 0 2px,transparent 2px 22px);pointer-events:none}
+.drCard small{font-weight:900;color:#9fdcff;text-transform:uppercase;letter-spacing:1px;font-size:12px;position:relative}
+.drBig{font-size:104px;line-height:1.05;position:relative;filter:drop-shadow(0 6px 10px #0008);text-align:center}
+.drBig.txt{font-size:34px;font-weight:900;color:#fff;text-shadow:0 3px 0 #0006}
+.drBig.pop{animation:tile .45s cubic-bezier(.2,1.5,.4,1)}
+.drTime{position:absolute;left:0;right:0;bottom:0;height:6px;background:#0004}.drTime u{display:block;height:100%;width:100%;background:linear-gradient(90deg,#2fe39a,#ffd23f,#ff4d5e);transform-origin:left}
+.drAns{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:min(94vw,440px)}
+.drAns button{min-height:62px;border-radius:16px;padding:6px 8px;font-weight:900;font-size:15px;color:#fff;background:linear-gradient(180deg,#1f4a8a,#123064);box-shadow:inset 0 0 0 1.5px #5aa9ff66,0 4px 0 #071a38;display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.15}
+.drAns button em{font-style:normal;font-size:28px}
+.drAns button.ok{background:linear-gradient(180deg,#3ae0a0,#13a06a);box-shadow:0 4px 0 #0a5a3a,0 0 16px #2fe39a}
+.drAns button.ko{background:linear-gradient(180deg,#ff7a87,#c4102e);animation:mjS .3s}
+.drAns button:disabled{opacity:1}
+.drAns:empty{display:none}
+#drGo[hidden]{display:none}
 /* ---- en ligne ---- */
 .netst{width:min(94vw,430px);text-align:center;font-weight:700;font-size:13px;color:var(--mut);margin-top:-6px}
 .netst.on{color:var(--mint)}
@@ -1275,6 +1295,10 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
         <button class="tile" data-go="vBg" style="--g:var(--amber)">
           <img class="art" src="img/boggle.svg" alt="" width="160" height="160">
           <b>Boggle</b><span class="rec" id="hvBg"></span>
+        </button>
+        <button class="tile" data-go="vDr" style="--g:var(--ocean)">
+          <img class="art" src="img/drapeaux.svg" alt="" width="160" height="160">
+          <b>Drapeaux</b><span class="rec" id="hvDr"></span>
         </button>
         <!-- fin solo -->
       </div>
@@ -2082,6 +2106,21 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
   </div>
 </section>
 
+<!-- DRAPEAUX ET CAPITALES -->
+<section class="view" id="vDr">
+  <header><button class="back" aria-label="Retour"><svg style="transform:rotate(180deg)"><use href="#arrow"/></svg></button><img class="hlogo" src="img/drapeaux.svg" alt="" width="40" height="40"><h1>Drapeaux</h1>
+    <div class="chips"><div class="chip"><small>score</small><b id="drS">0</b></div><div class="chip"><small>record</small><b id="drB">0</b></div></div></header>
+  <div class="main">
+    <div class="seg" id="drMode"><button data-m="f">🏳️ Drapeaux</button><button data-m="c">🏛️ Capitales</button><button data-m="m">🔀 Mélange</button></div>
+    <div class="seg" id="drZone"><button data-z="all">Monde</button><button data-z="eu">Europe</button><button data-z="af">Afrique</button><button data-z="am">Amériques</button><button data-z="as">Asie·Océ.</button></div>
+    <div class="drDots" id="drDots"></div>
+    <div class="drCard" id="drCard"><small id="drQ"></small><div class="drBig" id="drBig"></div><div class="drTime"><u id="drBar"></u></div></div>
+    <div class="drAns" id="drAns"></div>
+    <div class="msg" id="drM"></div>
+    <button class="btn" id="drGo">Commencer</button>
+  </div>
+</section>
+
 <!-- DUEL REFLEXES -->
 <section class="view" id="vDuel">
   <div class="duel">
@@ -2113,7 +2152,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 <script src="croises.js"></script>
 <script>
 'use strict';
-const APP_VERSION='2.8.8';
+const APP_VERSION='2.8.9';
 document.getElementById('ver').textContent='Koalarcade v'+APP_VERSION;
 document.getElementById('mVer').textContent='Version installée : v'+APP_VERSION;
 
@@ -2412,6 +2451,7 @@ function refreshHome(){
   const sbl=store.get('sbLevel',1);$('hvSb').textContent=sbl>1?'Niveau '+sbl:'Pousse les caisses';
   const rhl=store.get('rhLevel',1);$('hvRh').textContent=rhl>1?'Niveau '+rhl:'Libère la voiture rouge';
   const bgb=store.get('bgBest',0);$('hvBg').textContent=bgb?'Record '+bgb+' points':'Un max de mots en 3 minutes';
+  const drb=store.get('drBest',0);$('hvDr').textContent=drb?'Record '+drb+' points':'Drapeaux et capitales';
   $('hDuel').innerHTML=(d[0]||d[1])?duo(d[0],d[1]):'Le plus rapide gagne';
 }
 refreshHome();
@@ -7529,6 +7569,197 @@ window.ringSet=(id,f,sec)=>{const r=$(id);if(!r)return;f=Math.max(0,Math.min(1,f
   enterHooks.vBg=()=>{$('bgB').textContent=store.get('bgBest',0);if(!G.length){G=[...'KOALABOGGLEJEUXX'];render();ringSet('bgRing',1,TIME)}};
   leaveHooks.vBg=()=>{if(st&&st.on)end()};
   if(location.hostname==='localhost')window.__bg={get:()=>({st,G}),start,allWords,path:p=>{path=p},up};
+})();
+
+/* ---------- DRAPEAUX ET CAPITALES ---------- */
+(function(){
+  const C=`FR|France|Paris|eu
+DE|Allemagne|Berlin|eu
+IT|Italie|Rome|eu
+ES|Espagne|Madrid|eu
+PT|Portugal|Lisbonne|eu
+GB|Royaume-Uni|Londres|eu
+IE|Irlande|Dublin|eu
+BE|Belgique|Bruxelles|eu
+NL|Pays-Bas|Amsterdam|eu
+LU|Luxembourg|Luxembourg|eu
+CH|Suisse|Berne|eu
+AT|Autriche|Vienne|eu
+PL|Pologne|Varsovie|eu
+CZ|Tchéquie|Prague|eu
+SK|Slovaquie|Bratislava|eu
+HU|Hongrie|Budapest|eu
+RO|Roumanie|Bucarest|eu
+BG|Bulgarie|Sofia|eu
+GR|Grèce|Athènes|eu
+HR|Croatie|Zagreb|eu
+SI|Slovénie|Ljubljana|eu
+RS|Serbie|Belgrade|eu
+BA|Bosnie-Herzégovine|Sarajevo|eu
+ME|Monténégro|Podgorica|eu
+AL|Albanie|Tirana|eu
+MK|Macédoine du Nord|Skopje|eu
+DK|Danemark|Copenhague|eu
+NO|Norvège|Oslo|eu
+SE|Suède|Stockholm|eu
+FI|Finlande|Helsinki|eu
+IS|Islande|Reykjavik|eu
+EE|Estonie|Tallinn|eu
+LV|Lettonie|Riga|eu
+LT|Lituanie|Vilnius|eu
+UA|Ukraine|Kiev|eu
+BY|Biélorussie|Minsk|eu
+MD|Moldavie|Chisinau|eu
+RU|Russie|Moscou|eu
+MT|Malte|La Valette|eu
+CY|Chypre|Nicosie|eu
+MC|Monaco|Monaco|eu
+AD|Andorre|Andorre-la-Vieille|eu
+LI|Liechtenstein|Vaduz|eu
+TR|Turquie|Ankara|eu
+MA|Maroc|Rabat|af
+DZ|Algérie|Alger|af
+TN|Tunisie|Tunis|af
+LY|Libye|Tripoli|af
+EG|Égypte|Le Caire|af
+SN|Sénégal|Dakar|af
+ML|Mali|Bamako|af
+CI|Côte d'Ivoire|Yamoussoukro|af
+GH|Ghana|Accra|af
+NG|Nigeria|Abuja|af
+CM|Cameroun|Yaoundé|af
+GA|Gabon|Libreville|af
+CG|Congo|Brazzaville|af
+CD|RD Congo|Kinshasa|af
+AO|Angola|Luanda|af
+ZA|Afrique du Sud|Pretoria|af
+KE|Kenya|Nairobi|af
+ET|Éthiopie|Addis-Abeba|af
+TZ|Tanzanie|Dodoma|af
+UG|Ouganda|Kampala|af
+RW|Rwanda|Kigali|af
+MG|Madagascar|Antananarivo|af
+MZ|Mozambique|Maputo|af
+ZW|Zimbabwe|Harare|af
+ZM|Zambie|Lusaka|af
+NA|Namibie|Windhoek|af
+BW|Botswana|Gaborone|af
+SD|Soudan|Khartoum|af
+SO|Somalie|Mogadiscio|af
+NE|Niger|Niamey|af
+BF|Burkina Faso|Ouagadougou|af
+TD|Tchad|N'Djamena|af
+MR|Mauritanie|Nouakchott|af
+GN|Guinée|Conakry|af
+BJ|Bénin|Porto-Novo|af
+TG|Togo|Lomé|af
+LR|Libéria|Monrovia|af
+SL|Sierra Leone|Freetown|af
+MU|Maurice|Port-Louis|af
+CV|Cap-Vert|Praia|af
+GM|Gambie|Banjul|af
+MW|Malawi|Lilongwe|af
+CF|Centrafrique|Bangui|af
+US|États-Unis|Washington|am
+CA|Canada|Ottawa|am
+MX|Mexique|Mexico|am
+BR|Brésil|Brasilia|am
+AR|Argentine|Buenos Aires|am
+CL|Chili|Santiago|am
+PE|Pérou|Lima|am
+CO|Colombie|Bogota|am
+VE|Venezuela|Caracas|am
+EC|Équateur|Quito|am
+UY|Uruguay|Montevideo|am
+PY|Paraguay|Asuncion|am
+CU|Cuba|La Havane|am
+JM|Jamaïque|Kingston|am
+HT|Haïti|Port-au-Prince|am
+DO|République dominicaine|Saint-Domingue|am
+PA|Panama|Panama|am
+CR|Costa Rica|San José|am
+GT|Guatemala|Guatemala|am
+HN|Honduras|Tegucigalpa|am
+NI|Nicaragua|Managua|am
+SV|Salvador|San Salvador|am
+BS|Bahamas|Nassau|am
+GY|Guyana|Georgetown|am
+SR|Suriname|Paramaribo|am
+CN|Chine|Pékin|as
+JP|Japon|Tokyo|as
+KR|Corée du Sud|Séoul|as
+KP|Corée du Nord|Pyongyang|as
+IN|Inde|New Delhi|as
+PK|Pakistan|Islamabad|as
+BD|Bangladesh|Dacca|as
+NP|Népal|Katmandou|as
+BT|Bhoutan|Thimphou|as
+MM|Birmanie|Naypyidaw|as
+TH|Thaïlande|Bangkok|as
+VN|Viêt Nam|Hanoï|as
+LA|Laos|Vientiane|as
+KH|Cambodge|Phnom Penh|as
+MY|Malaisie|Kuala Lumpur|as
+SG|Singapour|Singapour|as
+ID|Indonésie|Jakarta|as
+PH|Philippines|Manille|as
+MN|Mongolie|Oulan-Bator|as
+KZ|Kazakhstan|Astana|as
+UZ|Ouzbékistan|Tachkent|as
+AF|Afghanistan|Kaboul|as
+IR|Iran|Téhéran|as
+IQ|Irak|Bagdad|as
+SY|Syrie|Damas|as
+LB|Liban|Beyrouth|as
+JO|Jordanie|Amman|as
+SA|Arabie saoudite|Riyad|as
+AE|Émirats arabes unis|Abou Dabi|as
+QA|Qatar|Doha|as
+KW|Koweït|Koweït|as
+OM|Oman|Mascate|as
+GE|Géorgie|Tbilissi|as
+AM|Arménie|Erevan|as
+AZ|Azerbaïdjan|Bakou|as
+AU|Australie|Canberra|as
+NZ|Nouvelle-Zélande|Wellington|as
+FJ|Fidji|Suva|as
+PG|Papouasie-Nouvelle-Guinée|Port Moresby|as
+WS|Samoa|Apia|as`.split('\n').map(l=>{const[i,n,c,z]=l.split('|');return{i,n,c,z}});
+  const flag=i=>String.fromCodePoint(...[...i].map(c=>0x1F1E6+c.charCodeAt(0)-65));
+  const ROUND=10,QT=12;
+  let mode=store.get('drMode','f'),zone=store.get('drZone','all'),st=null,timer=null;
+  function pool(){return C.filter(c=>zone==='all'||c.z===zone)}
+  function makeQ(){const P=pool(),used=st.used;let c;let k=0;do c=P[Math.floor(Math.random()*P.length)];while(used.has(c.i)&&++k<50);used.add(c.i);
+    const kind=mode==='m'?(Math.random()<.5?'f':'c'):mode;
+    const LOOK=[['ID','MC'],['TD','RO'],['IE','CI'],['NL','LU'],['AU','NZ'],['SN','ML'],['GN','ML']],twin=x=>LOOK.some(g=>g.includes(x.i)&&g.includes(c.i));
+    const same=P.filter(x=>x!==c&&(kind==='f'?!twin(x):x.c!==c.c)),others=same.sort(()=>Math.random()-.5).slice(0,3);
+    const opts=[c,...others].sort(()=>Math.random()-.5);return{c,kind,opts}}
+  function ui(){document.querySelectorAll('#drMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));document.querySelectorAll('#drZone button').forEach(b=>b.classList.toggle('on',b.dataset.z===zone))}
+  function dots(){$('drDots').innerHTML=[...Array(ROUND)].map((_,i)=>'<i class="'+(i<st.res.length?(st.res[i]?'ok':'ko'):i===st.res.length&&st.on?'cur':'')+'"></i>').join('')}
+  function start(){st={n:0,score:0,res:[],used:new Set(),on:true,streak:0};$('drS').textContent=0;$('drGo').hidden=true;sfx.play('start');next()}
+  function next(){
+    if(st.res.length>=ROUND)return end();st.q=makeQ();st.t0=Date.now();st.lock=false;const q=st.q;dots();
+    $('drQ').textContent=q.kind==='f'?'À quel pays est ce drapeau ?':'Quelle est la capitale de…';
+    const big=$('drBig');big.className='drBig'+(q.kind==='c'?' txt':'');big.innerHTML=q.kind==='f'?flag(q.c.i):'<div style="font-size:60px">'+flag(q.c.i)+'</div>'+q.c.n;void big.offsetWidth;big.classList.add('pop');
+    $('drAns').innerHTML=q.opts.map((o,i)=>'<button data-i="'+i+'">'+(q.kind==='f'?o.n:o.c)+'</button>').join('');$('drM').textContent='';
+    clearInterval(timer);timer=setInterval(()=>{const left=QT-(Date.now()-st.t0)/1000;$('drBar').style.transform='scaleX('+Math.max(0,left/QT)+')';if(left<=0)answer(-1)},60)}
+  function answer(i){
+    if(!st||!st.on||st.lock)return;st.lock=true;clearInterval(timer);const q=st.q,ok=i>=0&&q.opts[i]===q.c,btns=[...$('drAns').children];
+    btns.forEach((b,k)=>{b.disabled=true;if(q.opts[k]===q.c)b.classList.add('ok');else if(k===i)b.classList.add('ko')});
+    if(ok){st.streak++;const left=Math.max(0,QT-(Date.now()-st.t0)/1000),p=100+Math.round(left*10)+(st.streak>=3?50:0);st.score+=p;$('drS').textContent=st.score;$('drM').textContent='Bravo ! +'+p+(st.streak>=3?' (série de '+st.streak+')':'');sfx.play('win');vibe(10)}
+    else{st.streak=0;$('drM').textContent=(i<0?'Trop tard ! ':'Raté ! ')+(q.kind==='f'?'C\'était : '+q.c.n:'La capitale de '+q.c.n+' est '+q.c.c);sfx.play('error');vibe(40)}
+    st.res.push(ok);dots();setTimeout(next,ok?900:1800)}
+  function end(){st.on=false;clearInterval(timer);const good=st.res.filter(Boolean).length,b=store.get('drBest',0);if(st.score>b){store.set('drBest',st.score);$('drB').textContent=st.score}store.set('drGames',store.get('drGames',0)+1);
+    $('drQ').textContent='Partie terminée';const big=$('drBig');big.className='drBig txt pop';big.textContent=good+' / '+ROUND;$('drAns').innerHTML='';
+    $('drM').textContent=st.score+' points'+(st.score>b?' · nouveau record !':'')+' '+(good>=9?'🏆':good>=7?'⭐⭐':good>=5?'⭐':'');$('drGo').hidden=false;$('drGo').textContent='Rejouer';dots();sfx.play(good>=7?'win':'lose')}
+  $('drAns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)answer(+b.dataset.i)});
+  document.querySelectorAll('#drMode button').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;store.set('drMode',mode);ui();if(st&&st.on){clearInterval(timer);st.on=false;idle()}}));
+  document.querySelectorAll('#drZone button').forEach(b=>b.addEventListener('click',()=>{zone=b.dataset.z;store.set('drZone',zone);ui();if(st&&st.on){clearInterval(timer);st.on=false;idle()}}));
+  function idle(){$('drQ').textContent='Drapeaux et capitales';const big=$('drBig');big.className='drBig';big.textContent='🌍';$('drAns').innerHTML='';$('drGo').hidden=false;$('drGo').textContent='Commencer';$('drDots').innerHTML='';$('drM').textContent=pool().length+' pays dans cette zone';$('drBar').style.transform='scaleX(1)'}
+  $('drGo').addEventListener('click',start);
+  enterHooks.vDr=()=>{$('drB').textContent=store.get('drBest',0);ui();if(!st||!st.on)idle()};
+  leaveHooks.vDr=()=>{if(st&&st.on){clearInterval(timer);st.on=false}};
+  if(location.hostname==='localhost')window.__dr={get:()=>st,answer,C};
 })();
 
 /* ---------- DUEL REFLEXES ---------- */
