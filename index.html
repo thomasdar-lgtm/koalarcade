@@ -1030,6 +1030,26 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 #mf.won .w{background:#bff5da;animation:pop .4s ease-out}
 #mfKb{display:flex;flex-direction:column;gap:6px;width:100%;max-width:500px;margin-top:auto}
 #mfKb .kr{display:flex;gap:4px;justify-content:center}
+/* ---- mastermind ---- */
+#vMs{--g:var(--wood)}
+#vMs .main{gap:10px;background:radial-gradient(70% 45% at 50% 0%,#ffcf8a22,transparent 70%),repeating-linear-gradient(92deg,#ffffff05 0 2px,transparent 2px 9px),linear-gradient(180deg,#2a1a10,#120a05 75%)}
+#msLv{flex:none;width:min(94vw,440px)}
+.msBoard{width:min(94vw,400px);border-radius:20px;padding:10px 12px;background:linear-gradient(90deg,#8a5a33,#b98552 50%,#8a5a33);box-shadow:inset 0 0 0 3px #5a3418,inset 0 0 20px #0006,0 14px 30px #000c;display:flex;flex-direction:column;gap:4px}
+.msRow{display:flex;align-items:center;gap:8px;padding:3px 6px;border-radius:12px}
+.msRow.cur{background:#ffffff26;box-shadow:inset 0 0 0 2px #ffe58a}
+.msRow em{width:18px;font-style:normal;font-weight:900;font-size:11px;color:#3a2210;text-align:center}
+.msPegs{flex:1;display:flex;gap:6px;justify-content:center}
+.msPegs i{width:var(--pg,30px);height:var(--pg,30px);border-radius:50%;background:radial-gradient(circle at 50% 40%,#3a2210,#5a3418);box-shadow:inset 0 3px 5px #000a}
+.msPegs i.p{box-shadow:0 3px 0 #0006,inset 0 -3px 0 #0003;animation:pop .2s}
+.msKeys{display:grid;grid-template-columns:repeat(3,10px);gap:3px;width:42px;justify-content:center}
+.msKeys b{width:10px;height:10px;border-radius:50%;background:#3a2210;box-shadow:inset 0 1px 2px #000a}
+.msKeys b.k{background:#1b1b1b;box-shadow:0 1px 0 #fff4}.msKeys b.w{background:#fff;box-shadow:0 1px 1px #0006}
+.msSecret{background:linear-gradient(180deg,#3a2210,#1a0e05);border-radius:12px;padding:6px;margin-bottom:4px}
+.msSecret .msPegs i.q{background:linear-gradient(145deg,#6b4423,#3a2210);display:grid;place-items:center;color:#c48a4a;font-weight:900;font-style:normal;font-size:16px}
+.msPal{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:min(94vw,420px)}
+.msPal button{width:44px;height:44px;border-radius:50%;box-shadow:0 4px 0 #0007,inset 0 -4px 0 #0003,inset 0 3px 0 #fff6}
+.msPal button:active{transform:translateY(3px)}
+.msBar button{background:linear-gradient(180deg,#6b4423,#3a2210);color:#ffe9c4;box-shadow:inset 0 0 0 1.5px #c48a4a88,0 4px 0 #1a0e05}
 /* ---- en ligne ---- */
 .netst{width:min(94vw,430px);text-align:center;font-weight:700;font-size:13px;color:var(--mut);margin-top:-6px}
 .netst.on{color:var(--mint)}
@@ -1321,6 +1341,10 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
         <button class="tile" data-go="vMf" style="--g:var(--sky)">
           <img class="art" src="img/fleches.svg" alt="" width="160" height="160">
           <b>Mots fléchés</b><span class="rec" id="hvMf"></span>
+        </button>
+        <button class="tile" data-go="vMs" style="--g:var(--wood)">
+          <img class="art" src="img/mastermind.svg" alt="" width="160" height="160">
+          <b>Mastermind</b><span class="rec" id="hvMs"></span>
         </button>
         <!-- fin solo -->
       </div>
@@ -2156,6 +2180,19 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
   </div>
 </section>
 
+<!-- MASTERMIND -->
+<section class="view" id="vMs">
+  <header><button class="back" aria-label="Retour"><svg style="transform:rotate(180deg)"><use href="#arrow"/></svg></button><img class="hlogo" src="img/mastermind.svg" alt="" width="40" height="40"><h1>Mastermind</h1>
+    <div class="chips"><div class="chip"><small>trouvés</small><b id="msW">0</b></div></div></header>
+  <div class="main">
+    <div class="seg" id="msLv"><button data-l="0">Facile</button><button data-l="1">Normal</button><button data-l="2">Expert</button></div>
+    <div class="msBoard" id="msBoard"></div>
+    <div class="msPal" id="msPal"></div>
+    <div class="msg" id="msM">Choisis les couleurs puis valide. ● bien placé · ○ bonne couleur mal placée</div>
+    <div class="mjBar msBar"><button id="msBk"><b>⌫</b>Effacer</button><button id="msOk" class="go"><b>✓</b>Valider</button><button id="msNew"><b>↺</b>Nouveau</button></div>
+  </div>
+</section>
+
 <!-- DUEL REFLEXES -->
 <section class="view" id="vDuel">
   <div class="duel">
@@ -2187,7 +2224,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 <script src="croises.js"></script>
 <script>
 'use strict';
-const APP_VERSION='2.9.0';
+const APP_VERSION='2.9.1';
 document.getElementById('ver').textContent='Koalarcade v'+APP_VERSION;
 document.getElementById('mVer').textContent='Version installée : v'+APP_VERSION;
 
@@ -2488,6 +2525,7 @@ function refreshHome(){
   const bgb=store.get('bgBest',0);$('hvBg').textContent=bgb?'Record '+bgb+' points':'Un max de mots en 3 minutes';
   const drb=store.get('drBest',0);$('hvDr').textContent=drb?'Record '+drb+' points':'Drapeaux et capitales';
   const mfw=store.get('mfWins',0);$('hvMf').textContent=mfw?mfw+' grille'+(mfw>1?'s':'')+' finie'+(mfw>1?'s':''):'Grilles toujours nouvelles';
+  const msw=store.get('msWins',0);$('hvMs').textContent=msw?msw+' code'+(msw>1?'s':'')+' trouvé'+(msw>1?'s':''):'Trouve le code secret';
   $('hDuel').innerHTML=(d[0]||d[1])?duo(d[0],d[1]):'Le plus rapide gagne';
 }
 refreshHome();
@@ -7865,6 +7903,36 @@ WS|Samoa|Apia|as`.split('\n').map(l=>{const[i,n,c,z]=l.split('|');return{i,n,c,z
   leaveHooks.vMf=()=>{clearInterval(tick);if(G)save()};
   window.addEventListener('resize',()=>{if(current==='vMf'&&G)size()});
   if(location.hostname==='localhost')window.__mf={get:()=>G,generate,type,tap,pick:p=>{sel=cellsOf(p)[0];dir=p.d}};
+})();
+
+/* ---------- MASTERMIND ---------- */
+(function(){
+  const COL=['#ff4d5e','#ffd23f','#2fe39a','#4a9dff','#b26bff','#ff8a3d','#ffffff','#ff6fb5'];
+  const LV=[{n:4,c:6,dup:false,t:10},{n:4,c:6,dup:true,t:10},{n:5,c:8,dup:true,t:12}];
+  let lv=store.get('msLevel',1),S=null;
+  const peg=c=>'background:radial-gradient(circle at 35% 30%,#fff,'+COL[c]+' 45%,color-mix(in srgb,'+COL[c]+' 70%,#000))';
+  function newGame(){const L=LV[lv],code=[];while(code.length<L.n){const c=Math.floor(Math.random()*L.c);if(!L.dup&&code.includes(c))continue;code.push(c)}S={code,rows:[],cur:[],done:false,win:false};render();sfx.play('start');$('msM').textContent='Choisis les couleurs puis valide. ● bien placé · ○ bonne couleur mal placée'}
+  function score(g){const L=LV[lv];let k=0,w=0;const a=[],b=[];for(let i=0;i<L.n;i++){if(g[i]===S.code[i])k++;else{a.push(g[i]);b.push(S.code[i])}}a.forEach(x=>{const j=b.indexOf(x);if(j>=0){w++;b.splice(j,1)}});return[k,w]}
+  function render(){const L=LV[lv],pg=L.n===5?27:31;$('msBoard').style.setProperty('--pg',pg+'px');
+    let h='<div class="msSecret msRow"><em>🔒</em><div class="msPegs">'+S.code.map(c=>S.done?'<i class="p" style="'+peg(c)+'"></i>':'<i class="q">?</i>').join('')+'</div><div class="msKeys"></div></div>';
+    for(let r=L.t-1;r>=0;r--){const row=S.rows[r],cur=!S.done&&r===S.rows.length,g=row?row.g:cur?S.cur:[];
+      h+='<div class="msRow'+(cur?' cur':'')+'"><em>'+(r+1)+'</em><div class="msPegs">'+[...Array(L.n)].map((_,i)=>g[i]!=null?'<i class="p" style="'+peg(g[i])+'"></i>':'<i></i>').join('')+'</div><div class="msKeys">'+(row?[...Array(row.k).fill('k'),...Array(row.w).fill('w'),...Array(L.n-row.k-row.w).fill('')].map(c=>'<b class="'+c+'"></b>').join(''):'')+'</div></div>'}
+    $('msBoard').innerHTML=h;$('msPal').innerHTML=COL.slice(0,L.c).map((c,i)=>'<button data-c="'+i+'" style="'+peg(i)+'" aria-label="couleur '+(i+1)+'"></button>').join('');
+    document.querySelectorAll('#msLv button').forEach(b=>b.classList.toggle('on',+b.dataset.l===lv));$('msW').textContent=store.get('msWins',0)}
+  function add(c){if(S.done)return;const L=LV[lv];if(S.cur.length>=L.n)return;S.cur.push(c);sfx.play('key',S.cur.length);render()}
+  function submit(){const L=LV[lv];if(S.done)return;if(S.cur.length<L.n){$('msM').textContent='Il faut '+L.n+' couleurs';sfx.play('error');return}
+    const [k,w]=score(S.cur);S.rows.push({g:S.cur.slice(),k,w});S.cur=[];
+    if(k===L.n){S.done=true;S.win=true;store.set('msWins',store.get('msWins',0)+1);$('msM').textContent='Code trouvé en '+S.rows.length+' essai'+(S.rows.length>1?'s':'')+' ! '+(S.rows.length<=4?'🏆':S.rows.length<=6?'⭐⭐':'⭐');sfx.play('win');vibe([40,30,60])}
+    else if(S.rows.length>=L.t){S.done=true;$('msM').textContent='Perdu ! Voici le code secret';sfx.play('lose')}
+    else{$('msM').textContent=k+' bien placé'+(k>1?'s':'')+', '+w+' mal placé'+(w>1?'s':'');sfx.play(k?'merge':'tick',k*3)}
+    render()}
+  $('msPal').addEventListener('click',e=>{const b=e.target.closest('button');if(b)add(+b.dataset.c)});
+  $('msBk').addEventListener('click',()=>{if(S.done||!S.cur.length)return;S.cur.pop();sfx.play('tick');render()});
+  $('msOk').addEventListener('click',submit);
+  $('msNew').addEventListener('click',()=>{if(!S.done&&S.rows.length&&!confirm('Abandonner ce code ?'))return;newGame()});
+  document.querySelectorAll('#msLv button').forEach(b=>b.addEventListener('click',()=>{if(+b.dataset.l===lv)return;if(S&&!S.done&&S.rows.length&&!confirm('Changer de niveau et abandonner ?'))return;lv=+b.dataset.l;store.set('msLevel',lv);newGame()}));
+  enterHooks.vMs=()=>{if(!S)newGame();else render()};
+  if(location.hostname==='localhost')window.__ms={get:()=>S,add,submit,score};
 })();
 
 /* ---------- DUEL REFLEXES ---------- */
