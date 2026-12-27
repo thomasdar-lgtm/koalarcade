@@ -40,15 +40,29 @@ class Titres(lignes: Sequence<String>) {
         if (cle.isEmpty()) return null
         parTitre[cle]?.let { return meilleur(it, nom) }
         // Nom incomplet ou un peu différent (« Zelda Links Awakening », « Pokemon Bleu ») : tous les mots doivent se retrouver dans le titre.
-        val mots = cle.split(' ').map(::racine)
+        val mots = cle.split(' ')
         if (mots.size < 2) return null
-        val possibles = parTitre.keys.filter { k ->
+        // Écart de chaque mot : 0 s'il est identique, 1 si c'est le début d'un mot, 2 s'il ne diffère que par sa terminaison.
+        val possibles = parTitre.keys.mapNotNull { k ->
             val t = k.split(' ')
-            mots.all { m -> t.any { racine(it) == m || (m.length >= 4 && it.startsWith(m)) } }
+            var ecart = 0
+            for (m in mots) ecart += when {
+                m in t || ROMAINS[m]?.let { it in t } == true -> 0
+                m.length >= 4 && t.any { it.startsWith(m) } -> 1
+                m.length >= 4 && t.any { racine(it) == racine(m) } -> 2
+                else -> return@mapNotNull null
+            }
+            k to ecart
         }
-        val court = possibles.minByOrNull { it.length } ?: return null
+        val choix = possibles.minByOrNull { (k, ecart) ->
+            val noms = parTitre[k]!!
+            val region = noms.minOf { n -> REGIONS.indexOfFirst { n.contains(it) }.let { if (it < 0) REGIONS.size + 3 else it } }
+            val debut = noms.any { normaliser(it.replace(BALISES, "").substringBefore(" - ")) == cle }
+            ecart * 40 + region * 3 + k.length - (if (debut) 60 else 0)
+        }?.first ?: return null
         // Un titre bien plus long que le nom n'est retenu que s'il est presque seul à convenir.
-        return if (court.length <= cle.length * 2 + 6 || possibles.size <= 3) meilleur(parTitre[court]!!, nom) else null
+        val debut = parTitre[choix]!!.any { normaliser(it.replace(BALISES, "").substringBefore(" - ")) == cle }
+        return if (debut || choix.length <= cle.length * 2 + 6 || possibles.size <= 3) meilleur(parTitre[choix]!!, nom) else null
     }
 
     /** « bleue », « bleus » et « bleu » se valent. */
@@ -67,6 +81,7 @@ class Titres(lignes: Sequence<String>) {
         private val BALISES = Regex("""\s*[(\[][^)\]]*[)\]]""")
         private val ACCENTS = Regex("""\p{M}+""")
         private val AUTRES = Regex("""[^a-z0-9]+""")
+        private val ROMAINS = mapOf("2" to "ii", "3" to "iii", "4" to "iv", "5" to "v", "6" to "vi", "ii" to "2", "iii" to "3")
         private val COLLES = Regex("""(\p{Ll})(\p{Lu})""")
         private val BRUIT = setOf("fr", "vf", "france", "french", "francais", "rom", "roms", "gb", "gbc", "gba", "gameboy", "color", "advance", "nintendo", "eur", "europe", "usa", "us", "eu")
         private val VIDES = setOf("the", "and", "et")

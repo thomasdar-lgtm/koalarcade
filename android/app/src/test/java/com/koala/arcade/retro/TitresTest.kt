@@ -36,8 +36,11 @@ class TitresTest {
         assertEquals("Pokemon - Version Rouge (France) (SGB Enhanced)", gb.chercher("0", "Pokemon Rouge.gb").jaquette)
         assertEquals(null, gb.chercher("0", "Mon jeu maison.gb").jaquette)
         assertEquals("Pokemon - Version Emeraude (France)", t("gba").chercher("0", "pokemon emeraude.gba").jaquette)
+        assertEquals("Pokemon - Version Rubis (France)", t("gba").chercher("0", "Pokemon Rubis.gba").jaquette)
+        assertEquals("Pokemon - Version Saphir (France)", t("gba").chercher("0", "Pokemon Saphir.gba").jaquette)
+        for (n in listOf("Pokemon Or", "Pokemon Argent", "Pokemon Cristal", "Zelda Oracle of Seasons")) println("$n -> " + t("gbc").chercher("0", "$n.gbc").jaquette)
         for (n in listOf("Zelda", "Super Mario Land", "Kirby Dream Land 2", "Donkey Kong Land", "Metroid 2", "Wario Land")) println("$n -> " + gb.chercher("0", "$n.gb").jaquette)
-        for (n in listOf("Pokemon Rubis", "Zelda Minish Cap", "Mario Kart", "Metroid Fusion", "Golden Sun")) println("$n -> " + t("gba").chercher("0", "$n.gba").jaquette)
+        for (n in listOf("Pokemon Rubis", "Zelda Minish Cap", "Mario Kart", "Metroid Fusion", "Golden Sun", "Pokemon Rouge Feu", "Pokemon Vert Feuille", "Super Mario Advance 4", "Final Fantasy Tactics", "Advance Wars 2")) println("$n -> " + t("gba").chercher("0", "$n.gba").jaquette)
     }
 
     @Test fun nomInterne() {
