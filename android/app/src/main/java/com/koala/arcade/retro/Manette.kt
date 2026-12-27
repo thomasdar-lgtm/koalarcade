@@ -75,7 +75,9 @@ class Manette(
             poser(KeyEvent.KEYCODE_BUTTON_SELECT, l / 2f - 48 * s, yb, 84f, 36f)
             poser(KeyEvent.KEYCODE_BUTTON_START, l / 2f + 48 * s, yb, 84f, 36f)
         } else {
-            jeu = RectF(0f, 0f, l.toFloat(), h.toFloat())
+            // Tablette : le jeu tient entre les commandes. Téléphone : il garde toute la hauteur.
+            val bord = if (h / dp >= 600) 172 * s else 0f
+            jeu = if (bord > 0) RectF(x0 + bord, 0f, x1 - bord, h.toFloat()) else RectF(0f, 0f, l.toFloat(), h.toFloat())
             val yc = h * 0.56f
             croix.set(x0 + 10 * s, yc - 74 * s, x0 + 158 * s, yc + 74 * s)
             poser(KeyEvent.KEYCODE_BUTTON_L1, x0 + 54 * s, 32 * s, 84f, 44f)
