@@ -17,7 +17,7 @@ class TitresTest {
     @Test fun parNomDeFichier() {
         val gba = t("gba")
         assertEquals("Pokemon - Version Rouge Feu (France)", gba.chercher("00000000", "Pokémon Version Rouge Feu.gba").jaquette)
-        assertEquals("Pokemon - Version Rubis (France)", gba.chercher("00000000", "Pokemon - Version Rubis (France).gba").jaquette)
+        assertEquals("Pokemon - Version Rubis (France) (Rev 1)", gba.chercher("00000000", "Pokemon - Version Rubis (France).gba").jaquette)
         assertEquals(null, gba.chercher("00000000", "zzqx.gba").jaquette)
         assertEquals("Mon jeu", gba.chercher("00000000", "Mon_jeu.gba").titre)
     }
@@ -36,8 +36,8 @@ class TitresTest {
         assertEquals("Pokemon - Version Rouge (France) (SGB Enhanced)", gb.chercher("0", "Pokemon Rouge.gb").jaquette)
         assertEquals(null, gb.chercher("0", "Mon jeu maison.gb").jaquette)
         assertEquals("Pokemon - Version Emeraude (France)", t("gba").chercher("0", "pokemon emeraude.gba").jaquette)
-        assertEquals("Pokemon - Version Rubis (France)", t("gba").chercher("0", "Pokemon Rubis.gba").jaquette)
-        assertEquals("Pokemon - Version Saphir (France)", t("gba").chercher("0", "Pokemon Saphir.gba").jaquette)
+        assertEquals("Pokemon - Version Rubis (France) (Rev 1)", t("gba").chercher("0", "Pokemon Rubis.gba").jaquette)
+        assertEquals("Pokemon - Version Saphir (France) (Rev 1)", t("gba").chercher("0", "Pokemon Saphir.gba").jaquette)
         for (n in listOf("Pokemon Or", "Pokemon Argent", "Pokemon Cristal", "Zelda Oracle of Seasons")) println("$n -> " + t("gbc").chercher("0", "$n.gbc").jaquette)
         for (n in listOf("Zelda", "Super Mario Land", "Kirby Dream Land 2", "Donkey Kong Land", "Metroid 2", "Wario Land")) println("$n -> " + gb.chercher("0", "$n.gb").jaquette)
         for (n in listOf("Pokemon Rubis", "Zelda Minish Cap", "Mario Kart", "Metroid Fusion", "Golden Sun", "Pokemon Rouge Feu", "Pokemon Vert Feuille", "Super Mario Advance 4", "Final Fantasy Tactics", "Advance Wars 2")) println("$n -> " + t("gba").chercher("0", "$n.gba").jaquette)
