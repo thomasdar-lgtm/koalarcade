@@ -1,0 +1,11 @@
+name: Essai Koalatri (Windows)
+on:
+  push:
+    branches: [koalatri]
+jobs:
+  essai:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python outils/koalatri/essai.py
+        env: { PYTHONIOENCODING: utf-8, PYTHONUTF8: '1' }
