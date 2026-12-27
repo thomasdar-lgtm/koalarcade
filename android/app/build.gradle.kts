@@ -15,8 +15,8 @@ android {
         applicationId = "com.koala.arcade"
         minSdk = 26
         targetSdk = 34
-        versionCode = 7
-        versionName = "1.4.0"
+        versionCode = 8
+        versionName = "1.4.1"
         ndk { abiFilters += abi }
         buildConfigField("String", "ACCUEIL", "\"$accueil\"")
         manifestPlaceholders["clair"] = accueil.startsWith("http:").toString()

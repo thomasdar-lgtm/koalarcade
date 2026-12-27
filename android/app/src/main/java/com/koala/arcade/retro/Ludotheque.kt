@@ -115,9 +115,10 @@ class Ludotheque(private val c: Context) {
         Log.i("KoalaRetro", "ANALYSE ${trouves.size} fichiers, ${liste.size} jeux, ${vus.size} dossiers")
         val uniques = liste.distinctBy { it.cle }.sortedBy { Titres.normaliser(it.titre) }
         Fichiers.ecrire(Fichiers.index(c), JSONArray(uniques.map { it.json() }).toString().toByteArray())
-        val avant = jeux.associateBy { it.cle }
-        uniques.forEach { j -> avant[j.cle]?.let { if (it.jaquette != j.jaquette) Fichiers.jaquette(c, j.cle).delete() } }
         jeux = uniques
+        // Les images qui ne servent plus à aucun jeu.
+        val utiles = uniques.mapNotNull { j -> j.jaquette?.let { Fichiers.jaquette(c, j.cle, it).name } }.toSet()
+        if (uniques.isNotEmpty()) Fichiers.pochettes(c).listFiles()?.forEach { if (it.name !in utiles) it.delete() }
         prefs.edit().putInt("regles", REGLES).apply()
     }
 
@@ -129,14 +130,14 @@ class Ludotheque(private val c: Context) {
         return null
     }
 
-    companion object { private const val REGLES = 4 }
+    companion object { private const val REGLES = 5 }
 
     /** Jaquette en local, téléchargée une seule fois. Null si le jeu n'en a pas ou sans connexion. */
     private fun telecharger(cle: String): ByteArray? {
-        val f = Fichiers.jaquette(c, cle)
-        if (f.exists()) return f.readBytes().takeIf { it.isNotEmpty() }
         val j = jeu(cle) ?: return null
         var nom = j.jaquette ?: return null
+        val f = Fichiers.jaquette(c, cle, nom)
+        if (f.exists()) return f.readBytes().takeIf { it.isNotEmpty() }
         val base = "https://raw.githubusercontent.com/libretro-thumbnails/${j.console.jaquettes}/master/Named_Boxarts/"
         repeat(3) {
             val h = URL(base + URLEncoder.encode("$nom.png", "UTF-8").replace("+", "%20")).openConnection() as HttpURLConnection

@@ -67,6 +67,18 @@ class TitresTest {
         for (n in listOf("Pokemon Pinball - Ruby & Sapphire", "Pokemon Mystery Dungeon - Red Rescue Team")) { val j = gba.chercher("0", "$n.gba").jaquette; println("$n -> $j"); assert("Version" !in (j ?: "")) }
     }
 
+    /** La source range la boîte américaine sous « Version Saphir (France) » : la vraie française est « Rev 1 ». */
+    @Test fun faussesPochettesFrancaises() {
+        for (n in listOf("Pokemon - Version Saphir (France)", "Pokemon Saphir", "Pokemon Version Saphir", "Pokemon - Sapphire Version (USA, Europe)", "Pokemon - Saphir-Edition (Germany)", "Pokemon Sapphire (F)"))
+            assertEquals(n, "Pokemon - Version Saphir (France) (Rev 1)", t("gba").chercher("0", "$n.gba").jaquette)
+        for (n in listOf("Pokemon - Version Rubis (France)", "Pokemon Rubis", "Pokemon Ruby"))
+            assertEquals(n, "Pokemon - Version Rubis (France) (Rev 1)", t("gba").chercher("0", "$n.gba").jaquette)
+        for (n in listOf("Pokemon Bleu", "Pokemon Bleue", "Pokemon Version Bleue", "Pokemon Blue", "Pokemon - Blue Version (USA, Europe) (SGB Enhanced)", "Pokémon - Version Bleue"))
+            assertEquals(n, "Pokemon - Version Bleue (France) (SGB Enhanced)", t("gb").chercher("0", "$n.gb").jaquette)
+        assertEquals(true, t("gbc").chercher("0", "Legend of Zelda, The - Link's Awakening DX (France).gbc").jaquette?.contains("(France) (Rev 1)"))
+        for (n in listOf("DuckTales 2", "Duck Tales 2 (France)")) assertEquals("Duck Tales 2 (France)", t("nes").chercher("0", "$n.nes").jaquette)
+    }
+
     @Test fun nesEtSuperNintendo() {
         val nes = t("nes"); val snes = t("snes")
         for (n in listOf("Super Mario Bros", "Super Mario Bros 3", "Zelda", "Metroid", "Mega Man 2", "Kirby Adventure", "Castlevania", "Duck Hunt")) println("NES $n -> " + nes.chercher("0", "$n.nes").jaquette)

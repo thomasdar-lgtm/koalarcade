@@ -19,6 +19,8 @@ class Titres(lignes: Sequence<String>) {
         }
     }
 
+    private val serre: Map<String, String> = parTitre.entries.mapNotNull { (k, l) -> l.filter { "(France" in it }.minByOrNull { it.length }?.let { k.replace(" ", "") to it } }.toMap()
+
     data class Resultat(val titre: String, val jaquette: String?)
 
     /** [interne] : nom inscrit dans le jeu lui-même, dernier recours quand ni l'empreinte ni le nom du fichier ne parlent. */
@@ -38,6 +40,8 @@ class Titres(lignes: Sequence<String>) {
     private fun francaise(nom: String): String? {
         val cle = normaliser(nom)
         parTitre[cle]?.filter { "(France" in it }?.minByOrNull { it.length }?.let { return it }
+        // Même titre écrit sans les mêmes espaces : « DuckTales 2 » et « Duck Tales 2 ».
+        serre[cle.replace(" ", "")]?.let { return it }
         val mots = cle.split(' ')
         if ("pokemon" !in mots || mots.any { it in DERIVES }) return null
         for ((fr, autres) in POKEMON) if (mots.any { m -> m in autres }) parTitre["pokemon version $fr"]?.filter { "(France" in it }?.minByOrNull { it.length }?.let { return it }
