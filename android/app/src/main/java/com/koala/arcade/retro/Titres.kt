@@ -37,7 +37,7 @@ class Titres(lignes: Sequence<String>, private val voisin: Titres? = null, priva
             ?: interne.takeIf { it.length > 3 }?.let { francaise(it) ?: jaquette(it) }
             ?: voisin?.let { v -> (v.jaquette(nom) ?: interne.takeIf { it.length > 3 }?.let(v::jaquette))?.let { "${v.console}|$it" } }
         // Un jeu officiel dont le titre change selon la langue prend aussi son titre français.
-        val titre = if (officiel != null && "[" !in officiel) francaise(officiel) ?: voisin?.francaise(officiel) ?: nom else nom
+        val titre = if (officiel != null && "[" !in officiel) francaise(officiel) ?: voisin?.francaise(officiel) ?: nom else officiel ?: fichier.substringBeforeLast('.').replace('_', ' ')
         return Resultat(propre(titre), trouvee)
     }
 

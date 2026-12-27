@@ -92,6 +92,11 @@ class TitresTest {
         assertEquals(true, t("gbc").chercher("0", "Super Mario Land.gbc").jaquette?.startsWith("gb|Super Mario Land"))
     }
 
+    @Test fun titreAffiche() {
+        assertEquals("ActRaiser", t("snes").chercher("", "ActRaiser.sfc").titre)
+        assertEquals("Pokémon - Version Bleue", t("gb").chercher("", "Pokémon - Version Bleue.gb").titre)
+    }
+
     @Test fun nesEtSuperNintendo() {
         val nes = t("nes"); val snes = t("snes")
         for (n in listOf("Super Mario Bros", "Super Mario Bros 3", "Zelda", "Metroid", "Mega Man 2", "Kirby Adventure", "Castlevania", "Duck Hunt")) println("NES $n -> " + nes.chercher("0", "$n.nes").jaquette)
