@@ -39,6 +39,9 @@ def log(m, attente=25):
 def actif(): return 'JeuActivity' in sh('dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity"')
 
 sh('settings put secure immersive_mode_confirmations confirmed; settings put system accelerometer_rotation 0; svc power stayon true')
+for _ in range(30):
+    if 'Download' in sh('ls /sdcard/'): break
+    time.sleep(2)
 adb('reverse', 'tcp:8000', 'tcp:8000')
 sh('mkdir -p /sdcard/Jeux/Advance'); adb('logcat', '-c')
 for f in os.listdir('roms'):
@@ -69,13 +72,31 @@ sh('input keyevent KEYCODE_HOME'); time.sleep(3); verif('sauvé en quittant', bo
 sh('am start -n com.koala.arcade/.MainActivity'); time.sleep(4); photo('retour'); verif('jeu toujours là', actif())
 sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Quitter$'); time.sleep(4); photo('liste-recents')
 adb('logcat', '-c'); tape('Libbet'); verif('reprise automatique', bool(log('PRET (\\w+) reprise=true'))); time.sleep(3); photo('gb-reprise')
+
+# Les boutons agissent-ils dans le jeu ?
+def bouton(c, ms=120):
+    g = re.findall(r'BOUTONS (.*)', adb('logcat', '-d', '-s', 'KoalaRetro'))[-1]; x, y = re.search(rf'(?:^| ){c}=(\d+),(\d+)', g).groups()
+    sh(f'input swipe {x} {y} {x} {y} {ms}')
+def jeu():
+    from PIL import Image; import io
+    i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', b=True))).convert('L'); return i.crop((0, 160, w, 160 + w * 9 // 10)).resize((160, 144))
+def change(a, b):
+    from PIL import ImageChops; return sum(1 for v in ImageChops.difference(a, b).getdata() if v > 40)
+a = jeu(); bouton(108); time.sleep(4); b1 = jeu(); photo('gb-start'); verif('START tactile agit', change(a, b1) > 300)
+bouton('droite', 200); time.sleep(2); b2 = jeu(); photo('gb-droite'); verif('croix tactile agit', change(b1, b2) > 30)
+sh('input keyevent --longpress KEYCODE_DPAD_LEFT'); time.sleep(2); b3 = jeu(); photo('gb-gauche-manette')
+sh(f'input tap {w//2} {h//4}'); time.sleep(1); bouton(-2); time.sleep(2); photo('gb-rapide')
+sh('input keyevent KEYCODE_BACK'); time.sleep(1); m1 = jeu(); time.sleep(3); verif('menu = pause', change(m1, jeu()) < 5)
+tape('^Couleurs'); tape('^Couleurs'); tape('^Image'); sh('input keyevent KEYCODE_BACK'); time.sleep(2); photo('gb-vert-lcd'); verif('jeu vivant après réglages', actif())
+sh('wm size 1980x2800; wm density 320'); time.sleep(5); photo('tablette-portrait')
+sh('settings put system user_rotation 1'); time.sleep(4); photo('tablette-paysage'); sh('input keyevent KEYCODE_BACK'); time.sleep(2); photo('tablette-menu'); sh('input keyevent KEYCODE_BACK')
+sh('settings put system user_rotation 0; wm size reset; wm density reset'); time.sleep(5); verif('tablette ok', actif())
 sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Quitter$'); time.sleep(3)
 
 # Game Boy Advance
 adb('logcat', '-c'); tape('^arm|GBA arm'); verif('Advance démarre', bool(log('PRET (\\w+) reprise=false'))); time.sleep(4); photo('gba-portrait')
 sh('settings put system user_rotation 1'); time.sleep(4); photo('gba-paysage'); sh('settings put system user_rotation 0'); time.sleep(2)
 sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Quitter$'); time.sleep(3); photo('fin')
-if len(sys.argv) > 1: pass
 j = adb('logcat', '-d', '-b', 'crash'); verif('aucun plantage', 'com.koala.arcade' not in j)
 open(f'{OUT}/crash.txt', 'w').write(j); open(f'{OUT}/log.txt', 'w').write(adb('logcat', '-d')[-400000:])
 sh('su 0 ls -laR /data/data/com.koala.arcade/files/retro /data/data/com.koala.arcade/no_backup/retro > /sdcard/f.txt 2>&1'); open(f'{OUT}/fichiers.txt', 'w').write(sh('cat /sdcard/f.txt'))

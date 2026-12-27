@@ -67,11 +67,11 @@ class Manette(
             poser(KeyEvent.KEYCODE_BUTTON_R1, x1 - 54 * s, yh, 84f, 44f)
             poser(MENU, l / 2f - 27 * s, yh, 44f, 44f)
             poser(RAPIDE, l / 2f + 27 * s, yh, 44f, 44f)
-            val yc = zh + (z * 0.5f).coerceIn(136 * s, 220 * s)
+            val yc = zh + (z * 0.54f).coerceIn(136 * s, 260 * s)
             croix.set(x0 + 12 * s, yc - 78 * s, x0 + 168 * s, yc + 78 * s)
             poser(KeyEvent.KEYCODE_BUTTON_A, x1 - 48 * s, yc - 26 * s, 74f, 74f)
             poser(KeyEvent.KEYCODE_BUTTON_B, x1 - 128 * s, yc + 26 * s, 74f, 74f)
-            val yb = min(yc + 122 * s, zb - 30 * s)
+            val yb = min(yc + 132 * s, zb - 30 * s)
             poser(KeyEvent.KEYCODE_BUTTON_SELECT, l / 2f - 48 * s, yb, 84f, 36f)
             poser(KeyEvent.KEYCODE_BUTTON_START, l / 2f + 48 * s, yb, 84f, 36f)
         } else {
@@ -88,6 +88,7 @@ class Manette(
             poser(KeyEvent.KEYCODE_BUTTON_SELECT, x0 + 84 * s, h - 28 * s, 84f, 34f)
             poser(KeyEvent.KEYCODE_BUTTON_START, x1 - 84 * s, h - 28 * s, 84f, 34f)
         }
+        android.util.Log.d("KoalaRetro", "BOUTONS " + boutons.joinToString(" ") { "${it.code}=${it.zone.centerX().toInt()},${it.zone.centerY().toInt()}" } + " droite=${(croix.right - croix.width() / 6).toInt()},${croix.centerY().toInt()}")
         invalidate()
         return jeu
     }
