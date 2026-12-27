@@ -19,7 +19,7 @@ for f in sorted(glob.glob(f'out/{ID}/*.png')):
     elif b in('l','r'):d=boite(x,y,93,42/K+5,18)-1
     elif b in('select','start'):d=boite(x,y,93,34/K+5,19)-1
     elif b=='grille':d=boite(x,y,92,58,6);pl=6
-    elif b=='plaque':d=boite(x-0,y,206,34,4);pl=4
+    elif b=='plaque':d=boite(x,y,206,24,4);pl=4
     elif b=='diode':d=np.hypot(x,y)-10;pl=5
     elif b=='vitre':
         # fondu à l'extérieur de la gorge seulement

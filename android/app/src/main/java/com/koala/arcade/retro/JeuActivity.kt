@@ -11,6 +11,7 @@ import android.graphics.drawable.StateListDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.Process
+import android.os.SystemClock
 import android.util.Log
 import android.view.Gravity
 import android.view.InputDevice
@@ -155,6 +156,7 @@ class JeuActivity : Activity(), LifecycleOwner {
 
     override fun onPause() {
         manette.relacher(); lacherTout()
+        relaches.values.toList().forEach { racine.removeCallbacks(it); it.run() }
         sauverTout()
         auPremierPlan = false
         cadence()
@@ -225,7 +227,18 @@ class JeuActivity : Activity(), LifecycleOwner {
 
     // ---- commandes ----
 
-    private fun envoyer(code: Int, appui: Boolean) { jeu?.sendKeyEvent(if (appui) KeyEvent.ACTION_DOWN else KeyEvent.ACTION_UP, code) }
+    private val debuts = HashMap<Int, Long>()
+    private val relaches = HashMap<Int, Runnable>()
+
+    /** Un appui dure au moins 50 ms dans le jeu : même très bref, il ne peut pas tomber entre deux images. */
+    private fun envoyer(code: Int, appui: Boolean) {
+        val attente = relaches.remove(code)?.also { racine.removeCallbacks(it); it.run() }
+        if (appui) { debuts[code] = SystemClock.uptimeMillis(); jeu?.sendKeyEvent(KeyEvent.ACTION_DOWN, code); return }
+        if (attente != null) return
+        val reste = 50 - (SystemClock.uptimeMillis() - (debuts[code] ?: 0))
+        val fin = Runnable { relaches.remove(code); jeu?.sendKeyEvent(KeyEvent.ACTION_UP, code) }
+        if (reste <= 0) fin.run() else { relaches[code] = fin; racine.postDelayed(fin, reste) }
+    }
 
     /** Plusieurs commandes de la manette (croix, stick) peuvent tenir la même direction : on ne relâche qu'à la dernière. */
     private fun tenir(source: Int, codes: Set<Int>) {

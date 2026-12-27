@@ -18,6 +18,7 @@ import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
+import android.widget.FrameLayout
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.min
@@ -30,7 +31,7 @@ class Manette(
     private val console: Console,
     private val touche: (Int, Boolean) -> Unit,
     private val action: (Int) -> Unit,
-) : View(c) {
+) : FrameLayout(c) {
     class Bouton(val code: Int, val texte: String, val rond: Boolean) { val zone = RectF(); var echelle = 1f }
 
     private val dp = resources.displayMetrics.density
@@ -52,7 +53,7 @@ class Manette(
 
     var vibrer = true
     var rapide = false
-        set(v) { field = v; invalidate() }
+        set(v) { field = v; touches.invalidate() }
     var paysage = false
         private set
 
@@ -66,7 +67,18 @@ class Manette(
     private var k = 1f            // réduction des commandes à l'horizontale
     private val centreAB = PointF()
 
-    init { pieces.charger { postInvalidate() } }
+    // Trois calques : le décor et la lumière sont gardés en mémoire vidéo, seules les touches sont redessinées à chaque appui.
+    private fun calque(garde: Boolean, dessin: (Canvas) -> Unit) = object : View(context) {
+        override fun onDraw(cv: Canvas) = dessin(cv)
+    }.also { if (garde) it.setLayerType(LAYER_TYPE_HARDWARE, null); addView(it, LayoutParams(-1, -1)) }
+
+    private val decor = calque(true, ::dessinerDecor)
+    private val touches = calque(false, ::dessinerTouches)
+    private val eclairage = calque(true, ::dessinerLumiere)
+
+    init { pieces.charger { post { tout() } } }
+
+    private fun tout() { decor.invalidate(); touches.invalidate(); eclairage.invalidate() }
 
     /** Place la console à la taille de l'écran et rend la zone du jeu. */
     fun placer(l: Int, h: Int, haut: Int, bas: Int, gauche: Int, droite: Int): RectF {
@@ -122,7 +134,7 @@ class Manette(
         trou.rewind(); trou.addRoundRect(ecran, 6 * s, 6 * s, Path.Direction.CW)
         lumiere = null
         android.util.Log.d("KoalaRetro", "BOUTONS " + boutons.joinToString(" ") { "${it.code}=${it.zone.centerX().toInt()},${it.zone.centerY().toInt()}" } + " droite=${(croix.right - croix.width() / 6).toInt()},${croix.centerY().toInt()} gauche=${(croix.left + croix.width() / 6).toInt()},${croix.centerY().toInt()}")
-        invalidate()
+        tout()
         return ecran
     }
 
@@ -175,7 +187,7 @@ class Manette(
         plus.forEach { touche(it, true) }
         if (plus.isNotEmpty() && vibrer) coup()
         appuyes = neufs
-        invalidate()
+        touches.invalidate()
     }
 
     private fun coup() { performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP) }
@@ -190,7 +202,8 @@ class Manette(
         BitmapShader(Bitmap.createBitmap(px, n, n, Bitmap.Config.ARGB_8888), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
     }
 
-    override fun onDraw(cv: Canvas) {
+    private fun dessinerDecor(cv: Canvas) {
+        if (width == 0) return
         cv.save()
         cv.clipOutPath(trou) // le jeu se voit par cette ouverture
         cv.drawColor(couleurs.nuit)
@@ -204,6 +217,10 @@ class Manette(
             val gy = coque.bottom - 48 * s
             if (gy - 30 * s > boutons.first { it.code == KeyEvent.KEYCODE_BUTTON_START }.zone.bottom) piece(cv, "grille", width - 66 * s, gy, 0.72f)
         }
+        cv.restore()
+    }
+
+    private fun dessinerTouches(cv: Canvas) {
         val v = (if (KeyEvent.KEYCODE_DPAD_UP in appuyes) 1 else 0) - (if (KeyEvent.KEYCODE_DPAD_DOWN in appuyes) 1 else 0)
         val g = (if (KeyEvent.KEYCODE_DPAD_RIGHT in appuyes) 1 else 0) - (if (KeyEvent.KEYCODE_DPAD_LEFT in appuyes) 1 else 0)
         val sens = arrayOf(arrayOf("bg", "b", "bd"), arrayOf("g", "n", "d"), arrayOf("hg", "h", "hd"))[v + 1][g + 1]
@@ -215,7 +232,13 @@ class Manette(
             val etat = if (q.code in appuyes) 1 else if (q.code == RAPIDE && rapide) 2 else 0
             piece(cv, "${nom}_$etat", q.zone.centerX(), q.zone.centerY(), q.echelle)
         }
-        // Lumière d'ambiance sur toute la coque, et grain du plastique
+    }
+
+    /** Lumière d'ambiance sur toute la coque, grain du plastique et bord de l'écran. */
+    private fun dessinerLumiere(cv: Canvas) {
+        if (width == 0) return
+        cv.save()
+        cv.clipOutPath(trou)
         if (lumiere == null) {
             lumiere = RadialGradient(width * 0.16f, height * 0.02f, maxOf(width, height) * 0.6f, 0x2EFFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP)
             ombre = LinearGradient(width * 0.2f, height * 0.25f, width * 0.75f, height.toFloat(), 0x00000018, 0x48000018, Shader.TileMode.CLAMP)
