@@ -461,21 +461,22 @@ header h1{font-weight:900;font-size:22px;flex:1;letter-spacing:-.01em;min-width:
 .rtHome:active{transform:translateY(2px)}
 .rtGo{grid-area:go;width:22px;height:22px;margin-right:6px;color:var(--volt)}
 .rtInfo{flex:1;max-width:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
-.rtInfo[hidden],.rtMaj[hidden],#rtBar[hidden]{display:none}
+.rtInfo[hidden],.rtMaj[hidden],#rtBar[hidden],#rtFilt[hidden],#vRetro .menuBtn[hidden]{display:none}
 .rtInfo b{font-weight:900;font-size:22px}.rtInfo p{color:var(--mut);font-weight:700;font-size:15px;line-height:1.45;margin-bottom:6px;white-space:pre-line}
 .rtMaj{width:100%;max-width:900px;display:flex;align-items:center;gap:12px;background:var(--plate);border-radius:16px;padding:10px 12px;font-weight:700;font-size:14px}.rtMaj span{flex:1}.rtMaj .btn{--g:var(--sun);padding:10px 14px;font-size:14px}
 #rtBar,#rtRecSec{max-width:900px}
 #rtFilt button.on{background:var(--volt);border-color:var(--volt)}
-.rtGrid{width:100%;max-width:900px;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 12px}
+.rtGrid{width:100%;max-width:900px;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:16px 10px}
 @media (min-width:600px){.rtGrid{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}}
 .rtJeu{display:flex;flex-direction:column;gap:6px;text-align:left;min-width:0;transition:transform .06s}
 .rtJeu:active{transform:scale(.96)}
-.rtJeu b{font-weight:800;font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rtJeu b{font-weight:800;font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .rtArt{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--plate)}
 .rtArt i{font-style:normal;font-weight:900;font-size:26px;color:var(--c)}
 .rtArt img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#050d25}
 .rtRec .rtArt{width:76px;height:76px}.rtRec button{width:76px}
 .rtRec .rtArt i{font-size:20px}
+.rtRec span:not(.rtArt){white-space:normal;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 /* ---- profil et trophées ---- */
 #vProf{--g:var(--sun)}
 .prof{width:100%;max-width:520px;display:flex;align-items:center;gap:14px;background:var(--plate);border:1.5px solid var(--line);border-radius:20px;padding:14px}
@@ -9210,11 +9211,11 @@ setTimeout(()=>cloud.sync(false),1500);
     etat=JSON.parse(K.etat());
     if(old(K.version(),APK_MIN)){$('rtMaj').hidden=false;$('rtMajB').onclick=apk}
     if(etat.perdu){info('Dossier introuvable','Android ne donne plus accès au dossier de tes jeux. Choisis-le à nouveau, tes sauvegardes sont toujours là.','Choisir le dossier',()=>K.choisir());return}
-    if(!etat.dossier){info('Où sont tes jeux ?','Range tes jeux Game Boy, Color et Advance dans un dossier du téléphone, puis choisis-le ici.\n\nAndroid refuse le dossier « Téléchargements » lui-même : crée un sous-dossier, par exemple « Jeux ».','Choisir le dossier',()=>K.choisir());return}
+    if(!etat.dossier){info('Où sont tes jeux ?','Range tes jeux Game Boy, Color et Advance dans un dossier du téléphone, puis choisis-le ici.\n\nAndroid refuse le dossier « Téléchargements » lui-même : crée un sous-dossier, par exemple « Jeux ».','Choisir le dossier',()=>K.choisir());return}
     $('rtDir').hidden=false;$('rtRef').hidden=etat.analyse;
     if(etat.analyse){$('rtScan').hidden=false;$('rtScan').textContent=avance||'Recherche des jeux…'}
     if(etat.jeux.length){$('rtBar').hidden=false;liste()}
-    else if(!etat.analyse)info(etat.erreur?'Lecture impossible':'Aucun jeu trouvé',etat.erreur?'Le dossier « '+etat.dossier+' » n’a pas pu être lu.':'Rien dans « '+etat.dossier+' ». Les fichiers .gb, .gbc, .gba et .zip sont reconnus, sous-dossiers compris.','Choisir un autre dossier',()=>K.choisir());
+    else if(!etat.analyse)info(etat.erreur?'Lecture impossible':'Aucun jeu trouvé',etat.erreur?'Le dossier « '+etat.dossier+' » n’a pas pu être lu.':'Rien dans « '+etat.dossier+' ». Les fichiers .gb, .gbc, .gba et .zip sont reconnus, sous-dossiers compris.','Choisir un autre dossier',()=>K.choisir());
   }
   window.retroChange=()=>{avance='';if(current==='vRetro')draw()};
   window.retroAvance=(i,n)=>{avance='Lecture des jeux : '+i+' sur '+n;$('rtScan').textContent=avance};

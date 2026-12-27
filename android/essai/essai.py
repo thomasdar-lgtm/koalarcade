@@ -16,7 +16,7 @@ def ecran():
     return ''
 def trouve(m, x):
     for nd in re.findall(r'<node [^>]*>', x):
-        t = ' '.join(re.findall(r'(?:text|content-desc)="([^"]*)"', nd))
+        t = ' '.join(re.findall(r'(?:text|content-desc)="([^"]*)"', nd)).strip()
         if re.search(m, t, re.I):
             a, b, c, d = map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())
             if c > a and d > b: return (a + c) // 2, (b + d) // 2
