@@ -58,7 +58,7 @@ v('contenu identique',un.get(att[0])==hashlib.md5(bleue).hexdigest())
 lancer();deux=etat(D);v('deuxième passage : rien de recopié',{k:x for k,x in un.items() if 'Rapport' not in k}=={k:x for k,x in deux.items() if 'Rapport' not in k})
 v('dossier temporaire nettoyé',not [x for x in os.listdir(os.environ['TEMP']) if x.startswith('koalatri-')])
 # Double-clic, sans rien préciser : les deux fenêtres s'ouvrent sur les derniers dossiers choisis, on valide avec Entrée.
-E2=R+'\\Mon Drive 2';os.makedirs(E2);open(os.environ['APPDATA']+'\\koalatri.txt','w',encoding='utf-8').write(S+'\r\n'+E2+'\r\n')
+E2=R+'\\Mon Drive 2';os.makedirs(E2);open(os.environ['APPDATA']+'\\koalatri.txt','w',encoding='utf-8',newline='').write(S+'\r\n'+E2+'\r\n')
 p=subprocess.Popen(['cmd','/c',os.path.abspath('outils/koalatri/Koalatri.bat')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL)
 import ctypes,time
 U=ctypes.windll.user32
