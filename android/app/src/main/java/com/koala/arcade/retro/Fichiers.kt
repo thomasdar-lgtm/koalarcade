@@ -35,6 +35,12 @@ object Fichiers {
     fun index(c: Context) = File(dossier(c.noBackupFilesDir, "retro"), "index.json")
     fun jeu(c: Context, nom: String) = File(dossier(c.cacheDir, "retro"), nom)
 
+    /** Jeux téléchargés depuis un dossier en ligne : gardés pour jouer ensuite sans connexion. */
+    fun telecharge(c: Context, cle: String, console: Console) = File(dossier(c.noBackupFilesDir, "retro/roms"), "$cle.${console.id}")
+
+    /** Dossier en ligne (Google Drive…) et non dans la mémoire du téléphone. */
+    fun enLigne(uri: Uri?) = uri != null && uri.authority !in setOf("com.android.externalstorage.documents", "com.android.providers.downloads.documents", "com.android.providers.media.documents")
+
     private fun dossier(base: File, nom: String) = File(base, nom).apply { mkdirs() }
 
     /** Écrit à côté puis remplace d'un coup : une coupure ne peut pas abîmer une sauvegarde. */

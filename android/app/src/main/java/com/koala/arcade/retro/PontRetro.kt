@@ -19,6 +19,7 @@ class PontRetro(private val activite: Activity, private val web: WebView) {
     private val images = Executors.newFixedThreadPool(4)
     @Volatile private var enCours = false
     @Volatile private var erreur = false
+    @Volatile private var cause = ""
 
     @JavascriptInterface fun version(): String = BuildConfig.VERSION_NAME
 
@@ -28,6 +29,9 @@ class PontRetro(private val activite: Activity, private val web: WebView) {
         .put("perdu", ludo.dossier != null && !ludo.accessible)
         .put("analyse", enCours)
         .put("erreur", erreur)
+        .put("cause", cause)
+        .put("enLigne", Fichiers.enLigne(ludo.dossier))
+        .put("vd", ludo.vusDossiers).put("vf", ludo.vusFichiers)
         .put("jeux", JSONArray(if (!ludo.accessible) emptyList<JSONObject>() else ludo.jeux.map {
             JSONObject().put("k", it.cle).put("t", it.titre).put("s", it.console.id).put("c", it.jaquette != null).put("n", it.jaquette ?: "")
                 .put("p", ludo.joueLe(it.cle)).put("r", Fichiers.etat(activite, it.cle, 0).exists())
@@ -48,7 +52,7 @@ class PontRetro(private val activite: Activity, private val web: WebView) {
         enCours = true; erreur = false
         analyse.execute {
             try { ludo.analyser { i, n -> js("window.retroAvance&&retroAvance($i,$n)") } }
-            catch (e: Exception) { erreur = true; android.util.Log.e("KoalaRetro", "analyse", e) }
+            catch (e: Exception) { erreur = true; cause = e.message ?: e.javaClass.simpleName; android.util.Log.e("KoalaRetro", "analyse", e) }
             finally { enCours = false; changer() }
         }
         changer()
@@ -68,7 +72,7 @@ class PontRetro(private val activite: Activity, private val web: WebView) {
         ludo.noter(cle)
         activite.runOnUiThread {
             activite.startActivity(Intent(activite, JeuActivity::class.java).setData(ludo.uri(j))
-                .putExtra("fichier", j.fichier).putExtra("titre", j.titre).putExtra("cle", j.cle).putExtra("console", j.console.id))
+                .putExtra("fichier", j.fichier).putExtra("taille", j.taille).putExtra("titre", j.titre).putExtra("cle", j.cle).putExtra("console", j.console.id))
         }
     }
 

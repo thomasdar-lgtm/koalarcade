@@ -9,6 +9,7 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.StateListDrawable
 import android.os.Build
+import android.net.Uri
 import android.os.Bundle
 import android.os.Process
 import android.os.SystemClock
@@ -90,13 +91,14 @@ class JeuActivity : Activity(), LifecycleOwner {
         lifecycleScope.launch {
             val chemin = withContext(Dispatchers.IO) { runCatching { copier() }.onFailure { Log.e(TAG, "copie", it) }.getOrNull() }
             val pile = withContext(Dispatchers.IO) { Fichiers.pile(this@JeuActivity, cle).takeIf { it.exists() }?.readBytes() }
-            if (chemin == null) echec("Fichier du jeu introuvable") else lancer(chemin, pile)
+            if (chemin == null) echec(if (Fichiers.enLigne(intent.data)) "Téléchargement impossible, vérifie la connexion" else "Fichier du jeu introuvable") else lancer(chemin, pile)
         }
     }
 
     private fun copier(): String? {
         val uri = intent.data ?: return null
         val nom = intent.getStringExtra("fichier") ?: return null
+        if (Fichiers.enLigne(uri)) return telecharger(uri, nom)
         val f = Fichiers.jeu(this, "$cle.${console.id}")
         f.parentFile?.listFiles()?.forEach { if (it != f) it.delete() }
         if (f.length() > 0 && prefs.getString("copie", "") == cle) return f.path
@@ -104,6 +106,36 @@ class JeuActivity : Activity(), LifecycleOwner {
         Fichiers.lireJeu(this, uri, nom) { _, _, flux -> f.outputStream().use { flux.copyTo(it, 1 shl 16) } } ?: return null
         prefs.edit().putString("copie", cle).commit()
         return f.path
+    }
+
+    /** Jeu d'un dossier en ligne : téléchargé la première fois, puis gardé sur l'appareil. */
+    private fun telecharger(uri: Uri, nom: String): String? {
+        val f = Fichiers.telecharge(this, cle, console)
+        if (f.length() > 0) { Log.i(TAG, "DEJA LA $cle"); return f.path }
+        val total = intent.getLongExtra("taille", 0)
+        val attente = texte("Téléchargement du jeu…", gras, 15f).apply { setTextColor(-1); setBackgroundColor(0xE6101638.toInt()); setPadding(px(22), px(14), px(22), px(14)) }
+        runOnUiThread { racine.addView(attente, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER)) }
+        val tmp = java.io.File(f.path + ".tmp")
+        try {
+            Fichiers.lireJeu(this, uri, nom) { _, _, flux ->
+                tmp.outputStream().use { s ->
+                    val b = ByteArray(1 shl 16); var fait = 0L; var dit = -1
+                    while (true) {
+                        val n = flux.read(b); if (n < 0) break
+                        if (isFinishing) throw java.io.IOException("abandon")
+                        s.write(b, 0, n); fait += n
+                        val p = if (total > 0) (fait * 100 / total).toInt().coerceAtMost(100) else 0
+                        if (p != dit && total > 0) { dit = p; runOnUiThread { attente.text = "Téléchargement du jeu… $p %" } }
+                    }
+                    s.fd.sync()
+                    // Une coupure peut finir le flux sans erreur : un jeu incomplet n'est jamais gardé.
+                    if (total > 0 && !nom.endsWith(".zip", true) && fait != total) throw java.io.IOException("incomplet : $fait sur $total")
+                }
+            } ?: return null
+            if (!tmp.renameTo(f)) return null
+            Log.i(TAG, "TELECHARGE $cle ${f.length()}")
+            return f.path
+        } finally { tmp.delete(); runOnUiThread { racine.removeView(attente) } }
     }
 
     private fun lancer(chemin: String, pile: ByteArray?) {

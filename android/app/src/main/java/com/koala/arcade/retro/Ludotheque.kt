@@ -4,14 +4,19 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.database.ContentObserver
 import android.net.Uri
+import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.zip.CRC32
 
 class Jeu(val doc: String, val fichier: String, val taille: Long, val date: Long, val console: Console, val cle: String, val titre: String, val jaquette: String?) {
@@ -55,30 +60,57 @@ class Ludotheque(private val c: Context) {
         (0 until a.length()).mapNotNull { Jeu.lire(a.getJSONObject(it)) }
     }.getOrDefault(emptyList())
 
+    private class F(val id: String, val nom: String, val type: String?, val taille: Long, val date: Long)
+
+    /** Contenu d'un dossier. Un service en ligne répond d'abord « vide, je charge » : on attend alors la vraie liste. */
+    private fun contenu(racine: Uri, parent: String): List<F> {
+        val fin = SystemClock.elapsedRealtime() + 40_000
+        val uri = DocumentsContract.buildChildDocumentsUriUsingTree(racine, parent)
+        val colonnes = arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE, DocumentsContract.Document.COLUMN_SIZE, DocumentsContract.Document.COLUMN_LAST_MODIFIED)
+        while (true) {
+            val cur = c.contentResolver.query(uri, colonnes, null, null, null) ?: throw IOException("Dossier illisible")
+            cur.use {
+                val liste = ArrayList<F>()
+                while (it.moveToNext()) it.getString(1)?.let { nom -> liste += F(it.getString(0), nom, it.getString(2), it.getLong(3), it.getLong(4)) }
+                val plus = it.extras
+                plus?.getString(DocumentsContract.EXTRA_ERROR)?.let { e -> if (liste.isEmpty()) throw IOException(e) }
+                if (plus?.getBoolean(DocumentsContract.EXTRA_LOADING) != true) return liste
+                if (SystemClock.elapsedRealtime() > fin) { if (liste.isEmpty()) throw IOException("Le service en ligne ne répond pas"); return liste }
+                val signal = CountDownLatch(1)
+                val guet = object : ContentObserver(null) { override fun onChange(self: Boolean) = signal.countDown() }
+                runCatching { it.registerContentObserver(guet) }
+                signal.await(2, TimeUnit.SECONDS)
+                runCatching { it.unregisterContentObserver(guet) }
+            }
+        }
+    }
+
+    /** Ce qui a été vu à la dernière recherche, pour l'expliquer quand rien n'est trouvé. */
+    @Volatile var vusDossiers = 0; private set
+    @Volatile var vusFichiers = 0; private set
+
     /** Parcourt le dossier et ses sous-dossiers ; les fichiers déjà connus ne sont pas relus. */
     fun analyser(avance: (Int, Int) -> Unit) {
         val racine = dossier ?: return
-        class F(val id: String, val nom: String, val taille: Long, val date: Long)
+        val enLigne = Fichiers.enLigne(racine)
         val trouves = ArrayList<F>()
         val aVoir = ArrayDeque(listOf(DocumentsContract.getTreeDocumentId(racine)))
         val vus = HashSet<String>()
+        vusDossiers = 0; vusFichiers = 0
         while (aVoir.isNotEmpty()) {
             val parent = aVoir.removeFirst()
             if (!vus.add(parent)) continue
-            val cur = c.contentResolver.query(
-                DocumentsContract.buildChildDocumentsUriUsingTree(racine, parent),
-                arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE, DocumentsContract.Document.COLUMN_SIZE, DocumentsContract.Document.COLUMN_LAST_MODIFIED),
-                null, null, null
-            ) ?: throw java.io.IOException("Dossier illisible")
-            cur.use {
-                while (it.moveToNext()) {
-                    val nom = it.getString(1) ?: continue
-                    if (nom.startsWith(".")) continue
-                    if (it.getString(2) == DocumentsContract.Document.MIME_TYPE_DIR) aVoir += it.getString(0)
-                    else if ((Console.parFichier(nom) != null && it.getLong(3) <= 64L shl 20) || (nom.endsWith(".zip", true) && it.getLong(3) <= 40L shl 20))
-                        trouves += F(it.getString(0), nom, it.getLong(3), it.getLong(4))
-                }
-            }
+            val ici = contenu(racine, parent).filter { !it.nom.startsWith(".") }
+            vusDossiers++
+            avance(0, vusDossiers)
+            val dossiers = ici.filter { it.type == DocumentsContract.Document.MIME_TYPE_DIR }
+            // Dossier préparé par Koalatri : inutile de fouiller ce qu'il y a autour.
+            val propre = if (vus.size == 1) dossiers.firstOrNull { Titres.normaliser(it.nom) == "jeux retro" } else null
+            if (propre != null) { aVoir += propre.id; continue }
+            dossiers.forEach { if (Titres.normaliser(it.nom) != "doublons") aVoir += it.id }
+            vusFichiers += ici.size - dossiers.size
+            ici.filterTo(trouves) { f -> f.type != DocumentsContract.Document.MIME_TYPE_DIR &&
+                ((Console.parFichier(f.nom) != null && f.taille <= 64L shl 20) || (f.nom.endsWith(".zip", true) && f.taille <= 40L shl 20)) }
         }
         val connus = jeux.associateBy { it.doc }
         // Recherche de pochettes améliorée depuis la dernière fois : on reprend tous les jeux, une seule fois.
@@ -87,7 +119,13 @@ class Ludotheque(private val c: Context) {
         val liste = ArrayList<Jeu>()
         trouves.forEachIndexed { i, f ->
             val deja = connus[f.id]?.takeIf { it.taille == f.taille && it.date == f.date && memesRegles }
-            val jeu = deja ?: runCatching {
+            // En ligne, lire chaque jeu voudrait dire tout télécharger : le nom suffit, le jeu viendra quand on le lancera.
+            val parNom = if (enLigne) Console.parFichier(f.nom)?.let { k ->
+                val cle = "N%08X".format(CRC32().apply { update("${f.nom.lowercase()}|${f.taille}".toByteArray()) }.value)
+                val r = titres.getOrPut(k) { Titres.charger(c, k) }.chercher("", f.nom)
+                Jeu(f.id, f.nom, f.taille, f.date, k, cle, r.titre, r.jaquette)
+            } else null
+            val jeu = deja ?: parNom ?: runCatching {
                 Fichiers.lireJeu(c, DocumentsContract.buildDocumentUriUsingTree(racine, f.id), f.nom) { console, nom, flux ->
                     // Deux empreintes : fichier entier, et sans l'en-tête ajouté par les copieurs (NES : 16 octets, Super Nintendo : 512).
                     val crc = CRC32(); val nu = CRC32()
@@ -112,7 +150,7 @@ class Ludotheque(private val c: Context) {
             if (jeu != null) liste += jeu
             if (i % 5 == 4) avance(i + 1, trouves.size)
         }
-        Log.i("KoalaRetro", "ANALYSE ${trouves.size} fichiers, ${liste.size} jeux, ${vus.size} dossiers")
+        Log.i("KoalaRetro", "ANALYSE ${trouves.size} fichiers, ${liste.size} jeux, ${vus.size} dossiers, en ligne=$enLigne")
         val uniques = liste.distinctBy { it.cle }.sortedBy { Titres.normaliser(it.titre) }
         Fichiers.ecrire(Fichiers.index(c), JSONArray(uniques.map { it.json() }).toString().toByteArray())
         jeux = uniques
