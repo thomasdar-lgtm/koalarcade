@@ -79,6 +79,19 @@ class TitresTest {
         for (n in listOf("DuckTales 2", "Duck Tales 2 (France)")) assertEquals("Duck Tales 2 (France)", t("nes").chercher("0", "$n.nes").jaquette)
     }
 
+    /** Un jeu Game Boy enregistré en .gbc (ou l'inverse) : la pochette se trouve dans la liste de l'autre console. */
+    @Test fun gameBoyRangeEnColor() {
+        val bleue = "gb|Pokemon - Version Bleue (France) (SGB Enhanced)"
+        for (n in listOf("Pokemon Bleu", "Pokémon Bleu", "Pokemon Version Bleue", "Pokemon Blue", "Pokemon - Version Bleue (France)", "Pokemon Bleu (Color)", "88400_77884"))
+            assertEquals(n, bleue, t("gbc").chercher("0", "$n.gbc", "POKEMON BLUE").jaquette)
+        assertEquals(bleue, t("gbc").chercher("50E2FC1D", "x.gbc").jaquette)
+        assertEquals("gb|Pokemon - Version Rouge (France) (SGB Enhanced)", t("gbc").chercher("0", "Pokemon Rouge.gbc", "POKEMON RED").jaquette)
+        assertEquals("gb|Pokemon - Version Jaune - Edition Speciale Pikachu (France) (CGB+SGB Enhanced)", t("gbc").chercher("0", "Pokemon Jaune.gbc", "POKEMON YELAPSF").jaquette)
+        assertEquals(true, t("gb").chercher("0", "Pokemon Argent.gb").jaquette?.startsWith("gbc|Pokemon - Version Argent (France)"))
+        assertEquals(true, t("gbc").chercher("0", "Pokemon Argent.gbc").jaquette?.startsWith("Pokemon - Version Argent (France)"))
+        assertEquals(true, t("gbc").chercher("0", "Super Mario Land.gbc").jaquette?.startsWith("gb|Super Mario Land"))
+    }
+
     @Test fun nesEtSuperNintendo() {
         val nes = t("nes"); val snes = t("snes")
         for (n in listOf("Super Mario Bros", "Super Mario Bros 3", "Zelda", "Metroid", "Mega Man 2", "Kirby Adventure", "Castlevania", "Duck Hunt")) println("NES $n -> " + nes.chercher("0", "$n.nes").jaquette)
