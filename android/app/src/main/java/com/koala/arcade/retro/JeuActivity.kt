@@ -1,0 +1,394 @@
+package com.koala.arcade.retro
+
+import android.app.Activity
+import android.content.Context
+import android.content.res.ColorStateList
+import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
+import android.os.Build
+import android.os.Bundle
+import android.os.Process
+import android.util.Log
+import android.view.Gravity
+import android.view.InputDevice
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.View
+import android.view.WindowInsets
+import android.view.WindowInsetsController
+import android.view.WindowManager
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.lifecycleScope
+import com.koala.arcade.R
+import com.swordfish.libretrodroid.GLRetroView
+import com.swordfish.libretrodroid.GLRetroViewData
+import com.swordfish.libretrodroid.ShaderConfig
+import com.swordfish.libretrodroid.Variable
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/**
+ * L'écran de jeu. Il tourne dans son propre processus : si un moteur plante, Koalarcade reste ouvert.
+ * [cycle] pilote le moteur : en pause dès que le menu s'ouvre ou que l'appli passe derrière.
+ */
+class JeuActivity : Activity(), LifecycleOwner {
+    private val cycle = LifecycleRegistry(this)
+    override val lifecycle: Lifecycle get() = cycle
+
+    private lateinit var console: Console
+    private lateinit var cle: String
+    private lateinit var racine: FrameLayout
+    private lateinit var manette: Manette
+    private val prefs by lazy { getSharedPreferences("retro_jeu", Context.MODE_PRIVATE) }
+    private val noir by lazy { resources.getFont(R.font.raleway_black) }
+    private val gras by lazy { resources.getFont(R.font.raleway_bold) }
+    private val dp by lazy { resources.displayMetrics.density }
+
+    private var jeu: GLRetroView? = null
+    private var menu: View? = null
+    private var auPremierPlan = false
+    private var pret = false          // la partie est chargée : on peut sauvegarder sans rien écraser
+    private var rapide = false
+    private var parManette = false    // une manette a servi en dernier : boutons tactiles cachés
+    private var dernierePile: ByteArray? = null
+    private val tenues = HashMap<Int, Set<Int>>()
+    private var gachetteD = false
+    private var gachetteG = false
+
+    override fun onCreate(saved: Bundle?) {
+        super.onCreate(saved)
+        console = Console.parId(intent.getStringExtra("console")) ?: return finish()
+        cle = intent.getStringExtra("cle") ?: return finish()
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (Build.VERSION.SDK_INT >= 28) window.attributes = window.attributes.apply { layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES }
+        if (Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
+        racine = FrameLayout(this).apply { setBackgroundColor(Manette.NUIT) }
+        manette = Manette(this, console, noir, ::envoyer) { if (it == Manette.MENU) ouvrirMenu() else accelerer(!rapide) }
+        manette.vibrer = prefs.getBoolean("vibrer", true)
+        racine.addView(manette)
+        racine.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob -> if (r - l != or - ol || b - t != ob - ot) racine.post(::placer) }
+        setContentView(racine)
+        cycle.currentState = Lifecycle.State.CREATED
+        lifecycleScope.launch {
+            val chemin = withContext(Dispatchers.IO) { runCatching { copier() }.onFailure { Log.e(TAG, "copie", it) }.getOrNull() }
+            val pile = withContext(Dispatchers.IO) { Fichiers.pile(this@JeuActivity, cle).takeIf { it.exists() }?.readBytes() }
+            if (chemin == null) echec("Fichier du jeu introuvable") else lancer(chemin, pile)
+        }
+    }
+
+    private fun copier(): String? {
+        val uri = intent.data ?: return null
+        val nom = intent.getStringExtra("fichier") ?: return null
+        val f = Fichiers.jeu(this, "$cle.${console.id}")
+        f.parentFile?.listFiles()?.forEach { if (it != f) it.delete() }
+        if (f.length() > 0 && prefs.getString("copie", "") == cle) return f.path
+        prefs.edit().remove("copie").commit()
+        Fichiers.lireJeu(this, uri, nom) { _, _, flux -> f.outputStream().use { flux.copyTo(it, 1 shl 16) } } ?: return null
+        prefs.edit().putString("copie", cle).commit()
+        return f.path
+    }
+
+    private fun lancer(chemin: String, pile: ByteArray?) {
+        val data = GLRetroViewData(this).apply {
+            coreFilePath = applicationInfo.nativeLibraryDir + "/" + console.moteur
+            gameFilePath = chemin
+            systemDirectory = Fichiers.jeu(this@JeuActivity, "").path
+            savesDirectory = systemDirectory
+            saveRAMState = pile
+            shader = image()
+            variables = couleurs()
+            rumbleEventsEnabled = false
+        }
+        dernierePile = pile
+        val v = GLRetroView(this, data)
+        v.isFocusable = false
+        cycle.addObserver(v)
+        jeu = v
+        racine.addView(v, 0)
+        placer()
+        cadence()
+        lifecycleScope.launch { v.getGLRetroErrors().collect { echec("Ce jeu ne démarre pas (erreur $it)") } }
+        lifecycleScope.launch {
+            v.getGLRetroEvents().first { it is GLRetroView.GLRetroEvents.FrameRendered }
+            val auto = withContext(Dispatchers.IO) { Fichiers.etat(this@JeuActivity, cle, 0).takeIf { it.exists() }?.readBytes() }
+            if (auto != null) {
+                var ok = false
+                for (i in 0 until 8) { ok = v.unserializeState(auto); if (ok) break; delay(80) }
+                dire(if (ok) "Partie reprise" else "Reprise impossible, départ depuis la sauvegarde du jeu")
+            }
+            pret = true
+            Log.i(TAG, "PRET $cle reprise=${auto != null}")
+            // La pile de la cartouche est aussi écrite en cours de partie, au cas où le téléphone s'éteindrait.
+            while (isActive) { delay(15000); if (auPremierPlan && menu == null) ecrirePile() }
+        }
+    }
+
+    // ---- cycle de vie ----
+
+    private fun cadence() {
+        if (cycle.currentState == Lifecycle.State.DESTROYED) return
+        cycle.currentState = when {
+            !auPremierPlan -> Lifecycle.State.CREATED
+            menu != null -> Lifecycle.State.STARTED
+            else -> Lifecycle.State.RESUMED
+        }
+    }
+
+    override fun onResume() { super.onResume(); auPremierPlan = true; cacherBarres(); cadence() }
+
+    override fun onPause() {
+        manette.relacher(); lacherTout()
+        sauverTout()
+        auPremierPlan = false
+        cadence()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        if (cycle.currentState != Lifecycle.State.INITIALIZED) cycle.currentState = Lifecycle.State.DESTROYED
+        super.onDestroy()
+        if (isFinishing) Process.killProcess(Process.myPid()) // moteur neuf à chaque partie
+    }
+
+    override fun onWindowFocusChanged(focus: Boolean) { super.onWindowFocusChanged(focus); if (focus) cacherBarres() }
+    override fun onConfigurationChanged(n: Configuration) { super.onConfigurationChanged(n); racine.post(::placer); if (menu != null) { fermerMenu(); ouvrirMenu() } }
+
+    @Suppress("DEPRECATION")
+    private fun cacherBarres() {
+        if (Build.VERSION.SDK_INT >= 30) window.insetsController?.let {
+            it.hide(WindowInsets.Type.systemBars())
+            it.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        } else window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+    }
+
+    private fun placer() {
+        val l = racine.width; val h = racine.height
+        if (l == 0 || h == 0) return
+        val d = if (Build.VERSION.SDK_INT >= 28) racine.rootWindowInsets?.displayCutout else null
+        val zone = manette.placer(l, h, d?.safeInsetTop ?: 0, d?.safeInsetBottom ?: 0, d?.safeInsetLeft ?: 0, d?.safeInsetRight ?: 0)
+        manette.visibility = if (parManette) View.GONE else View.VISIBLE
+        jeu?.layoutParams = if (parManette) FrameLayout.LayoutParams(l, h)
+        else FrameLayout.LayoutParams(zone.width().toInt(), zone.height().toInt()).apply { leftMargin = zone.left.toInt(); topMargin = zone.top.toInt() }
+    }
+
+    // ---- sauvegardes ----
+
+    private fun ecrirePile() {
+        val v = jeu ?: return
+        if (!pret) return
+        val p = v.serializeSRAM()
+        if (p.isEmpty() || dernierePile?.contentEquals(p) == true) return
+        Fichiers.ecrire(Fichiers.pile(this, cle), p)
+        dernierePile = p
+    }
+
+    private fun sauverTout() {
+        val v = jeu ?: return
+        if (!pret) return
+        runCatching {
+            ecrirePile()
+            v.serializeState().takeIf { it.isNotEmpty() }?.let { Fichiers.ecrire(Fichiers.etat(this, cle, 0), it) }
+            Log.i(TAG, "SAUVE $cle")
+        }.onFailure { Log.e(TAG, "sauvegarde", it) }
+    }
+
+    private fun sauver(n: Int) {
+        val data = if (pret) jeu?.serializeState() else null
+        if (data == null || data.isEmpty()) return dire("Sauvegarde impossible")
+        Fichiers.ecrire(Fichiers.etat(this, cle, n), data)
+        fermerMenu(); dire("Partie sauvegardée ($n)")
+    }
+
+    private fun charger(n: Int) {
+        val f = Fichiers.etat(this, cle, n)
+        val ok = f.exists() && jeu?.unserializeState(f.readBytes()) == true
+        fermerMenu(); dire(if (ok) "Partie chargée ($n)" else "Chargement impossible")
+    }
+
+    // ---- commandes ----
+
+    private fun envoyer(code: Int, appui: Boolean) { jeu?.sendKeyEvent(if (appui) KeyEvent.ACTION_DOWN else KeyEvent.ACTION_UP, code) }
+
+    /** Plusieurs commandes de la manette (croix, stick) peuvent tenir la même direction : on ne relâche qu'à la dernière. */
+    private fun tenir(source: Int, codes: Set<Int>) {
+        val avant = tenues.values.flatten().toSet()
+        if (codes.isEmpty()) tenues.remove(source) else tenues[source] = codes
+        val apres = tenues.values.flatten().toSet()
+        (avant - apres).forEach { envoyer(it, false) }
+        (apres - avant).forEach { envoyer(it, true) }
+    }
+
+    private fun lacherTout() { tenues.values.flatten().toSet().forEach { envoyer(it, false) }; tenues.clear() }
+
+    private fun accelerer(on: Boolean) {
+        rapide = on
+        manette.rapide = on
+        jeu?.audioEnabled = !on
+        jeu?.frameSpeed = if (on) prefs.getInt("vitesse", 3) else 1
+    }
+
+    private fun utiliserManette(on: Boolean) { if (parManette != on) { parManette = on; manette.relacher(); placer() } }
+
+    override fun dispatchTouchEvent(e: MotionEvent): Boolean {
+        if (e.actionMasked == MotionEvent.ACTION_DOWN && parManette && menu == null) { utiliserManette(false); return true }
+        return super.dispatchTouchEvent(e)
+    }
+
+    override fun dispatchKeyEvent(e: KeyEvent): Boolean {
+        val code = e.keyCode
+        val bas = e.action == KeyEvent.ACTION_DOWN
+        val deManette = e.isFromSource(InputDevice.SOURCE_GAMEPAD) || e.isFromSource(InputDevice.SOURCE_JOYSTICK) || KeyEvent.isGamepadButton(code)
+        if (menu != null) {
+            if (code == KeyEvent.KEYCODE_BUTTON_L2 || code == KeyEvent.KEYCODE_BUTTON_MODE) { if (bas && e.repeatCount == 0) fermerMenu(); return true }
+            return super.dispatchKeyEvent(e)
+        }
+        val inverse = e.device?.vendorId == NINTENDO != prefs.getBoolean("inverser", false)
+        val cible = when (code) {
+            KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_X -> if (inverse) KeyEvent.KEYCODE_BUTTON_A else KeyEvent.KEYCODE_BUTTON_B
+            KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_Y -> if (inverse) KeyEvent.KEYCODE_BUTTON_B else KeyEvent.KEYCODE_BUTTON_A
+            KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1,
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> code
+            KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_BUTTON_MODE -> { if (bas && e.repeatCount == 0) ouvrirMenu(); return true }
+            KeyEvent.KEYCODE_BUTTON_R2 -> { if (e.repeatCount == 0) accelerer(bas); return true }
+            KeyEvent.KEYCODE_BACK -> if (deManette) return true else return super.dispatchKeyEvent(e)
+            else -> return super.dispatchKeyEvent(e)
+        }
+        if (bas) utiliserManette(true)
+        if (e.repeatCount == 0) tenir(code, if (bas) setOf(cible) else emptySet())
+        return true
+    }
+
+    override fun dispatchGenericMotionEvent(e: MotionEvent): Boolean {
+        if (menu != null || !e.isFromSource(InputDevice.SOURCE_JOYSTICK) || e.action != MotionEvent.ACTION_MOVE) return super.dispatchGenericMotionEvent(e)
+        fun directions(ax: Int, ay: Int, seuil: Float): Set<Int> {
+            val x = e.getAxisValue(ax); val y = e.getAxisValue(ay)
+            return buildSet {
+                if (x < -seuil) add(KeyEvent.KEYCODE_DPAD_LEFT); if (x > seuil) add(KeyEvent.KEYCODE_DPAD_RIGHT)
+                if (y < -seuil) add(KeyEvent.KEYCODE_DPAD_UP); if (y > seuil) add(KeyEvent.KEYCODE_DPAD_DOWN)
+            }
+        }
+        val croix = directions(MotionEvent.AXIS_HAT_X, MotionEvent.AXIS_HAT_Y, 0.5f)
+        val stick = directions(MotionEvent.AXIS_X, MotionEvent.AXIS_Y, 0.45f)
+        if (croix.isNotEmpty() || stick.isNotEmpty()) utiliserManette(true)
+        tenir(-10, croix); tenir(-11, stick)
+        val d = maxOf(e.getAxisValue(MotionEvent.AXIS_RTRIGGER), e.getAxisValue(MotionEvent.AXIS_GAS)) > 0.5f
+        val g = maxOf(e.getAxisValue(MotionEvent.AXIS_LTRIGGER), e.getAxisValue(MotionEvent.AXIS_BRAKE)) > 0.5f
+        if (d != gachetteD) { gachetteD = d; if (rapide != d) accelerer(d) }
+        if (g != gachetteG) { gachetteG = g; if (g) ouvrirMenu() }
+        return true
+    }
+
+    @Deprecated("Bouton retour")
+    @Suppress("OVERRIDE_DEPRECATION")
+    override fun onBackPressed() { if (menu != null) fermerMenu() else ouvrirMenu() }
+
+    // ---- réglages ----
+
+    private fun image(): ShaderConfig = when (prefs.getInt("image", 0)) { 1 -> ShaderConfig.LCD; 2 -> ShaderConfig.CRT; 3 -> ShaderConfig.Default; else -> ShaderConfig.Sharp }
+
+    private fun couleurs(): Array<Variable> = when (console) {
+        Console.GB -> when (prefs.getInt("palette", 0)) {
+            1 -> arrayOf(Variable("gambatte_gb_colorization", "internal"), Variable("gambatte_gb_internal_palette", "GB - Pocket"))
+            2 -> arrayOf(Variable("gambatte_gb_colorization", "internal"), Variable("gambatte_gb_internal_palette", "GB - DMG"))
+            else -> arrayOf(Variable("gambatte_gb_colorization", "auto"))
+        }
+        else -> emptyArray()
+    }
+
+    // ---- menu ----
+
+    private fun ouvrirMenu() {
+        if (menu != null || jeu == null) return
+        manette.relacher(); lacherTout()
+        if (rapide) accelerer(false)
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(20), px(28), px(20), px(28)) }
+        col.addView(texte(intent.getStringExtra("titre") ?: "Jeu", noir, 22f).apply { setPadding(px(4), 0, 0, px(14)) })
+        val premier = bouton("Reprendre", true) { fermerMenu() }
+        col.addView(premier, ligne())
+        col.addView(titre("Sauvegardes"))
+        for (n in 1..3) {
+            val f = Fichiers.etat(this, cle, n)
+            col.addView(LinearLayout(this).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                addView(texte(if (f.exists()) SimpleDateFormat("d MMM, HH:mm", Locale.FRANCE).format(Date(f.lastModified())) else "Vide", gras, 14f)
+                    .apply { if (!f.exists()) setTextColor(GRIS) }, LinearLayout.LayoutParams(0, -2, 1f))
+                addView(bouton("Sauver") { sauver(n) }, LinearLayout.LayoutParams(px(96), px(46)))
+                addView(bouton("Charger") { charger(n) }.apply { isEnabled = f.exists(); alpha = if (f.exists()) 1f else .35f }, LinearLayout.LayoutParams(px(104), px(46)).apply { leftMargin = px(8) })
+            }, ligne(8))
+        }
+        col.addView(titre("Réglages"))
+        col.addView(choix("Avance rapide", listOf("x2", "x3", "x4", "x6"), listOf(2, 3, 4, 6).indexOf(prefs.getInt("vitesse", 3))) { prefs.edit().putInt("vitesse", listOf(2, 3, 4, 6)[it]).apply() }, ligne())
+        col.addView(choix("Image", listOf("Nette", "Écran LCD", "Télé cathodique", "Lissée"), prefs.getInt("image", 0)) { prefs.edit().putInt("image", it).apply(); jeu?.shader = image() }, ligne())
+        if (console == Console.GB) col.addView(choix("Couleurs", listOf("Game Boy Color", "Gris", "Vert d'origine"), prefs.getInt("palette", 0)) { prefs.edit().putInt("palette", it).apply(); jeu?.updateVariables(*couleurs()) }, ligne())
+        col.addView(choix("Vibration des boutons", listOf("Non", "Oui"), if (manette.vibrer) 1 else 0) { manette.vibrer = it == 1; prefs.edit().putBoolean("vibrer", it == 1).apply() }, ligne())
+        col.addView(choix("Manette : inverser A et B", listOf("Non", "Oui"), if (prefs.getBoolean("inverser", false)) 1 else 0) { prefs.edit().putBoolean("inverser", it == 1).apply() }, ligne())
+        col.addView(texte("Sur une manette : R2 accélère, L2 ouvre ce menu", gras, 12.5f).apply { setTextColor(GRIS); setPadding(px(4), px(10), 0, px(8)) })
+        var sur = false
+        lateinit var recommencer: TextView
+        recommencer = bouton("Recommencer le jeu") { if (!sur) { sur = true; recommencer.text = "Touche encore pour confirmer" } else { jeu?.reset(); fermerMenu() } }
+        col.addView(recommencer, ligne())
+        col.addView(bouton("Quitter") { finish() }, ligne())
+
+        val fond = FrameLayout(this).apply {
+            setBackgroundColor(0xE600071A.toInt()); isClickable = true
+            setOnClickListener { fermerMenu() }
+            addView(ScrollView(context).apply { isVerticalScrollBarEnabled = false; addView(col) },
+                FrameLayout.LayoutParams(minOf(racine.width, px(440)), -2, Gravity.CENTER))
+        }
+        menu = fond
+        racine.addView(fond, FrameLayout.LayoutParams(-1, -1))
+        cadence()
+        premier.requestFocus()
+    }
+
+    private fun fermerMenu() { menu?.let(racine::removeView); menu = null; cadence() }
+
+    private fun px(n: Int) = (n * dp).toInt()
+    private fun ligne(haut: Int = 10) = LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(haut) }
+    private fun texte(t: String, f: android.graphics.Typeface, taille: Float) = TextView(this).apply { text = t; typeface = f; textSize = taille; setTextColor(Manette.CLAIR); fontFeatureSettings = "lnum" }
+    private fun titre(t: String) = texte(t, gras, 14f).apply { setTextColor(GRIS); setPadding(px(4), px(22), 0, 0) }
+
+    private fun bouton(t: String, fort: Boolean = false, clic: () -> Unit) = texte(t, noir, 15f).apply {
+        fun fond(bord: Boolean) = GradientDrawable().apply { cornerRadius = 14 * dp; setColor(if (fort) Manette.JAUNE else 0xFF0E1B40.toInt()); if (bord) setStroke(px(3), if (fort) Color.WHITE else Manette.JAUNE) }
+        background = StateListDrawable().apply { addState(intArrayOf(android.R.attr.state_focused), fond(true)); addState(intArrayOf(android.R.attr.state_pressed), fond(true)); addState(intArrayOf(), fond(false)) }
+        if (fort) setTextColor(ColorStateList.valueOf(Manette.NUIT))
+        gravity = Gravity.CENTER; minHeight = px(48); setPadding(px(14), px(8), px(14), px(8))
+        isFocusable = true; isClickable = true; setOnClickListener { clic() }
+    }
+
+    private fun choix(nom: String, valeurs: List<String>, depart: Int, change: (Int) -> Unit): View {
+        var i = depart.coerceAtLeast(0)
+        lateinit var v: TextView
+        fun ecrit() = "$nom : ${valeurs[i]}"
+        v = bouton("") { i = (i + 1) % valeurs.size; v.text = ecrit(); change(i) }
+        v.text = ecrit()
+        v.gravity = Gravity.CENTER_VERTICAL or Gravity.START
+        return v
+    }
+
+    private fun dire(t: String) = Toast.makeText(this, t, Toast.LENGTH_SHORT).show()
+    private fun echec(t: String) { Log.e(TAG, "ECHEC $t"); Toast.makeText(this, t, Toast.LENGTH_LONG).show(); finish() }
+
+    companion object {
+        private const val TAG = "KoalaRetro"
+        private const val NINTENDO = 0x057e
+        private const val GRIS = 0xFF8A97C7.toInt()
+    }
+}

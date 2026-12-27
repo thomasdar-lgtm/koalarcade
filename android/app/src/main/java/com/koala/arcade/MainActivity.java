@@ -13,10 +13,13 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import com.koala.arcade.retro.PontRetro;
+
 /** Koalarcade : l'appli web en plein écran. Les jeux se mettent à jour tout seuls depuis le site. */
 public class MainActivity extends Activity {
-    private static final String HOME = "https://thomasdar-lgtm.github.io/koalarcade/";
+    private static final String HOME = BuildConfig.ACCUEIL;
     private WebView web;
+    private PontRetro retro;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -54,6 +57,8 @@ public class MainActivity extends Activity {
                     "text/html", "utf-8", HOME);
             }
         });
+        retro = new PontRetro(this, web); // émulateurs : la page Rétro parle au téléphone par KoalaRetro
+        web.addJavascriptInterface(retro, "KoalaRetro");
         setContentView(web);
         if (saved == null || web.restoreState(saved) == null) web.loadUrl(HOME);
     }
@@ -68,7 +73,16 @@ public class MainActivity extends Activity {
     protected void onPause() { super.onPause(); web.onPause(); }
 
     @Override
-    protected void onResume() { super.onResume(); web.onResume(); }
+    protected void onResume() { super.onResume(); web.onResume(); retro.changer(); }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    protected void onActivityResult(int demande, int code, Intent data) {
+        if (!retro.resultat(demande, code, data)) super.onActivityResult(demande, code, data);
+    }
+
+    @Override
+    protected void onDestroy() { retro.fermer(); super.onDestroy(); }
 
     @SuppressWarnings("deprecation")
     @Override

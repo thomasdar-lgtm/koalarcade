@@ -1,0 +1,54 @@
+package com.koala.arcade.retro
+
+import android.content.Context
+import android.net.Uri
+import java.io.File
+import java.io.InputStream
+import java.util.zip.ZipInputStream
+
+/** Une console : extension des jeux, moteur, format de l'image et dépôt des jaquettes. */
+enum class Console(val id: String, val moteur: String, val largeur: Int, val hauteur: Int, val gachettes: Boolean, val jaquettes: String) {
+    GB("gb", "libgambatte_libretro_android.so", 160, 144, false, "Nintendo_-_Game_Boy"),
+    GBC("gbc", "libgambatte_libretro_android.so", 160, 144, false, "Nintendo_-_Game_Boy_Color"),
+    GBA("gba", "libmgba_libretro_android.so", 240, 160, true, "Nintendo_-_Game_Boy_Advance");
+
+    val ratio get() = largeur.toFloat() / hauteur
+
+    companion object {
+        fun parId(id: String?) = entries.firstOrNull { it.id == id }
+        fun parFichier(nom: String) = parId(nom.substringAfterLast('.', "").lowercase())
+    }
+}
+
+/** Emplacements des sauvegardes. Les états instantanés restent hors de la sauvegarde Google (trop lourds). */
+object Fichiers {
+    fun pile(c: Context, cle: String) = File(dossier(c.filesDir, "retro/saves"), "$cle.srm")
+    fun etat(c: Context, cle: String, n: Int) = File(dossier(c.noBackupFilesDir, "retro/states"), if (n == 0) "$cle.auto" else "$cle.$n")
+    fun jaquette(c: Context, cle: String) = File(dossier(c.noBackupFilesDir, "retro/covers"), "$cle.webp")
+    fun index(c: Context) = File(dossier(c.noBackupFilesDir, "retro"), "index.json")
+    fun jeu(c: Context, nom: String) = File(dossier(c.cacheDir, "retro"), nom)
+
+    private fun dossier(base: File, nom: String) = File(base, nom).apply { mkdirs() }
+
+    /** Écrit à côté puis remplace d'un coup : une coupure ne peut pas abîmer une sauvegarde. */
+    fun ecrire(f: File, data: ByteArray) {
+        val tmp = File(f.path + ".tmp")
+        tmp.outputStream().use { it.write(data); it.fd.sync() }
+        if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) }
+    }
+
+    /** Ouvre le jeu, directement ou dans son zip. Rend la console trouvée et le flux à lire. */
+    fun <T> lireJeu(c: Context, uri: Uri, nom: String, bloc: (Console, String, InputStream) -> T): T? {
+        c.contentResolver.openInputStream(uri)?.buffered(1 shl 16)?.use { flux ->
+            if (!nom.endsWith(".zip", true)) return Console.parFichier(nom)?.let { bloc(it, nom, flux) }
+            val zip = ZipInputStream(flux)
+            while (true) {
+                val e = zip.nextEntry ?: return null
+                val court = e.name.substringAfterLast('/')
+                val console = Console.parFichier(court)
+                if (!e.isDirectory && !court.startsWith("._") && console != null) return bloc(console, court, zip)
+            }
+        }
+        return null
+    }
+}

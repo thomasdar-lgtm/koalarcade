@@ -1,0 +1,66 @@
+name: Essai Rétro sur téléphone virtuel
+
+on:
+  push:
+    branches: [retro]
+    paths: ['android/**', '.github/workflows/essai-retro.yml', 'index.html']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3', cache-read-only: false }
+
+      - name: Vraie appli (S25, tablette)
+        working-directory: android
+        run: |
+          gradle testReleaseUnitTest assembleRelease --no-daemon 2>&1 | tee ../build.log; test ${PIPESTATUS[0]} = 0
+          cp app/build/outputs/apk/release/app-release.apk ../Koalarcade.apk; ls -la ../Koalarcade.apk; unzip -l ../Koalarcade.apk | grep '\.so'
+
+      - name: Appli d'essai et jeux libres
+        run: |
+          CORES=https://raw.githubusercontent.com/Swordfish90/LemuroidCores/88369275e5dd705603cbe3df29cb659fe966ebb2
+          D=android/app/src/main/jniLibs/x86_64; mkdir -p $D roms
+          for m in mgba gambatte; do curl -fsSL -o $D/lib${m}_libretro_android.so $CORES/lemuroid_core_$m/src/main/jniLibs/x86_64/lib${m}_libretro_android.so; done
+          (cd android && gradle assembleRelease -Pabi=x86_64 -Paccueil=http://localhost:8000/ --no-daemon 2>&1 | tail -5)
+          cp android/app/build/outputs/apk/release/app-release.apk app.apk
+          curl -fsSL https://api.github.com/repos/pinobatch/libbet/releases/latest | grep -oP 'browser_download_url": "\K[^"]+\.gb(?=")' | head -1 | xargs curl -fsSL -o roms/Libbet.gb
+          curl -fsSL -o roms/arm.gba https://raw.githubusercontent.com/jsmolka/gba-tests/master/arm/arm.gba
+          curl -fsSL -o "roms/Pokemon Version Rouge Feu.gba" https://raw.githubusercontent.com/jsmolka/gba-tests/master/ppu/shades.gba
+          ls -la roms app.apk
+
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+
+      - name: Essai
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          script: |
+            (python3 -m http.server 8000 >/dev/null 2>&1 &) ; sleep 1; python3 android/essai/essai.py 2>&1 | tee essai.log; grep -q 'BILAN TOUT OK' essai.log
+
+      - name: Bilan
+        if: always()
+        run: |
+          mkdir -p /tmp/r; cp -r essai-out/* essai.log /tmp/r/ 2>/dev/null || true
+          grep -E "^e: |^w: |error:|FAILED|What went wrong|BUILD|Could not|AssertionError|ComparisonFailure" build.log | head -100 > /tmp/r/build.txt || true
+          ls -la Koalarcade.apk app.apk > /tmp/r/apk.txt 2>&1 || true
+          cd /tmp/r; echo "${{ job.status }} ${GITHUB_SHA}" > status.txt
+          git init -q -b essai-retro; git config user.name build-bot; git config user.email build-bot@users.noreply.github.com
+          git add -A; git commit -q -m "${{ job.status }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" essai-retro
