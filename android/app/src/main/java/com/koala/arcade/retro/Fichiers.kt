@@ -10,13 +10,18 @@ import java.util.zip.ZipInputStream
 enum class Console(val id: String, val moteur: String, val largeur: Int, val hauteur: Int, val gachettes: Boolean, val jaquettes: String) {
     GB("gb", "libgambatte_libretro_android.so", 160, 144, false, "Nintendo_-_Game_Boy"),
     GBC("gbc", "libgambatte_libretro_android.so", 160, 144, false, "Nintendo_-_Game_Boy_Color"),
-    GBA("gba", "libmgba_libretro_android.so", 240, 160, true, "Nintendo_-_Game_Boy_Advance");
+    GBA("gba", "libmgba_libretro_android.so", 240, 160, true, "Nintendo_-_Game_Boy_Advance"),
+    NES("nes", "libfceumm_libretro_android.so", 4, 3, false, "Nintendo_-_Nintendo_Entertainment_System"),
+    SNES("snes", "libsnes9x_libretro_android.so", 4, 3, true, "Nintendo_-_Super_Nintendo_Entertainment_System");
+
+    /** Quatre boutons en losange (A, B, X, Y) au lieu de deux. */
+    val losange get() = this == SNES
 
     val ratio get() = largeur.toFloat() / hauteur
 
     companion object {
         fun parId(id: String?) = entries.firstOrNull { it.id == id }
-        fun parFichier(nom: String) = parId(nom.substringAfterLast('.', "").lowercase())
+        fun parFichier(nom: String) = when (val e = nom.substringAfterLast('.', "").lowercase()) { "sfc", "smc" -> SNES; "nes" -> NES; "snes" -> null; else -> parId(e) }
     }
 }
 

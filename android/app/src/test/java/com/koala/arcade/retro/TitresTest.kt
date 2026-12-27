@@ -66,4 +66,15 @@ class TitresTest {
         assert("(France" in gbc.chercher("0", "Pokemon Gold.gbc").jaquette!!)
         for (n in listOf("Pokemon Pinball - Ruby & Sapphire", "Pokemon Mystery Dungeon - Red Rescue Team")) { val j = gba.chercher("0", "$n.gba").jaquette; println("$n -> $j"); assert("Version" !in (j ?: "")) }
     }
+
+    @Test fun nesEtSuperNintendo() {
+        val nes = t("nes"); val snes = t("snes")
+        for (n in listOf("Super Mario Bros", "Super Mario Bros 3", "Zelda", "Metroid", "Mega Man 2", "Kirby Adventure", "Castlevania", "Duck Hunt")) println("NES $n -> " + nes.chercher("0", "$n.nes").jaquette)
+        for (n in listOf("Super Mario World", "Super Metroid", "Donkey Kong Country 2", "Zelda Link to the Past", "Street Fighter 2 Turbo", "Super Mario Kart", "Chrono Trigger", "Final Fantasy 6")) println("SNES $n -> " + snes.chercher("0", "$n.sfc").jaquette)
+        assertEquals("Super Mario World (Europe)", snes.chercher("0", "Super Mario World.smc").jaquette?.substringBefore(" (Rev"))
+        val d = ByteArray(0x10000); "SUPER METROID        ".toByteArray().copyInto(d, 0x7FC0); d[0x7FD9] = 6
+        d[0x7FDC] = 0x34; d[0x7FDD] = 0x12; d[0x7FDE] = 0xCB.toByte(); d[0x7FDF] = 0xED.toByte()
+        assertEquals("SUPER METROID (France)", Titres.interne(Console.SNES, d))
+        assertEquals(Console.SNES, Console.parFichier("a.SMC")); assertEquals(Console.NES, Console.parFichier("a.nes")); assertEquals(null, Console.parFichier("a.txt"))
+    }
 }

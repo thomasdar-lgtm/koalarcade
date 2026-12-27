@@ -50,17 +50,19 @@ if veut('mur'):
     pave('fd',3000,2,900,.1,mat('fd','#050a20',.9),(0,14,0))
     rendre('mur',468,320,cx=0,cy=0,z=0)
 if veut('boite') or veut('contact'):
-    # boîte en carton : face = X, tranche à droite ; pivotée de LAC autour de Z
+    # boîte en carton L x H : face = X, tranche à gauche ; pivotée de LAC autour de Z. Marges fixes autour de la boîte.
+    L,H=[float(v)*100 for v in (sys.argv[3].split(',') if len(sys.argv)>3 else ('1','1'))];suf=sys.argv[4] if len(sys.argv)>4 else ''
+    LT=.8829*L+10.33;HT=.9744*H+.10562*L+4.37
     def boite(m,T=22):
-        o=pave('bt',100,T,100,.9,m,(0,0,50),3);bpy.context.view_layer.update();o.rotation_euler=(0,0,LAC);return o
+        o=pave('bt',L,T,H,.9,m,(0,0,H/2),3);bpy.context.view_layer.update();o.rotation_euler=(0,0,LAC);return o
     if veut('boite'):
         lumiere(True,128);m=mat('ct','#ffffff',.5,coat=.35,coatr=.18);boite(m)
-        rendre('boite',116,124,cx=0,cy=0,z=50,px=px*1.5)
+        rendre('boite'+suf,LT+17.4,HT+11.6,cx=0,cy=0,z=H/2,px=px*1.5)
     if veut('contact'):
         lumiere(True,128);o=boite(mat('ct','#888888',.6));o.visible_camera=False
         bpy.ops.mesh.primitive_plane_add(size=PROF,location=(0,0,0));q=bpy.context.object;q.scale=(8,1,1);q.is_shadow_catcher=True
         bpy.ops.mesh.primitive_plane_add(size=2000,rotation=(math.pi/2,0,0),location=(0,PROF/2,0));q=bpy.context.object;q.is_shadow_catcher=True
-        rendre('contact',230,190,cx=20,cy=0,z=50)
+        rendre('contact'+suf,LT+131.4,HT+77.6,cx=20,cy=0,z=H/2)
 if veut('laiton'):
     # porte-étiquette en laiton (9 morceaux), avec ses deux vis
     lumiere(True,96);la=mat('la','#c9932f',.28,metal=1,bump=.04,bs=.6);so=mat('so','#6e4a10',.35,metal=1);pa=mat('pa','#f3e2b8',.8,bump=.05,bs=.5)

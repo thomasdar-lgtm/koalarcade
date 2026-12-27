@@ -101,6 +101,32 @@ sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Quitter$'); time.sleep(
 adb('logcat', '-c'); tape('^arm|GBA arm'); verif('Advance démarre', bool(log('PRET (\\w+) reprise=false'))); time.sleep(4); photo('gba-portrait')
 sh('wm user-rotation lock 1'); time.sleep(4); photo('gba-paysage'); sh('wm user-rotation lock 0'); time.sleep(2)
 sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Quitter$'); time.sleep(3); photo('fin')
+
+# Color, NES, Super Nintendo : on les cherche par leur nom, comme au quotidien
+def lancer(nom, m):
+    tape('^Chercher un jeu$'); time.sleep(1); sh('input text ' + m); time.sleep(2); sh('input keyevent KEYCODE_ESCAPE')
+    adb('logcat', '-c'); x = ecran(); photo('cherche-' + nom)
+    for nd in re.findall(r'<node [^>]*class="android.widget.Button"[^>]*>', x):
+        t2 = ' '.join(re.findall(r'(?:text|content-desc)="([^"]*)"', nd))
+        if re.search(m, t2, re.I):
+            q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); sh(f'input tap {(q[0]+q[2])//2} {(q[1]+q[3])//2}'); break
+    ok = bool(log('PRET (\\w+) reprise=false')); verif(nom + ' démarre', ok); time.sleep(5); photo(nom + '-portrait'); return ok
+def quitter(): sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Quitter$'); time.sleep(3); tape('^Chercher un jeu$'); time.sleep(1)
+def paysage(nom): sh('wm user-rotation lock 1'); time.sleep(4); photo(nom + '-paysage'); sh('wm user-rotation lock 0'); time.sleep(3)
+
+if lancer('color', 'ucity'): a = jeu(); bouton(108); time.sleep(3); verif('color répond', change(a, jeu()) > 30); photo('color-start')
+quitter()
+if lancer('nes', 'Thwaite'): paysage('nes'); a = jeu(); bouton(108); time.sleep(3); verif('nes répond', change(a, jeu()) > 30); photo('nes-start')
+quitter()
+if lancer('snes', 'ctrltest'):
+    paysage('snes')
+    g = re.findall(r'BOUTONS (.*)', adb('logcat', '-d', '-s', 'KoalaRetro'))[-1]; P = {c: tuple(map(int, re.search(rf'(?:^| ){c}=(\d+),(\d+)', g).groups())) for c in (96, 97, 99, 100, 102, 103)}
+    repos = jeu()
+    for c, l in ((96, 'A'), (97, 'B'), (99, 'X'), (100, 'Y'), (102, 'L'), (103, 'R')):
+        import threading
+        th = threading.Thread(target=lambda: sh(f'input swipe {P[c][0]} {P[c][1]} {P[c][0]} {P[c][1]} 2500')); th.start(); time.sleep(1.4); n1 = jeu(); photo('snes-' + l); th.join(); time.sleep(.6)
+        verif(f'snes bouton {l}', change(repos, n1) > 3)
+quitter(); photo('fin2')
 j = adb('logcat', '-d', '-b', 'crash'); verif('aucun plantage', 'com.koala.arcade' not in j)
 open(f'{OUT}/crash.txt', 'w').write(j); open(f'{OUT}/log.txt', 'w').write(adb('logcat', '-d')[-400000:])
 sh('su 0 ls -laR /data/data/com.koala.arcade/files/retro /data/data/com.koala.arcade/no_backup/retro > /sdcard/f.txt 2>&1'); open(f'{OUT}/fichiers.txt', 'w').write(sh('cat /sdcard/f.txt'))

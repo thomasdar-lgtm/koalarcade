@@ -3,6 +3,8 @@
 - LibretroDroid 0.13.2 (GPL-3.0) : https://github.com/Swordfish90/LibretroDroid
 - Gambatte (GPL-2.0) : https://github.com/libretro/gambatte-libretro
 - mGBA (MPL-2.0) : https://github.com/libretro/mgba
+- FCEUmm (GPL-2.0) : https://github.com/libretro/libretro-fceumm
+- Snes9x (licence Snes9x, usage non commercial) : https://github.com/libretro/snes9x
 - Moteurs déjà compilés, repris de https://github.com/Swordfish90/LemuroidCores (révision 8836927)
 - Noms des jeux : base de https://github.com/Swordfish90/Lemuroid (GPL-3.0), d'après libretro-database
 - Jaquettes téléchargées à la demande depuis https://github.com/libretro-thumbnails

@@ -14,6 +14,7 @@ for f in sorted(glob.glob(f'out/{ID}/*.png')):
     b=n.split('_')[0]
     d=None;pl=5
     if b=='croix':d=np.hypot(x,y)-86-1
+    elif b=='abxy':d=np.hypot(x,y)-86-1
     elif b=='ab':d=seg(x,y,(38,25/K),(-38,-25/K))-43-1
     elif b in('menu','rapide'):d=boite(x,y,51,42/K+5,15)-1
     elif b in('l','r'):d=boite(x,y,93,42/K+5,18)-1

@@ -22,9 +22,9 @@ class Titres(lignes: Sequence<String>) {
     data class Resultat(val titre: String, val jaquette: String?)
 
     /** [interne] : nom inscrit dans le jeu lui-même, dernier recours quand ni l'empreinte ni le nom du fichier ne parlent. */
-    fun chercher(crc: String, fichier: String, interne: String = ""): Resultat {
+    fun chercher(crc: String, fichier: String, interne: String = "", crcNu: String = crc): Resultat {
         val base = fichier.substringBeforeLast('.').replace(COLLES, "$1 $2")
-        val officiel = parEmpreinte[crc]
+        val officiel = parEmpreinte[crc] ?: parEmpreinte[crcNu]
         val nom = officiel ?: base.replace('_', ' ')
         val trouvee = francaise(nom) ?: (if (officiel != null) francaise(base) else null)
             ?: jaquette(nom) ?: (if (officiel != null) jaquette(base) else null)
@@ -113,7 +113,7 @@ class Titres(lignes: Sequence<String>) {
         private val DERIVES = setOf("pinball", "mystery", "dungeon", "donjon", "rescue", "secours", "puzzle", "trading", "card", "cartes", "tcg")
         private val ROMAINS = mapOf("2" to "ii", "3" to "iii", "4" to "iv", "5" to "v", "6" to "vi", "ii" to "2", "iii" to "3")
         private val COLLES = Regex("""(\p{Ll})(\p{Lu})""")
-        private val BRUIT = setOf("fr", "vf", "france", "french", "francais", "rom", "roms", "gb", "gbc", "gba", "gameboy", "color", "advance", "nintendo", "eur", "europe", "usa", "us", "eu")
+        private val BRUIT = setOf("fr", "vf", "france", "french", "francais", "rom", "roms", "gb", "gbc", "gba", "gameboy", "color", "advance", "nintendo", "nes", "snes", "super nintendo", "eur", "europe", "usa", "us", "eu")
         private val VIDES = setOf("the", "and", "et")
 
         fun normaliser(nom: String): String =
@@ -130,6 +130,17 @@ class Titres(lignes: Sequence<String>) {
         /** Nom et langue inscrits au début du jeu : Game Boy à 0x134, Advance à 0xA0. */
         fun interne(console: Console, d: ByteArray): String {
             fun lire(a: Int, n: Int) = if (d.size < a + n) "" else d.copyOfRange(a, a + n).takeWhile { it in 32..126 }.map { it.toInt().toChar() }.joinToString("").replace('_', ' ').trim()
+            if (console == Console.NES) return "" // rien n'est inscrit dans un jeu NES
+            if (console == Console.SNES) {
+                // Titre à la fin de la première banque ; l'emplacement dépend du type de cartouche, la somme de contrôle dit lequel est le bon.
+                for (a in intArrayOf(0x7FC0, 0xFFC0)) {
+                    val b = a; if (d.size < b + 0x20) continue
+                    fun o(i: Int) = d[b + i].toInt() and 0xFF
+                    if ((o(0x1C) or (o(0x1D) shl 8)) xor (o(0x1E) or (o(0x1F) shl 8)) != 0xFFFF) continue
+                    val t = lire(b, 21); return if (t.isEmpty()) "" else t + when (o(0x19)) { 6 -> " (France)"; 1 -> " (USA)"; 2 -> " (Europe)"; else -> "" }
+                }
+                return ""
+            }
             val langue: Char?; val nom: String
             if (console == Console.GBA) { nom = lire(0xA0, 12); langue = lire(0xAC, 4).getOrNull(3) }
             else { val color = d.size > 0x143 && d[0x143].toInt() and 0x80 != 0; nom = lire(0x134, if (color) 11 else 16); langue = if (color) lire(0x13F, 4).getOrNull(3) else null }

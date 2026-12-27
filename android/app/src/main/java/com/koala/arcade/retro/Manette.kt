@@ -39,6 +39,7 @@ class Manette(
     private val boutons = buildList {
         add(Bouton(KeyEvent.KEYCODE_BUTTON_A, "A", true))
         add(Bouton(KeyEvent.KEYCODE_BUTTON_B, "B", true))
+        if (console.losange) { add(Bouton(KeyEvent.KEYCODE_BUTTON_X, "X", true)); add(Bouton(KeyEvent.KEYCODE_BUTTON_Y, "Y", true)) }
         if (console.gachettes) { add(Bouton(KeyEvent.KEYCODE_BUTTON_L1, "L", false)); add(Bouton(KeyEvent.KEYCODE_BUTTON_R1, "R", false)) }
         add(Bouton(KeyEvent.KEYCODE_BUTTON_SELECT, "Select", false))
         add(Bouton(KeyEvent.KEYCODE_BUTTON_START, "Start", false))
@@ -61,6 +62,7 @@ class Manette(
     private val cadre = RectF()   // la vitre noire autour
     private val coque = RectF()
     private val trou = Path()
+    private val rond = Path()
     private val couleurs = Coque.de(console)
     private val pieces = Pieces(c, console.id)
     private var s = 1f            // taille d'une unité de dessin, en pixels
@@ -93,8 +95,14 @@ class Manette(
             val r = 74 * s * k
             croix.set(xc - r, yc - r, xc + r, yc + r)
             centreAB.set(xa, yc)
-            poser(KeyEvent.KEYCODE_BUTTON_A, xa + 38 * s * k, yc - 25 * s * k, 72f, 72f, k)
-            poser(KeyEvent.KEYCODE_BUTTON_B, xa - 38 * s * k, yc + 25 * s * k, 72f, 72f, k)
+            if (console.losange) {
+                val e = 46 * s * k
+                poser(KeyEvent.KEYCODE_BUTTON_A, xa + e, yc, 58f, 58f, k); poser(KeyEvent.KEYCODE_BUTTON_Y, xa - e, yc, 58f, 58f, k)
+                poser(KeyEvent.KEYCODE_BUTTON_X, xa, yc - e, 58f, 58f, k); poser(KeyEvent.KEYCODE_BUTTON_B, xa, yc + e, 58f, 58f, k)
+            } else {
+                poser(KeyEvent.KEYCODE_BUTTON_A, xa + 38 * s * k, yc - 25 * s * k, 72f, 72f, k)
+                poser(KeyEvent.KEYCODE_BUTTON_B, xa - 38 * s * k, yc + 25 * s * k, 72f, 72f, k)
+            }
         }
         coque.set(-dp, -dp, l + dp, h + dp)
         if (!paysage) {
@@ -109,7 +117,7 @@ class Manette(
             poser(MENU, l / 2f - 28 * s, yh, 46f, 42f)
             poser(RAPIDE, l / 2f + 28 * s, yh, 46f, 42f)
             val yc = zh + (z * 0.5f).coerceIn(146 * s, 250 * s)
-            commandes(x0 + 98 * s, x1 - 89 * s, yc)
+            commandes(x0 + 98 * s, x1 - (if (console.losange) 96 else 89) * s, yc)
             val yb = min(yc + 128 * s, zb - 30 * s)
             poser(KeyEvent.KEYCODE_BUTTON_SELECT, l / 2f - 50 * s, yb, 88f, 34f)
             poser(KeyEvent.KEYCODE_BUTTON_START, l / 2f + 50 * s, yb, 88f, 34f)
@@ -155,9 +163,11 @@ class Manette(
                 else -> setOf(KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_RIGHT)
             }
         }
-        val a = boutons[0].zone; val b = boutons[1].zone
-        // Pouce posé entre A et B : les deux à la fois.
-        if (hypot(x - (a.centerX() + b.centerX()) / 2, y - (a.centerY() + b.centerY()) / 2) < 9 * dp) return setOf(boutons[0].code, boutons[1].code)
+        // Pouce posé entre deux boutons voisins : les deux à la fois (courir et sauter, par exemple).
+        for ((i, j) in VOISINS) {
+            val a = boutons.firstOrNull { it.code == i }?.zone ?: continue; val b = boutons.firstOrNull { it.code == j }?.zone ?: continue
+            if (hypot(x - (a.centerX() + b.centerX()) / 2, y - (a.centerY() + b.centerY()) / 2) < 9 * dp) return setOf(i, j)
+        }
         return boutons.filter {
             if (it.rond) hypot(x - it.zone.centerX(), y - it.zone.centerY()) < it.zone.width() / 2 + marge * 0.6f
             else x > it.zone.left - marge && x < it.zone.right + marge && y > it.zone.top - marge && y < it.zone.bottom + marge
@@ -225,8 +235,17 @@ class Manette(
         val g = (if (KeyEvent.KEYCODE_DPAD_RIGHT in appuyes) 1 else 0) - (if (KeyEvent.KEYCODE_DPAD_LEFT in appuyes) 1 else 0)
         val sens = arrayOf(arrayOf("bg", "b", "bd"), arrayOf("g", "n", "d"), arrayOf("hg", "h", "hd"))[v + 1][g + 1]
         piece(cv, "croix_$sens", croix.centerX(), croix.centerY(), k)
-        val a = boutons[0].code in appuyes; val b = boutons[1].code in appuyes
-        piece(cv, "ab_" + if (a && b) "ab" else if (a) "a" else if (b) "b" else "0", centreAB.x, centreAB.y, k)
+        if (console.losange) {
+            piece(cv, "abxy_0", centreAB.x, centreAB.y, k)
+            // Un bouton enfoncé : on découpe sa place dans l'image où tous le sont.
+            for (q in boutons) if (q.code in LOSANGE && q.code in appuyes) {
+                rond.rewind(); rond.addCircle(q.zone.centerX(), q.zone.centerY() - 2 * s * k, q.zone.width() / 2 + 6 * s * k, Path.Direction.CW)
+                cv.save(); cv.clipPath(rond); piece(cv, "abxy_1", centreAB.x, centreAB.y, k); cv.restore()
+            }
+        } else {
+            val a = boutons[0].code in appuyes; val b = boutons[1].code in appuyes
+            piece(cv, "ab_" + if (a && b) "ab" else if (a) "a" else if (b) "b" else "0", centreAB.x, centreAB.y, k)
+        }
         for (q in boutons) {
             val nom = NOMS[q.code] ?: continue
             val etat = if (q.code in appuyes) 1 else if (q.code == RAPIDE && rapide) 2 else 0
@@ -282,6 +301,11 @@ class Manette(
         const val NUIT = 0xFF00071A.toInt()
         const val JAUNE = 0xFFFFC93C.toInt()
         const val CLAIR = 0xFFEEF2FF.toInt()
+        private val LOSANGE = setOf(KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y)
+        private val VOISINS = listOf(
+            KeyEvent.KEYCODE_BUTTON_B to KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_BUTTON_A to KeyEvent.KEYCODE_BUTTON_B,
+            KeyEvent.KEYCODE_BUTTON_X to KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_BUTTON_A to KeyEvent.KEYCODE_BUTTON_X,
+        )
         private val NOMS = mapOf(
             MENU to "menu", RAPIDE to "rapide", KeyEvent.KEYCODE_BUTTON_L1 to "l", KeyEvent.KEYCODE_BUTTON_R1 to "r",
             KeyEvent.KEYCODE_BUTTON_SELECT to "select", KeyEvent.KEYCODE_BUTTON_START to "start",
@@ -299,6 +323,8 @@ class Coque(val nom: String, clair: Long, corps: Long, bas: Long, sombre: Long, 
             Console.GB -> Coque("Koala Classic", 0xFFFFE08A, 0xFFFFC93C, 0xFFF0AC24, 0xFFA86508, 0xFF4A2A00, 0xFFFFF0BF, 0xFFE8313F, 0xFF8E1220, 0xFFFFFFFF)
             Console.GBC -> Coque("Koala Color", 0xFF7FEFE4, 0xFF22C7BC, 0xFF12A79E, 0xFF08736D, 0xFF033B39, 0xFFB5FFF7, 0xFFFFC93C, 0xFFB57A10, 0xFF3A2600)
             Console.GBA -> Coque("Koala Advance", 0xFFB9A4FF, 0xFF9A7BFF, 0xFF6F4BE0, 0xFF4D2CB8, 0xFF1F1058, 0xFFD9CCFF, 0xFFF23F4E, 0xFF8E1220, 0xFFFFFFFF)
+            Console.NES -> Coque("Koala 8", 0xFFFF9A8F, 0xFFD42A3A, 0xFF9E1422, 0xFF8A1422, 0xFF35060C, 0xFFFFC9C2, 0xFFF3E4C6, 0xFFB09A72, 0xFF5E0A14)
+            Console.SNES -> Coque("Koala 16", 0xFFE9E7F5, 0xFFB9B6CC, 0xFF8F8CA6, 0xFF55526E, 0xFF23213A, 0xFFFFFFFF, 0xFFE0243A, 0xFF7E0F1C, 0xFFFFFFFF)
         }
     }
 }
@@ -309,7 +335,7 @@ class Pieces(private val c: Context, private val id: String) {
     operator fun get(nom: String) = images[nom]
 
     fun charger(fini: () -> Unit) = Thread {
-        val noms = c.assets.list("retro/$id")!!.sortedBy { if (it.startsWith("coque") || it.startsWith("vitre") || it.startsWith("croix_n") || it.startsWith("ab_0") || it.endsWith("_0.webp")) 0 else 1 }
+        val noms = c.assets.list("retro/$id")!!.sortedBy { if (it.startsWith("coque") || it.startsWith("vitre") || it.startsWith("croix_n") || it.startsWith("ab_0") || it.startsWith("abxy") || it.endsWith("_0.webp")) 0 else 1 }
         noms.forEachIndexed { i, n ->
             c.assets.open("retro/$id/$n").use { f -> BitmapFactory.decodeStream(f)?.let { it.prepareToDraw(); images[n.removeSuffix(".webp")] = it } }
             if (i % 8 == 7) fini()

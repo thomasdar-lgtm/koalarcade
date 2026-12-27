@@ -3,6 +3,9 @@ import json,time
 C={'gb':dict(nom='Koala Classic',corps='#ffb800',sombre='#7a3a02',action='#d41424',lettre='#ffffff',metal='#5a3205',fl='#ffd76a'),
    'gbc':dict(nom='Koala Color',corps='#00a396',sombre='#07504d',action='#ffb400',lettre='#4a2c00',metal='#d8fffb',fl='#7ff0e6'),
    'gba':dict(nom='Koala Advance',corps='#5b33dd',sombre='#331a92',action='#d8142a',lettre='#ffffff',metal='#e8e0ff',fl='#b9a4ff')}
+C['nes']=dict(nom='Koala 8',corps='#b80f1f',sombre='#4a060f',action='#f3e4c6',lettre='#8a0f1a',metal='#fff',fl='#ffc9bd')
+C['snes']=dict(nom='Koala 16',corps='#a9a6bd',sombre='#3a3852',action='#d8142a',lettre='#ffffff',metal='#fff',fl='#cfcde6')
+ABXY=dict(a=(46,0,'#d01226'),b=(0,-46,'#ffae00'),x=(0,46,'#1a55d0'),y=(-46,0,'#0b9244'))
 args=sys.argv[1:];ID=args[0];px=float(args[1]);seuls=args[2].split(',') if len(args)>2 else None
 c=C[ID];OUT=f'out/{ID}';os.makedirs(OUT,exist_ok=True)
 K=math.cos(TILT)
@@ -10,7 +13,7 @@ def debut(samples=40,film=False):
     global corps,noir,action,lettre,sombre,verre,metal,caout,rep,fond
     reset(samples,film);sun(e=2.3)
     corps=mat('corps',c['corps'],.4,coat=.25,coatr=.22);noir=mat('noir','#17142a',.4,coat=.25,coatr=.18);action=mat('act',c['action'],.2,coat=.9,coatr=.04)
-    lettre=mat('let',c['lettre'],.4);sombre=mat('som',c['sombre'],.32,coat=.4,coatr=.12);verre=mat('ver','#07060d',.12,coat=1,coatr=.03,spec=.6);metal=mat('met',{'gb':'#ffd98a','gbc':'#a9f5ec','gba':'#cfc2ff'}[ID],.3,coat=.6);caout=mat('cao','#201c36',.6);rep=mat('rep',c['fl'],.4);fond=mat('fond','#05040a',.9)
+    lettre=mat('let',c['lettre'],.4);sombre=mat('som',c['sombre'],.32,coat=.4,coatr=.12);verre=mat('ver','#07060d',.12,coat=1,coatr=.03,spec=.6);metal=mat('met',{'gb':'#ffd98a','gbc':'#a9f5ec','gba':'#cfc2ff','nes':'#ffd9cf','snes':'#e6e4f5'}[ID],.3,coat=.6);caout=mat('cao','#201c36',.6);rep=mat('rep',c['fl'],.4);fond=mat('fond','#05040a',.9)
 def veut(n): return not seuls or any(n.startswith(s) for s in seuls)
 def rendre(n,w,h,**k):
     t=time.time();cadrer(w,h,px=px,f=os.path.abspath(f'{OUT}/{n}.png'),**k);print('RENDU',n,round(time.time()-t,1),flush=True)
@@ -53,7 +56,7 @@ if any(veut('croix_'+e) for e in ETATS):
         G.rotation_euler=(-y*math.radians(5.5)/(1.3 if x and y else 1),x*math.radians(5.5)/(1.3 if x and y else 1),0);G.location.z=-2.5 if x or y else 0
         rendre('croix_'+e,196,190)
 # ---- A et B
-if any(veut('ab_'+e) for e in('0','a','b','ab')):
+if ID!='snes' and any(veut('ab_'+e) for e in('0','a','b','ab')):
     debut();ax,ay=38,25/K;rot=math.atan2(ay,ax);L=2*math.hypot(ax,ay);R=43
     sol(corps,[capsule(L,R,rot)(0)]);creux_doux(capsule(L,R,rot),11,corps,3.5,30)
     B={}
@@ -67,6 +70,16 @@ if any(veut('ab_'+e) for e in('0','a','b','ab')):
         if not veut('ab_'+e):continue
         for l in 'ab':B[l].location.z=-9 if l in e else 0
         rendre('ab_'+e,196,164)
+# ---- A, B, X et Y : tous relevés, puis tous enfoncés (l'appli mélange les deux images bouton par bouton)
+if ID=='snes' and (veut('abxy')):
+    for e in '01':
+        debut();R=86;sol(corps,[cercle(R)(0)]);creux_doux(cercle(R),11,corps,3.5,40)
+        for l,(x,y,co) in ABXY.items():
+            y/=K;m=mat('b'+l,co,.2,coat=.9,coatr=.04);dz=-9 if e=='1' else 0
+            b=loft(l,cercle(29),[(0,-14)]+dome(29,4,6,bombe=-2.8,z=18)[1:],m);b.location=(x,y,dz)
+            texte(l.upper(),26,mat('l'+l,'#ffffff' if l!='b' else '#4a2c00',.4),.35,.1,(x,y,15.7+dz))
+            a=loft('an',cercle(32),[(0,-10),(0,-6.5),(1,-5.8),(2.2,-5.8),(2.9,-8),(2.95,-12)],noir,close=False);a.location=(x,y,0)
+        rendre('abxy_'+e,196,190)
 # ---- touches rectangulaires
 def touche(nom,w,h,r,etats,dessin,m=None,capot=5,larg=20,haut=20):
     for e in etats:

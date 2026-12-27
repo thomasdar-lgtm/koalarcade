@@ -89,12 +89,23 @@ class Ludotheque(private val c: Context) {
             val deja = connus[f.id]?.takeIf { it.taille == f.taille && it.date == f.date && memesRegles }
             val jeu = deja ?: runCatching {
                 Fichiers.lireJeu(c, DocumentsContract.buildDocumentUriUsingTree(racine, f.id), f.nom) { console, nom, flux ->
-                    val crc = CRC32()
+                    // Deux empreintes : fichier entier, et sans l'en-tête ajouté par les copieurs (NES : 16 octets, Super Nintendo : 512).
+                    val crc = CRC32(); val nu = CRC32()
                     val tampon = ByteArray(1 shl 16)
                     val debut = java.io.ByteArrayOutputStream()
-                    while (true) { val n = flux.read(tampon); if (n < 0) break; crc.update(tampon, 0, n); if (debut.size() < 0x150) debut.write(tampon, 0, minOf(n, 0x150 - debut.size())) }
+                    var total = 0L
+                    val saut = when (console) { Console.NES -> 16; Console.SNES -> 512; else -> 0 }
+                    while (true) {
+                        val n = flux.read(tampon); if (n < 0) break
+                        crc.update(tampon, 0, n)
+                        val passe = (saut - total).coerceIn(0, n.toLong()).toInt(); nu.update(tampon, passe, n - passe)
+                        if (debut.size() < 0x10200) debut.write(tampon, 0, minOf(n, 0x10200 - debut.size()))
+                        total += n
+                    }
                     val cle = "%08X".format(crc.value)
-                    val r = titres.getOrPut(console) { Titres.charger(c, console) }.chercher(cle, nom, Titres.interne(console, debut.toByteArray()))
+                    val entete = console == Console.NES || (console == Console.SNES && total % 1024 == 512L)
+                    val octets = debut.toByteArray().let { if (console == Console.SNES && entete) it.copyOfRange(512, it.size) else it }
+                    val r = titres.getOrPut(console) { Titres.charger(c, console) }.chercher(cle, nom, Titres.interne(console, octets), if (entete) "%08X".format(nu.value) else cle)
                     Jeu(f.id, f.nom, f.taille, f.date, console, cle, r.titre, r.jaquette)
                 }
             }.onFailure { Log.e("KoalaRetro", "lecture de ${f.nom}", it) }.getOrNull()
@@ -118,7 +129,7 @@ class Ludotheque(private val c: Context) {
         return null
     }
 
-    companion object { private const val REGLES = 3 }
+    companion object { private const val REGLES = 4 }
 
     /** Jaquette en local, téléchargée une seule fois. Null si le jeu n'en a pas ou sans connexion. */
     private fun telecharger(cle: String): ByteArray? {

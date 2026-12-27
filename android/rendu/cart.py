@@ -2,16 +2,19 @@ from lib import *
 import time
 px=float(sys.argv[1]);seuls=sys.argv[2].split(',');os.makedirs('out/etagere',exist_ok=True)
 K=math.cos(TILT)
-if 'cart' in seuls:
-    reset(96,True);sun(e=2.3);g=mat('g','#4a4d63',.42,coat=.15,bump=.03,bs=1);f=mat('f','#12131d',.8);o_=mat('or','#e0a52e',.25,metal=1)
-    H=300/K
+# corps (l,h), étiquette (l,h,décalage), couleur, rainures : nombre de chaque côté
+CARTS={'cart':(250,300,212,212,-6,'#4a4d63',5),'cart_nes':(236,312,166,232,-14,'#8d8c93',3),'cart_snes':(268,250,236,171,-12,'#a9a7b8',7)}
+for nomc,(BW,BH,LW,LH,cy,coul,nr) in CARTS.items():
+    if nomc not in seuls:continue
+    reset(96,True);sun(e=2.3);g=mat('g',coul,.42,coat=.15,bump=.03,bs=1);f=mat('f','#12131d',.8);o_=mat('or','#e0a52e',.25,metal=1)
+    H=BH/K
     def cont(d):
-        w,h=125-d,H/2-d;c=16;return rr(2*w,2*h,[max(14-d,1)]*2+[max(6-d,1)]*2,10)
-    lab=rect(212,212/K,8)
-    cy=-6
+        w,h=BW/2-d,H/2-d;c=16;return rr(2*w,2*h,[max(14-d,1)]*2+[max(6-d,1)]*2,10)
+    lab=rect(LW,LH/K,8)
+    cy/=K
     # façade percée de la fenêtre d'étiquette
     ext=loft('e',cont,[(4,-30),(0,-26)]+arrondi(5,8,0),g,close=False)
-    trous=[[(x,y+cy) for x,y in lab(0)]]+[[(x+s*(38+i*17),y+H/2-27) for x,y in rect(7,26,3.5)(0)] for s in(-1,1) for i in range(5)]+[[(x,y+H/2-27) for x,y in rect(58,13,6.5)(0)]]
+    trous=[[(x,y+cy) for x,y in lab(0)]]+[[(x+s*(38+i*(17 if nr!=7 else 13)),y+H/2-27) for x,y in rect(7,26,3.5)(0)] for s in(-1,1) for i in range(nr)]+[[(x,y+H/2-27) for x,y in rect(58,13,6.5)(0)]]
     cu=bpy.data.curves.new('p','CURVE');cu.dimensions='2D';cu.fill_mode='BOTH'
     for P in [cont(5)]+trous:
         s=cu.splines.new('POLY');s.points.add(len(P)-1);s.use_cyclic_u=True
@@ -22,12 +25,12 @@ if 'cart' in seuls:
         if fond:b=loft('q',c,[(0,-p+.1),(.1,-p+.1)],f);b.location=(x,y,0)
     paroi(lab,0,cy,4,False)
     for s in(-1,1):
-        for i in range(5):paroi(rect(7,26,3.5),s*(38+i*17),H/2-27,8,True)
+        for i in range(nr):paroi(rect(7,26,3.5),s*(38+i*(17 if nr!=7 else 13)),H/2-27,8,True)
     paroi(rect(58,13,6.5),0,H/2-27,5,True)
-    cadrer(270,320,z=0,px=px,f=os.path.abspath('out/etagere/cart.png'))
-CO={'gb':'#ffb800','gbc':'#00a396','gba':'#5b33dd'}
+    cadrer(270,320,z=0,px=px,f=os.path.abspath(f'out/etagere/{nomc}.png'))
+CO={'gb':'#ffb800','gbc':'#00a396','gba':'#5b33dd','nes':'#b80f1f','snes':'#a9a6bd'}
 for i,c in CO.items():
-    if 'fente' not in seuls:break
+    if 'fente_'+i not in seuls:continue
     reset(96,True);sun(d=(-.4,-.45,1),e=2.3);m=mat('c',c,.5,coat=.08,coatr=.3,spec=.25);n=mat('n','#0a0814',.8)
     A=math.radians(24)
     # bloc vu de face, légèrement plongeant ; dessus à z=0, percé de la fente
