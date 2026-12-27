@@ -46,8 +46,24 @@ class TitresTest {
     @Test fun nomInterne() {
         val d = ByteArray(0x150); "POKEMON BLUE".toByteArray().copyInto(d, 0x134)
         assertEquals("POKEMON BLUE", Titres.interne(Console.GB, d))
-        assertEquals("Pokemon - Blue Version (USA, Europe) (SGB Enhanced)", t("gb").chercher("0", "0042.gb", "POKEMON BLUE").jaquette)
+        assertEquals("Pokemon - Version Bleue (France) (SGB Enhanced)", t("gb").chercher("0", "0042.gb", "POKEMON BLUE").jaquette)
         val a = ByteArray(0x150); "METROID4USA\u0000AMTF".toByteArray().copyInto(a, 0xA0)
         assertEquals("METROID4USA (France)", Titres.interne(Console.GBA, a))
+    }
+
+    @Test fun francaiseDAbord() {
+        val gb = t("gb"); val gbc = t("gbc"); val gba = t("gba")
+        val bleue = "Pokemon - Version Bleue (France) (SGB Enhanced)"; val saphir = Regex("Pokemon - Version Saphir \\(France\\).*")
+        assertEquals(bleue, gb.chercher("D6DA8A1A", "x.gb").jaquette)          // cartouche anglaise
+        assertEquals("Pokémon - Version Bleue", gb.chercher("D6DA8A1A", "x.gb").titre)
+        assertEquals(bleue, gb.chercher("9C336307", "x.gb").jaquette)          // allemande
+        assertEquals(bleue, gb.chercher("0", "Pokemon Blue.gb").jaquette)
+        assertEquals(bleue, gb.chercher("0", "0042.gb", "POKEMON BLUE").jaquette)
+        for (n in listOf("Pokemon Saphir", "Pokemon Sapphire", "Pokemon - Saphir-Edition (Germany)", "Pokemon Zafiro", "Pokemon - Versione Zaffiro (Italy)"))
+            assert(saphir.matches(gba.chercher("0", "$n.gba").jaquette ?: "")) { n + " -> " + gba.chercher("0", "$n.gba").jaquette }
+        assert(saphir.matches(gba.chercher("0", "0001.gba", "POKEMON SAPP (USA)").jaquette ?: ""))
+        assertEquals("Pokemon - Version Rouge Feu (France)", gba.chercher("0", "Pokemon FireRed.gba").jaquette)
+        assert("(France" in gbc.chercher("0", "Pokemon Gold.gbc").jaquette!!)
+        for (n in listOf("Pokemon Pinball - Ruby & Sapphire", "Pokemon Mystery Dungeon - Red Rescue Team")) { val j = gba.chercher("0", "$n.gba").jaquette; println("$n -> $j"); assert("Version" !in (j ?: "")) }
     }
 }

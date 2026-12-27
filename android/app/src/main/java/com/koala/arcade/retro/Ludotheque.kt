@@ -81,12 +81,12 @@ class Ludotheque(private val c: Context) {
             }
         }
         val connus = jeux.associateBy { it.doc }
-        // Recherche de pochettes améliorée depuis la dernière fois : on réessaie pour les jeux qui n'en ont pas.
+        // Recherche de pochettes améliorée depuis la dernière fois : on reprend tous les jeux, une seule fois.
         val memesRegles = prefs.getInt("regles", 1) == REGLES
         val titres = HashMap<Console, Titres>()
         val liste = ArrayList<Jeu>()
         trouves.forEachIndexed { i, f ->
-            val deja = connus[f.id]?.takeIf { it.taille == f.taille && it.date == f.date && (it.jaquette != null || memesRegles) }
+            val deja = connus[f.id]?.takeIf { it.taille == f.taille && it.date == f.date && memesRegles }
             val jeu = deja ?: runCatching {
                 Fichiers.lireJeu(c, DocumentsContract.buildDocumentUriUsingTree(racine, f.id), f.nom) { console, nom, flux ->
                     val crc = CRC32()
@@ -104,6 +104,8 @@ class Ludotheque(private val c: Context) {
         Log.i("KoalaRetro", "ANALYSE ${trouves.size} fichiers, ${liste.size} jeux, ${vus.size} dossiers")
         val uniques = liste.distinctBy { it.cle }.sortedBy { Titres.normaliser(it.titre) }
         Fichiers.ecrire(Fichiers.index(c), JSONArray(uniques.map { it.json() }).toString().toByteArray())
+        val avant = jeux.associateBy { it.cle }
+        uniques.forEach { j -> avant[j.cle]?.let { if (it.jaquette != j.jaquette) Fichiers.jaquette(c, j.cle).delete() } }
         jeux = uniques
         prefs.edit().putInt("regles", REGLES).apply()
     }
@@ -116,7 +118,7 @@ class Ludotheque(private val c: Context) {
         return null
     }
 
-    companion object { private const val REGLES = 2 }
+    companion object { private const val REGLES = 3 }
 
     /** Jaquette en local, téléchargée une seule fois. Null si le jeu n'en a pas ou sans connexion. */
     private fun telecharger(cle: String): ByteArray? {

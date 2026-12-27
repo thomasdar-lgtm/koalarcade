@@ -2484,7 +2484,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 <script src="croises.js"></script>
 <script>
 'use strict';
-const APP_VERSION='2.12.1';
+const APP_VERSION='2.12.2';
 document.getElementById('ver').textContent='Koalarcade v'+APP_VERSION;
 document.getElementById('mVer').textContent='Version installée : v'+APP_VERSION;
 
@@ -9221,7 +9221,7 @@ setTimeout(()=>cloud.sync(false),1500);
   const K=window.KoalaRetro||null;
   $('rtHome').hidden=!K&&!/Android/i.test(navigator.userAgent);
   const SYS={gba:'Advance',gbc:'Color',gb:'Game Boy'},calme=matchMedia('(prefers-reduced-motion: reduce)');
-  const arts=new Map(),teintes=new Map(),asked=new Set(),norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const arts=new Map(),pochettes=new Map(),teintes=new Map(),asked=new Set(),norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   let etat=null,rayon=null,cherche=false,q='',avance='',lance=0;
   const old=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)<(y[i]||0);return false};
   const apk=()=>window.open(APK_URL,'_blank');
@@ -9276,6 +9276,7 @@ setTimeout(()=>cloud.sync(false),1500);
     ['rtInfo','rtMaj','rtScan','rtBar','rtUne','rtNone','rtLoupe','rtRef','rtDir'].forEach(i=>$(i).hidden=true);$('rtRangs').replaceChildren();$('rtTitre').textContent='Rétro';
     if(!K){info('Dans l’appli Android','Les jeux rétro ont besoin de la dernière version de l’appli Android de Koalarcade. Installe-la par-dessus : tes records restent en place.','Télécharger l’appli',apk);return}
     etat=JSON.parse(K.etat());
+    etat.jeux.forEach(j=>{if(pochettes.has(j.k)&&pochettes.get(j.k)!==j.n){arts.delete(j.k);asked.delete(j.k);teintes.delete(j.k)}pochettes.set(j.k,j.n)}); // pochette remplacée : on oublie l'ancienne
     if(old(K.version(),APK_MIN)){$('rtMaj').hidden=false;$('rtMajB').onclick=apk}
     if(etat.perdu){info('Dossier introuvable','Android ne donne plus accès au dossier de tes jeux. Choisis-le à nouveau, tes sauvegardes sont toujours là.','Choisir le dossier',()=>K.choisir());return}
     if(!etat.dossier){info('Où sont tes jeux ?','Range tes jeux Game Boy, Color et Advance dans un dossier du téléphone, puis choisis-le ici.\n\nAndroid refuse le dossier « Téléchargements » lui-même : crée un sous-dossier, par exemple « Jeux ».','Choisir le dossier',()=>K.choisir());return}

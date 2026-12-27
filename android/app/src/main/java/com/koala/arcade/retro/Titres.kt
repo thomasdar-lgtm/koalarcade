@@ -26,7 +26,22 @@ class Titres(lignes: Sequence<String>) {
         val base = fichier.substringBeforeLast('.').replace(COLLES, "$1 $2")
         val officiel = parEmpreinte[crc]
         val nom = officiel ?: base.replace('_', ' ')
-        return Resultat(propre(nom), jaquette(nom) ?: (if (officiel != null) jaquette(base) else null) ?: interne.takeIf { it.length > 3 }?.let(::jaquette))
+        val trouvee = francaise(nom) ?: (if (officiel != null) francaise(base) else null)
+            ?: jaquette(nom) ?: (if (officiel != null) jaquette(base) else null)
+            ?: interne.takeIf { it.length > 3 }?.let { francaise(it) ?: jaquette(it) }
+        // Un jeu officiel dont le titre change selon la langue prend aussi son titre français.
+        val titre = if (officiel != null && "[" !in officiel) francaise(officiel) ?: nom else nom
+        return Resultat(propre(titre), trouvee)
+    }
+
+    /** Pochette française du même jeu : même titre, ou titre français des Pokémon, qui change d'une langue à l'autre. */
+    private fun francaise(nom: String): String? {
+        val cle = normaliser(nom)
+        parTitre[cle]?.filter { "(France" in it }?.minByOrNull { it.length }?.let { return it }
+        val mots = cle.split(' ')
+        if ("pokemon" !in mots || mots.any { it in DERIVES }) return null
+        for ((fr, autres) in POKEMON) if (mots.any { m -> m in autres }) parTitre["pokemon version $fr"]?.filter { "(France" in it }?.minByOrNull { it.length }?.let { return it }
+        return null
     }
 
     private fun jaquette(nom: String): String? {
@@ -70,7 +85,7 @@ class Titres(lignes: Sequence<String>) {
 
     private fun meilleur(noms: List<String>, voulu: String) = noms.minByOrNull { n ->
         var p = REGIONS.indexOfFirst { n.contains(it) }.let { if (it < 0) REGIONS.size else it }
-        REGIONS.forEach { r -> if (voulu.contains(r) && n.contains(r)) p -= 20 }
+        REGIONS.drop(1).forEach { r -> if (voulu.contains(r) && n.contains(r) && p > 0) p = 1 }
         if (EXTRAS.any { n.contains(it) }) p += 10
         p * 1000 + n.length
     }
@@ -81,6 +96,21 @@ class Titres(lignes: Sequence<String>) {
         private val BALISES = Regex("""\s*[(\[][^)\]]*[)\]]""")
         private val ACCENTS = Regex("""\p{M}+""")
         private val AUTRES = Regex("""[^a-z0-9]+""")
+        // Les plus précis d'abord : « Rouge Feu » avant « Rouge ».
+        private val POKEMON = listOf(
+            "rouge feu" to setOf("feu", "fire", "firered", "feuerrote", "fuego", "fuoco"),
+            "vert feuille" to setOf("feuille", "leaf", "leafgreen", "blattgrune", "hoja", "foglia"),
+            "rubis" to setOf("rubis", "ruby", "rubin", "rubi", "rubino"),
+            "saphir" to setOf("saphir", "sapphire", "sapp", "zafiro", "zaffiro"),
+            "emeraude" to setOf("emeraude", "emerald", "emer", "smaragd", "esmeralda", "smeraldo"),
+            "or" to setOf("or", "gold", "gld", "goldene", "oro"),
+            "argent" to setOf("argent", "silver", "slv", "silberne", "plata", "argento"),
+            "cristal" to setOf("cristal", "crystal", "kristall", "cristallo"),
+            "rouge" to setOf("rouge", "red", "rote", "roja", "rossa"),
+            "bleue" to setOf("bleue", "bleu", "blue", "blaue", "azul", "blu"),
+            "jaune edition speciale pikachu" to setOf("jaune", "yellow", "gelbe", "amarilla", "gialla"),
+        )
+        private val DERIVES = setOf("pinball", "mystery", "dungeon", "donjon", "rescue", "secours", "puzzle", "trading", "card", "cartes", "tcg")
         private val ROMAINS = mapOf("2" to "ii", "3" to "iii", "4" to "iv", "5" to "v", "6" to "vi", "ii" to "2", "iii" to "3")
         private val COLLES = Regex("""(\p{Ll})(\p{Lu})""")
         private val BRUIT = setOf("fr", "vf", "france", "french", "francais", "rom", "roms", "gb", "gbc", "gba", "gameboy", "color", "advance", "nintendo", "eur", "europe", "usa", "us", "eu")
