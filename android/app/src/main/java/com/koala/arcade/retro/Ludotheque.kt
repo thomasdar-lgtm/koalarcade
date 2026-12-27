@@ -130,7 +130,7 @@ class Ludotheque(private val c: Context) {
         return null
     }
 
-    companion object { private const val REGLES = 5 }
+    companion object { private const val REGLES = 6 }
 
     /** Jaquette en local, téléchargée une seule fois. Null si le jeu n'en a pas ou sans connexion. */
     private fun telecharger(cle: String): ByteArray? {
@@ -138,7 +138,9 @@ class Ludotheque(private val c: Context) {
         var nom = j.jaquette ?: return null
         val f = Fichiers.jaquette(c, cle, nom)
         if (f.exists()) return f.readBytes().takeIf { it.isNotEmpty() }
-        val base = "https://raw.githubusercontent.com/libretro-thumbnails/${j.console.jaquettes}/master/Named_Boxarts/"
+        val depot = if ('|' in nom) Console.parId(nom.substringBefore('|')) ?: j.console else j.console
+        nom = nom.substringAfter('|')
+        val base = "https://raw.githubusercontent.com/libretro-thumbnails/${depot.jaquettes}/master/Named_Boxarts/"
         repeat(3) {
             val h = URL(base + URLEncoder.encode("$nom.png", "UTF-8").replace("+", "%20")).openConnection() as HttpURLConnection
             h.connectTimeout = 10000; h.readTimeout = 20000

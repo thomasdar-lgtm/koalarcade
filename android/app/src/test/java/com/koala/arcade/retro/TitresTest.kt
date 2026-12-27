@@ -5,7 +5,7 @@ import org.junit.Test
 import java.io.File
 
 class TitresTest {
-    private fun t(id: String) = File("src/main/assets/retro/$id.txt").useLines { Titres(it) }
+    private fun t(id: String) = Titres.pour(id) { File("src/main/assets/retro/$it.txt").bufferedReader() }
 
     @Test fun parEmpreinte() {
         val r = t("gb").chercher("337FCE11", "nimporte.gb")

@@ -4,7 +4,7 @@ import android.content.Context
 import java.text.Normalizer
 
 /** Noms officiels (par empreinte du fichier) et jaquettes disponibles, lus dans les fichiers livrés avec l'appli. */
-class Titres(lignes: Sequence<String>) {
+class Titres(lignes: Sequence<String>, private val voisin: Titres? = null, private val console: String = "") {
     private val parEmpreinte = HashMap<String, String>()
     private val jaquettes = HashSet<String>()
     private val parTitre = HashMap<String, MutableList<String>>()
@@ -26,13 +26,16 @@ class Titres(lignes: Sequence<String>) {
     /** [interne] : nom inscrit dans le jeu lui-même, dernier recours quand ni l'empreinte ni le nom du fichier ne parlent. */
     fun chercher(crc: String, fichier: String, interne: String = "", crcNu: String = crc): Resultat {
         val base = fichier.substringBeforeLast('.').replace(COLLES, "$1 $2")
-        val officiel = parEmpreinte[crc] ?: parEmpreinte[crcNu]
+        val officiel = parEmpreinte[crc] ?: parEmpreinte[crcNu] ?: voisin?.parEmpreinte?.get(crc)
         val nom = officiel ?: base.replace('_', ' ')
         val trouvee = francaise(nom) ?: (if (officiel != null) francaise(base) else null)
+            // Jeu Game Boy enregistré en .gbc, ou l'inverse : la pochette française est dans la liste de l'autre console.
+            ?: voisin?.let { v -> (v.francaise(nom) ?: v.francaise(base) ?: interne.takeIf { it.length > 3 }?.let(v::francaise))?.let { "${v.console}|$it" } }
             ?: jaquette(nom) ?: (if (officiel != null) jaquette(base) else null)
             ?: interne.takeIf { it.length > 3 }?.let { francaise(it) ?: jaquette(it) }
+            ?: voisin?.let { v -> (v.jaquette(nom) ?: interne.takeIf { it.length > 3 }?.let(v::jaquette))?.let { "${v.console}|$it" } }
         // Un jeu officiel dont le titre change selon la langue prend aussi son titre français.
-        val titre = if (officiel != null && "[" !in officiel) francaise(officiel) ?: nom else nom
+        val titre = if (officiel != null && "[" !in officiel) francaise(officiel) ?: voisin?.francaise(officiel) ?: nom else nom
         return Resultat(propre(titre), trouvee)
     }
 
@@ -154,7 +157,12 @@ class Titres(lignes: Sequence<String>) {
             return if (nom.isEmpty()) "" else nom + when (langue) { 'F' -> " (France)"; 'P', 'X' -> " (Europe)"; 'E' -> " (USA)"; else -> "" }
         }
 
-        fun charger(c: Context, console: Console) =
-            c.assets.open("retro/${console.id}.txt").bufferedReader().useLines { Titres(it) }
+        fun charger(c: Context, console: Console) = pour(console.id) { c.assets.open("retro/$it.txt").bufferedReader() }
+
+        /** Game Boy et Game Boy Color se partagent leurs listes : les fichiers sont souvent rangés sous l'une ou l'autre extension. */
+        fun pour(id: String, ouvrir: (String) -> java.io.BufferedReader): Titres {
+            val voisin = when (id) { "gb" -> "gbc"; "gbc" -> "gb"; else -> null }?.let { v -> ouvrir(v).useLines { Titres(it, null, v) } }
+            return ouvrir(id).useLines { Titres(it, voisin, id) }
+        }
     }
 }

@@ -37,7 +37,7 @@ jobs:
           curl --retry 6 --retry-all-errors --retry-delay 5 -fsSL -o roms/arm.gba https://raw.githubusercontent.com/jsmolka/gba-tests/master/arm/arm.gba
           curl --retry 6 --retry-all-errors --retry-delay 5 -fsSL -o "roms/Pokemon Version Rouge Feu.gba" https://raw.githubusercontent.com/jsmolka/gba-tests/master/ppu/shades.gba
           python3 -c "d=bytearray(open('roms/arm.gba','rb').read())+b'k';open('roms/Pokemon Version Saphir.gba','wb').write(d)"
-          python3 -c "d=bytearray(open('roms/Libbet.gb','rb').read());d[-1]^=1;open('roms/Pokemon Bleu.gb','wb').write(d)"
+          python3 -c "d=bytearray(open('roms/Libbet.gb','rb').read());d[-1]^=1;open('roms/Pokemon Bleu.gb','wb').write(d);d[-2]^=1;d[0x134:0x144]=b'POKEMON BLUE'+bytes(4);open('roms/Pokemon Bleu Color.gbc','wb').write(d)"
           curl --retry 6 --retry-all-errors -fsSL -o roms/Thwaite.nes https://github.com/pinobatch/thwaite-nes/releases/download/v0.04/thwaite.nes
           curl --retry 6 --retry-all-errors -fsSL -o roms/ucity.gbc https://github.com/AntonioND/ucity/releases/download/v1.3/ucity.gbc
           curl --retry 6 --retry-all-errors -fsSL -o roms/ctrltest.sfc https://raw.githubusercontent.com/bbbradsmith/SNES_stuff/HEAD/ctrltest/ctrltest.sfc
