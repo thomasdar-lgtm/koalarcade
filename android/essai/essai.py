@@ -136,6 +136,22 @@ if lancer('snes', 'ctrltest'):
     th = threading.Thread(target=lambda: sh(f'input swipe {m[0]} {m[1]} {m[0]} {m[1]} 9000')); th.start(); time.sleep(2.5); ab = chiffres(); photo('snes-AB'); th.join(); time.sleep(1.5)
     verif('snes A+B ensemble', change(ab, vus['A']) > bruit + 1000 and change(ab, vus['B']) > bruit + 1000 and change(ab, repos) > bruit + 1000)
 quitter(); photo('fin2')
+
+# Dossier en ligne : on choisit « Roms » dans le faux Drive
+print(adb('install', '-r', 'nuage.apk', t=120)); adb('logcat', '-c')
+tape('^Changer de dossier$'); time.sleep(4); photo('drive-selecteur'); tape('^Show roots$'); time.sleep(2); photo('drive-racines'); tape('^Faux Drive'); time.sleep(5); tape('^Roms$'); time.sleep(5); photo('drive-roms')
+tape('USE THIS FOLDER'); time.sleep(2); tape('^ALLOW$'); g = log(r'ANALYSE (\d+ fichiers, \d+ jeux, \d+ dossiers), en ligne=true', 90); print('DRIVE', g); time.sleep(6); photo('drive-liste')
+verif('drive : jeux trouvés', g == '5 fichiers, 5 jeux, 8 dossiers')
+fd = adb('logcat', '-d', '-s', 'FauxDrive'); verif('drive : réponse vide puis pleine', 'pret=false' in fd and 'pret=true' in fd); verif('drive : autres dossiers ignorés', 'LISTE drive/Roms/Jeux' in fd and 'LISTE drive/Roms/nand' not in fd and 'LISTE drive/Roms/Doublons' not in fd)
+verif('drive : rien téléchargé pour la liste', 'OUVRE' not in fd)
+x = ecran(); verif('drive : titres', all(trouve(m, x) for m in ('Version Bleue', 'uCity', 'Emeraude')))
+if lancer('drive-nes', 'Thwaite'): verif('drive : jeu téléchargé', bool(log(r'TELECHARGE (\w+) 24592', 5)))
+quitter()
+tape('^Chercher un jeu$'); time.sleep(1); sh('input text Thwaite'); time.sleep(2); sh('input keyevent KEYCODE_ESCAPE'); time.sleep(1); adb('logcat', '-c'); x = ecran()
+for nd in re.findall(r'<node [^>]*class="android.widget.Button"[^>]*>', x):
+    if 'Thwaite' in nd: q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); sh(f'input tap {(q[0]+q[2])//2} {(q[1]+q[3])//2}'); break
+verif('drive : deuxième partie sans télécharger', bool(log(r'DEJA LA (\w+)')) and bool(log(r'PRET (\w+) reprise=true')) and 'OUVRE' not in adb('logcat', '-d', '-s', 'FauxDrive')); time.sleep(3); photo('drive-reprise')
+quitter()
 j = adb('logcat', '-d', '-b', 'crash'); verif('aucun plantage', 'com.koala.arcade' not in j)
 open(f'{OUT}/crash.txt', 'w').write(j); open(f'{OUT}/log.txt', 'w').write(adb('logcat', '-d')[-400000:])
 sh('su 0 ls -laR /data/data/com.koala.arcade/files/retro /data/data/com.koala.arcade/no_backup/retro > /sdcard/f.txt 2>&1'); open(f'{OUT}/fichiers.txt', 'w').write(sh('cat /sdcard/f.txt'))

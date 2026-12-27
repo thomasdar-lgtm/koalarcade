@@ -15,3 +15,5 @@ dependencyResolutionManagement {
 }
 rootProject.name = "Koalarcade"
 include(":app")
+// Faux Drive, seulement pour l'essai automatique
+if (providers.gradleProperty("nuage").isPresent) include(":nuage")

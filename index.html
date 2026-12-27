@@ -2490,7 +2490,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 <script src="croises.js"></script>
 <script>
 'use strict';
-const APP_VERSION='2.13.2';
+const APP_VERSION='2.14.0';
 document.getElementById('ver').textContent='Koalarcade v'+APP_VERSION;
 document.getElementById('mVer').textContent='Version installée : v'+APP_VERSION;
 
@@ -9223,7 +9223,7 @@ setTimeout(()=>cloud.sync(false),1500);
 
 /* ---------- rétro : émulateurs, seulement dans l'appli Android (window.KoalaRetro) ---------- */
 (function(){
-  const APK_MIN='1.4.0',APK_URL='https://github.com/thomasdar-lgtm/koalarcade/releases/latest/download/Koalarcade.apk';
+  const APK_MIN='1.5.0',APK_URL='https://github.com/thomasdar-lgtm/koalarcade/releases/latest/download/Koalarcade.apk';
   const K=window.KoalaRetro||null;
   $('rtHome').hidden=!K&&!/Android/i.test(navigator.userAgent);
   const SYS={gba:'Advance',gbc:'Color',gb:'Game Boy',snes:'Super Nintendo',nes:'NES'},LARG={nes:.86,snes:1.28},calme=matchMedia('(prefers-reduced-motion: reduce)');
@@ -9286,14 +9286,14 @@ setTimeout(()=>cloud.sync(false),1500);
     etat.jeux.forEach(j=>{if(pochettes.has(j.k)&&pochettes.get(j.k)!==j.n){arts.delete(j.k);asked.delete(j.k);teintes.delete(j.k)}pochettes.set(j.k,j.n)}); // pochette remplacée : on oublie l'ancienne
     if(old(K.version(),APK_MIN)){$('rtMaj').hidden=false;$('rtMajB').onclick=apk}
     if(etat.perdu){info('Dossier introuvable','Android ne donne plus accès au dossier de tes jeux. Choisis-le à nouveau, tes sauvegardes sont toujours là.','Choisir le dossier',()=>K.choisir());return}
-    if(!etat.dossier){info('Où sont tes jeux ?','Range tes jeux Game Boy, Color, Advance, NES et Super Nintendo dans un dossier du téléphone, puis choisis-le ici.\n\nAndroid refuse le dossier « Téléchargements » lui-même : crée un sous-dossier, par exemple « Jeux ».','Choisir le dossier',()=>K.choisir());return}
+    if(!etat.dossier){info('Où sont tes jeux ?','Range tes jeux Game Boy, Color, Advance, NES et Super Nintendo dans un dossier du téléphone ou de ton Drive, puis choisis-le ici.\n\nSur le téléphone, Android refuse le dossier « Téléchargements » lui-même : crée un sous-dossier, par exemple « Jeux ».','Choisir le dossier',()=>K.choisir());return}
     $('rtDir').hidden=false;$('rtRef').hidden=etat.analyse;
     if(etat.analyse){$('rtScan').hidden=false;$('rtScan').textContent=avance||'Recherche des jeux…'}
     if(etat.jeux.length){$('rtLoupe').hidden=false;$('rtBar').hidden=!cherche;liste()}
-    else if(!etat.analyse)info(etat.erreur?'Lecture impossible':'Aucun jeu trouvé',etat.erreur?'Le dossier « '+etat.dossier+' » n’a pas pu être lu.':'Rien dans « '+etat.dossier+' ». Les fichiers .gb, .gbc, .gba, .nes, .sfc, .smc et .zip sont reconnus, sous-dossiers compris.','Choisir un autre dossier',()=>K.choisir());
+    else if(!etat.analyse)info(etat.erreur?'Lecture impossible':'Aucun jeu trouvé',etat.erreur?'Le dossier « '+etat.dossier+' » n’a pas pu être lu.'+(etat.enLigne?' Vérifie ta connexion, puis réessaie avec le bouton d’actualisation.':'')+(etat.cause?'\n\nDétail : '+etat.cause:''):'Rien dans « '+etat.dossier+' ». Les fichiers .gb, .gbc, .gba, .nes, .sfc, .smc et .zip sont reconnus, sous-dossiers compris.'+(etat.vd?'\n\nVu : '+etat.vd+(etat.vd>1?' dossiers, ':' dossier, ')+etat.vf+(etat.vf>1?' fichiers.':' fichier.'):''),'Choisir un autre dossier',()=>K.choisir());
   }
   window.retroChange=()=>{avance='';if(document.visibilityState==='visible')fini();if(current==='vRetro')draw()};
-  window.retroAvance=(i,n)=>{avance='Lecture des jeux : '+i+' sur '+n;$('rtScan').textContent=avance};
+  window.retroAvance=(i,n)=>{avance=i?'Lecture des jeux : '+i+' sur '+n:'Recherche des jeux… '+n+(n>1?' dossiers lus':' dossier lu');$('rtScan').textContent=avance};
   window.retroJaquette=(k,url)=>{arts.set(k,url);document.querySelectorAll('#vRetro .rtFace,#vRetro .rtFaceP').forEach(f=>{if(f.dataset.k===k)poser(f,k)})};
   $('rtRef').addEventListener('click',()=>{sfx.play('tick');asked.clear();K.actualiser()});
   $('rtDir').addEventListener('click',()=>{sfx.play('tick');K.choisir()});
