@@ -1,0 +1,133 @@
+from lib import *
+import json,time
+C={'gb':dict(nom='Koala Classic',corps='#ffb800',sombre='#7a3a02',action='#d41424',lettre='#ffffff',metal='#5a3205',fl='#ffd76a'),
+   'gbc':dict(nom='Koala Color',corps='#00a396',sombre='#07504d',action='#ffb400',lettre='#4a2c00',metal='#d8fffb',fl='#7ff0e6'),
+   'gba':dict(nom='Koala Advance',corps='#5b33dd',sombre='#331a92',action='#d8142a',lettre='#ffffff',metal='#e8e0ff',fl='#b9a4ff')}
+args=sys.argv[1:];ID=args[0];px=float(args[1]);seuls=args[2].split(',') if len(args)>2 else None
+c=C[ID];OUT=f'out/{ID}';os.makedirs(OUT,exist_ok=True)
+K=math.cos(TILT)
+def debut(samples=40,film=False):
+    global corps,noir,action,lettre,sombre,verre,metal,caout,rep,fond
+    reset(samples,film);sun(e=2.3)
+    corps=mat('corps',c['corps'],.4,coat=.25,coatr=.22);noir=mat('noir','#17142a',.4,coat=.25,coatr=.18);action=mat('act',c['action'],.2,coat=.9,coatr=.04)
+    lettre=mat('let',c['lettre'],.4);sombre=mat('som',c['sombre'],.32,coat=.4,coatr=.12);verre=mat('ver','#07060d',.12,coat=1,coatr=.03,spec=.6);metal=mat('met',{'gb':'#ffd98a','gbc':'#a9f5ec','gba':'#cfc2ff'}[ID],.3,coat=.6);caout=mat('cao','#201c36',.6);rep=mat('rep',c['fl'],.4);fond=mat('fond','#05040a',.9)
+def veut(n): return not seuls or any(n.startswith(s) for s in seuls)
+def rendre(n,w,h,**k):
+    t=time.time();cadrer(w,h,px=px,f=os.path.abspath(f'{OUT}/{n}.png'),**k);print('RENDU',n,round(time.time()-t,1),flush=True)
+def levre(contour,prof,m,r=3):
+    """Bord arrondi d'un creux, puis paroi verticale jusqu'au fond."""
+    loft('lv',contour,[(0,0)]+[(r*math.sin(a),-r+r*math.cos(a)) for a in [math.pi/2*i/8 for i in range(1,9)]]+[(r+.2,-prof)],m,close=False)
+def capsule(L,r,rot=0,seg=24):
+    def f(d):
+        P=[];q=max(r-d,.05)
+        for i in range(seg+1):a=-math.pi/2+math.pi*i/seg;P.append((L/2+q*math.cos(a),q*math.sin(a)))
+        for i in range(seg+1):a=math.pi/2+math.pi*i/seg;P.append((-L/2+q*math.cos(a),q*math.sin(a)))
+        co,si=math.cos(rot),math.sin(rot);return [(x*co-y*si,x*si+y*co) for x,y in P]
+    return f
+def creux_doux(contour,prof,m,r=3,larg=36):
+    loft('cr',contour,[(0,0)]+[(r*math.sin(a),-r+r*math.cos(a)) for a in [math.pi/2*i/8 for i in range(1,9)]]+[(r+larg*t,-r-(prof-r)*math.sin(math.pi/2*t)) for t in [i/16 for i in range(1,17)]],m)
+
+# ---- croix
+def croix(d,b=49.3/2,L=74,q=7):
+    b-=d;L-=d;q=max(q-d,.5);k=3.4+d;Q=[]
+    for i in range(9):a=math.pi/2*i/8;Q.append((L-q+q*math.sin(a),-(b-q)-q*math.cos(a)))
+    for i in range(9):a=math.pi/2*i/8;Q.append((L-q+q*math.cos(a),(b-q)+q*math.sin(a)))
+    for i in range(9):a=math.pi/2*i/8;Q.append((b+k-k*math.sin(a),b+k-k*math.cos(a)))
+    P=[]
+    for co,s in((1,0),(0,1),(-1,0),(0,-1)):P+=[(x*co-y*s,x*s+y*co) for x,y in Q]
+    return P
+ETATS=dict(n=(0,0),h=(0,1),hd=(1,1),d=(1,0),bd=(1,-1),b=(0,-1),bg=(-1,-1),g=(-1,0),hg=(-1,1))
+if any(veut('croix_'+e) for e in ETATS):
+    debut();R=86;sol(corps,[cercle(R)(0)]);creux_doux(cercle(R),13,corps,3.5,46)
+    # collerette sombre sous la croix : l'interstice
+    G=bpy.data.objects.new('G',None);link(G)
+    def g(o):o.parent=G;return o
+    # dessus incurvé : les bras remontent vers leur bout
+    o=g(loft('croix',croix,[(0,-14),(0,9)]+arrondi(4.5,8,13.5),noir))
+    g(loft('c',cercle(13),[(0,13.52),(1.2,13.4)]+[(13*t,13.4-3.2*math.sin(math.pi/2*t)) for t in [.2,.35,.5,.65,.8,.99]],noir))
+    for a in range(4):
+        # flèches gravées et peintes
+        t=g(loft('f',lambda d:[(0,8.5-d*2),(-9.5+d*1.7,-6+d),(9.5-d*1.7,-6+d)],[(0,13.55),(.8,13.95)],rep,smooth=False));v=Vector((0,53,0));t.rotation_euler=(0,0,a*math.pi/2);t.location=Matrix.Rotation(a*math.pi/2,3,'Z')@v
+    for e,(x,y) in ETATS.items():
+        if not veut('croix_'+e):continue
+        G.rotation_euler=(-y*math.radians(5.5)/(1.3 if x and y else 1),x*math.radians(5.5)/(1.3 if x and y else 1),0);G.location.z=-2.5 if x or y else 0
+        rendre('croix_'+e,196,190)
+# ---- A et B
+if any(veut('ab_'+e) for e in('0','a','b','ab')):
+    debut();ax,ay=38,25/K;rot=math.atan2(ay,ax);L=2*math.hypot(ax,ay);R=43
+    sol(corps,[capsule(L,R,rot)(0)]);creux_doux(capsule(L,R,rot),11,corps,3.5,30)
+    B={}
+    for l,sx in(('a',1),('b',-1)):
+        G=bpy.data.objects.new(l,None);link(G);G.location=(sx*ax,sx*ay,0);B[l]=G
+        b=loft(l,cercle(36),[(0,-14)]+dome(36,4,7,bombe=-3.4,z=18)[1:],action);b.parent=G
+        t=texte(l.upper(),33,lettre,.35,.12,(0,0,15.2));t.parent=G
+        # manchon sombre autour du bouton
+        a=loft('an',cercle(39),[(0,-10),(0,-6.5),(1,-5.8),(2.2,-5.8),(2.9,-8),(2.95,-12)],noir,close=False);a.location=(sx*ax,sx*ay,0)
+    for e in('0','a','b','ab'):
+        if not veut('ab_'+e):continue
+        for l in 'ab':B[l].location.z=-9 if l in e else 0
+        rendre('ab_'+e,196,164)
+# ---- touches rectangulaires
+def touche(nom,w,h,r,etats,dessin,m=None,capot=5,larg=20,haut=20):
+    for e in etats:
+        if not veut(f'{nom}_{e}'):continue
+        debut();mm=m() if m else sombre
+        if e=='2':mm=mat('on','#ffb400',.25,coat=.6)
+        ct=rect(w+5,h/K+5,r+2.5);sol(corps,[ct(0)]);levre(ct,14,corps,2);loft('f',ct,[(0,-13),(.1,-13)],fond)
+        G=bpy.data.objects.new('g',None);link(G)
+        o=loft('t',rect(w,h/K,r),[(0,-13),(0,9-capot)]+arrondi(capot,8,9),mm);o.parent=G
+        for q in dessin(e,9):q.parent=G
+        G.location.z=-7.5 if e=='1' else (-3.5 if e=='2' else 0)
+        rendre(f'{nom}_{e}',w+larg,h+haut)
+def barres(e,z):return [setattr(o,'location',Vector((0,y,0))) or o for y in(7,0,-7) for o in [loft('b',rect(20,3.4,1.7),[(0,z-.5),(0,z+.5)]+arrondi(.8,4,z+1.3)[1:],mat('ic','#ffffff' if ID!='gbc' else '#e6fffc',.35))]]
+def avance(e,z):
+    m=mat('ic','#ffffff' if e!='2' else '#3a2600',.35);R=[]
+    for x in(-8.5,3.5):
+        o=loft('a',lambda d:[(12.5-2*d,0),(d,9-1.6*d),(d,-9+1.6*d)],[(0,z-.5),(0,z+.7),(.5,z+1.2)],m,smooth=False);o.location=(x-1,0,0);R.append(o)
+    return R
+touche('menu',46,42,13,'01',barres);touche('rapide',46,42,13,'012',avance)
+bl=lambda t,s:lambda e,z:[texte(t,s,mat('ic','#ffffff',.35),.5,.12,(0,0,z+.2))]
+touche('l',88,42,16,'01',bl('L',23));touche('r',88,42,16,'01',bl('R',23))
+touche('select',88,34,17,'01',lambda e,z:[texte('Select',17,mat('ic','#cfc8ee',.4),.4,.08,(0,0,z+.1))],lambda:caout,6);touche('start',88,34,17,'01',lambda e,z:[texte('Start',17,mat('ic','#cfc8ee',.4),.4,.08,(0,0,z+.1))],lambda:caout,6)
+# ---- haut-parleur
+if veut('grille'):
+    debut();T=[]
+    for i in range(4):
+        f=capsule(44-i*3,3.6,math.radians(52));T.append((f,(-28+i*17,-(i*2.5))))
+    sol(corps,[[(x+o[0],y+o[1]) for x,y in f(0)] for f,o in T])
+    for f,o in T:
+        a=loft('g',f,[(0,0),(.4,-.2),(.9,-.9),(1,-9)],corps,close=False);a.location=(o[0],o[1],0);b=loft('g',f,[(0,-8.9),(.5,-9)],fond);b.location=(o[0],o[1],0)
+    rendre('grille',110,76)
+# ---- coque (découpée en 9 morceaux par l'appli)
+for n,ray,W,H in(('coque_v',(38,38,78,38),300,320),('coque_h',(42,42,42,42),300,260)):
+    if veut(n):
+        debut(48,True)
+        e=11
+        loft('co',rect(W-4,(H-4-26*math.sin(TILT))/K,ray,28),[(8,-44),(3,-40),(0,-34),(0,-17.2),(1.4,-16.8),(1.4,-15.6),(0,-15.2)]+[(d,z) for d,z in arrondi(e,16,0)],corps)
+        rendre(n,W,H,z=-4)
+# ---- vitre noire de l'écran
+if veut('vitre'):
+    debut(48);W,H=300,300;ray=(20,20,46,20);o=rect(W-24,(H-24)/K,ray,24);sol(corps,[o(0)])
+    # gorge puis verre bombé sur son bord
+    loft('go',o,[(0,0)]+[(3*math.sin(a),-3+3*math.cos(a)) for a in [math.pi/2*i/8 for i in range(1,9)]]+[(3.1,-7),(4.2,-7)],corps,close=False)
+    loft('ve',lambda d:o(d+3.6),[(0,-8),(0,-1.5)]+[(q,z) for q,z in arrondi(3.2,10,1.6)],verre)
+    rendre('vitre',W,H)
+if veut('trou'):
+    debut(48,True);o=rect(160,120/K,6);sol(verre,[o(0)],400,400)
+    loft('tr',o,[(0,0)]+[(1.6*math.sin(a),-1.6+1.6*math.cos(a)) for a in [math.pi/2*i/6 for i in range(1,7)]]+[(1.7,-6)],verre,close=False)
+    rendre('trou',200,160)
+if veut('plaque'):
+    debut(48);sol(verre,(),600,200)
+    gr=mat('g1','#8d99cc',.3,metal=.6);cl=mat('g2','#c3ccf2',.28,metal=.5);ro=mat('g3','#f2c3d8',.4)
+    X=-84
+    for s in(-1,1):
+        a=loft('o',cercle(6),dome(6,2,1.4,bombe=0,z=2.2),gr);a.location=(X+s*9.5,6,0);a=loft('o',cercle(3.6),dome(3.6,1,.6,bombe=0,z=2.9),ro);a.location=(X+s*9.5,6,0)
+    a=loft('t',lambda d:[(x*1.08,y) for x,y in cercle(11)(d)],[(0,0),(0,1.5)]+[(11*(1-math.cos(math.pi/2*t)),1.5+4*math.sin(math.pi/2*t)) for t in [i/12 for i in range(1,12)]],cl);a.location=(X,0,0)
+    for s in(-1,1):
+        a=loft('y',cercle(1.8),dome(1.8,2,.6,z=6),noir);a.location=(X+s*5.4,1.6,0)
+    a=loft('n',rect(5.4,8.4,2.7),[(0,3),(0,5.8)]+arrondi(1.6,5,7.4),noir);a.location=(X,-2,0)
+    texte(c['nom'],17,metal,.7,.12,(-64,0,.6),'LEFT',space=1.02)
+    rendre('plaque',216,40,cx=4,cy=1)
+if veut('diode'):
+    debut(64);sol(verre,(),200,200);loft('d',cercle(6.5),[(0,0),(0,1.2),(.8,1.8),(1.8,1.8),(2.2,.6)],metal,close=False);loft('r',cercle(4.4),dome(4.4,1,3,z=2.4),mat('led','#ff1020',.3,emis=2.2))
+    rendre('diode',40,38)

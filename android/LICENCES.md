@@ -8,3 +8,5 @@
 - Jaquettes téléchargées à la demande depuis https://github.com/libretro-thumbnails
 
 Le code de l'appli Android Koalarcade est donc distribué sous GPL-3.0. Aucun jeu n'est fourni.
+
+Les images 3D (consoles, étagères, cartouche) sont calculées avec Blender par les scripts de `android/rendu`.

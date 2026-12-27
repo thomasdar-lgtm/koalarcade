@@ -6,6 +6,7 @@ import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.StateListDrawable
 import android.os.Build
 import android.os.Bundle
@@ -79,7 +80,7 @@ class JeuActivity : Activity(), LifecycleOwner {
         if (Build.VERSION.SDK_INT >= 28) window.attributes = window.attributes.apply { layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES }
         if (Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
         racine = FrameLayout(this).apply { setBackgroundColor(0xFF05060F.toInt()) }
-        manette = Manette(this, console, noir, ::envoyer) { if (it == Manette.MENU) ouvrirMenu() else accelerer(!rapide) }
+        manette = Manette(this, console, ::envoyer) { if (it == Manette.MENU) ouvrirMenu() else accelerer(!rapide) }
         manette.vibrer = prefs.getBoolean("vibrer", true)
         racine.addView(manette)
         racine.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob -> if (r - l != or - ol || b - t != ob - ot) racine.post(::placer) }
@@ -329,8 +330,8 @@ class JeuActivity : Activity(), LifecycleOwner {
                 gravity = Gravity.CENTER_VERTICAL
                 addView(texte(if (f.exists()) SimpleDateFormat("d MMM, HH:mm", Locale.FRANCE).format(Date(f.lastModified())) else "Vide", gras, 14f)
                     .apply { if (!f.exists()) setTextColor(GRIS) }, LinearLayout.LayoutParams(0, -2, 1f))
-                addView(bouton("Sauver") { sauver(n) }, LinearLayout.LayoutParams(px(96), px(46)))
-                addView(bouton("Charger") { charger(n) }.apply { isEnabled = f.exists(); alpha = if (f.exists()) 1f else .35f }, LinearLayout.LayoutParams(px(104), px(46)).apply { leftMargin = px(8) })
+                addView(bouton("Sauver") { sauver(n) }, LinearLayout.LayoutParams(px(96), px(50)))
+                addView(bouton("Charger") { charger(n) }.apply { isEnabled = f.exists(); alpha = if (f.exists()) 1f else .35f }, LinearLayout.LayoutParams(px(104), px(50)).apply { leftMargin = px(8) })
             }, ligne(8))
         }
         col.addView(titre("Réglages"))
@@ -365,11 +366,23 @@ class JeuActivity : Activity(), LifecycleOwner {
     private fun texte(t: String, f: android.graphics.Typeface, taille: Float) = TextView(this).apply { text = t; typeface = f; textSize = taille; setTextColor(Manette.CLAIR); fontFeatureSettings = "lnum" }
     private fun titre(t: String) = texte(t, gras, 14f).apply { setTextColor(GRIS); setPadding(px(4), px(22), 0, 0) }
 
+    /** Touche en volume : tranche sombre dessous, face éclairée d'en haut, arête claire. */
+    private fun relief(fort: Boolean, enfonce: Boolean, vise: Boolean): LayerDrawable {
+        val c = if (fort) Manette.JAUNE else Coque.de(console).sombre
+        fun ton(f: Float) = Color.rgb((Color.red(c) * f).toInt().coerceAtMost(255), (Color.green(c) * f).toInt().coerceAtMost(255), (Color.blue(c) * f).toInt().coerceAtMost(255))
+        fun forme(vararg cs: Int) = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, cs).apply { cornerRadius = 15 * dp }
+        val tranche = forme(ton(.5f), ton(.38f)); val arete = forme(ton(1.5f), ton(.95f))
+        val face = forme(ton(if (enfonce) .85f else 1.16f), ton(if (enfonce) .95f else .9f)); if (vise) face.setStroke(px(3), if (fort) Color.WHITE else Manette.JAUNE)
+        return LayerDrawable(arrayOf(tranche, arete, face)).apply {
+            val h = if (enfonce) px(4) else 0; val b = if (enfonce) px(1) else px(5)
+            setLayerInset(1, 0, h, 0, b); setLayerInset(2, px(1), h + px(2), px(1), b + px(1))
+        }
+    }
+
     private fun bouton(t: String, fort: Boolean = false, clic: () -> Unit) = texte(t, noir, 15f).apply {
-        fun fond(bord: Boolean) = GradientDrawable().apply { cornerRadius = 14 * dp; setColor(if (fort) Manette.JAUNE else Coque.de(console).sombre); if (bord) setStroke(px(3), if (fort) Color.WHITE else Manette.JAUNE) }
-        background = StateListDrawable().apply { addState(intArrayOf(android.R.attr.state_focused), fond(true)); addState(intArrayOf(android.R.attr.state_pressed), fond(true)); addState(intArrayOf(), fond(false)) }
+        background = StateListDrawable().apply { addState(intArrayOf(android.R.attr.state_pressed), relief(fort, true, false)); addState(intArrayOf(android.R.attr.state_focused), relief(fort, false, true)); addState(intArrayOf(), relief(fort, false, false)) }
         if (fort) setTextColor(ColorStateList.valueOf(Manette.NUIT))
-        gravity = Gravity.CENTER; minHeight = px(48); setPadding(px(14), px(8), px(14), px(8))
+        gravity = Gravity.CENTER; minHeight = px(52); setPadding(px(14), px(8), px(14), px(13))
         isFocusable = true; isClickable = true; setOnClickListener { clic() }
     }
 

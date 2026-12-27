@@ -2,13 +2,18 @@ package com.koala.arcade.retro
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.LinearGradient
+import android.graphics.PointF
+import android.graphics.RadialGradient
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
-import android.graphics.Typeface
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -23,11 +28,10 @@ import kotlin.math.roundToInt
 class Manette(
     c: Context,
     private val console: Console,
-    private val police: Typeface,
     private val touche: (Int, Boolean) -> Unit,
     private val action: (Int) -> Unit,
 ) : View(c) {
-    class Bouton(val code: Int, val texte: String, val rond: Boolean) { val zone = RectF() }
+    class Bouton(val code: Int, val texte: String, val rond: Boolean) { val zone = RectF(); var echelle = 1f }
 
     private val dp = resources.displayMetrics.density
     private val croix = RectF()
@@ -41,11 +45,10 @@ class Manette(
         add(Bouton(RAPIDE, "", true))
     }
     private var appuyes = emptySet<Int>()
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val chemin = Path()
-    private val autre = Path()
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val zone = RectF()
-    private val zone2 = RectF()
+    private val src = Rect()
+    private val dst = Rect()
 
     var vibrer = true
     var rapide = false
@@ -56,62 +59,69 @@ class Manette(
     private val ecran = RectF()   // le jeu
     private val cadre = RectF()   // la vitre noire autour
     private val coque = RectF()
-    private val puits = RectF()   // creux sous la croix
     private val trou = Path()
     private val couleurs = Coque.de(console)
-    private var s = 1f
+    private val pieces = Pieces(c, console.id)
+    private var s = 1f            // taille d'une unité de dessin, en pixels
+    private var k = 1f            // réduction des commandes à l'horizontale
+    private val centreAB = PointF()
 
-    /** Dessine la console à la taille de l'écran et rend la zone du jeu. */
+    init { pieces.charger { postInvalidate() } }
+
+    /** Place la console à la taille de l'écran et rend la zone du jeu. */
     fun placer(l: Int, h: Int, haut: Int, bas: Int, gauche: Int, droite: Int): RectF {
         paysage = l > h
         s = dp * (min(l, h) / dp / 360f).coerceIn(0.85f, 1.35f)
+        k = if (paysage) 0.78f else 1f
         val x0 = gauche.toFloat(); val x1 = (l - droite).toFloat()
-        fun poser(code: Int, x: Float, y: Float, w: Float, k: Float) {
-            boutons.firstOrNull { it.code == code }?.zone?.set(x - w * s / 2, y - k * s / 2, x + w * s / 2, y + k * s / 2)
+        fun poser(code: Int, x: Float, y: Float, w: Float, t: Float, e: Float = 1f) {
+            boutons.firstOrNull { it.code == code }?.let { it.echelle = e; it.zone.set(x - w * e * s / 2, y - t * e * s / 2, x + w * e * s / 2, y + t * e * s / 2) }
         }
-        coque.set(3 * dp, 3 * dp, l - 3 * dp, h - 3 * dp)
+        fun commandes(xc: Float, xa: Float, yc: Float) {
+            val r = 74 * s * k
+            croix.set(xc - r, yc - r, xc + r, yc + r)
+            centreAB.set(xa, yc)
+            poser(KeyEvent.KEYCODE_BUTTON_A, xa + 38 * s * k, yc - 25 * s * k, 72f, 72f, k)
+            poser(KeyEvent.KEYCODE_BUTTON_B, xa - 38 * s * k, yc + 25 * s * k, 72f, 72f, k)
+        }
+        coque.set(-dp, -dp, l + dp, h + dp)
         if (!paysage) {
-            val y = maxOf(haut.toFloat(), 8 * dp) + 14 * dp
-            val lj = min(l - 32 * dp, h * 0.5f * console.ratio)
+            val y = maxOf(haut.toFloat(), 14 * s) + 16 * s
+            val lj = min(l - 44 * s, h * 0.5f * console.ratio)
             ecran.set((l - lj) / 2, y, (l + lj) / 2, y + lj / console.ratio)
-            cadre.set(ecran.left - 9 * dp, ecran.top - 10 * dp, ecran.right + 9 * dp, ecran.bottom + 40 * s)
+            cadre.set(ecran.left - 7 * s, ecran.top - 9 * s, ecran.right + 7 * s, ecran.bottom + 39 * s)
             val zh = cadre.bottom; val zb = (h - bas).toFloat(); val z = zb - zh
             val yh = zh + 34 * s
-            poser(KeyEvent.KEYCODE_BUTTON_L1, x0 + 60 * s, yh, 88f, 42f)
-            poser(KeyEvent.KEYCODE_BUTTON_R1, x1 - 60 * s, yh, 88f, 42f)
+            poser(KeyEvent.KEYCODE_BUTTON_L1, x0 + 62 * s, yh, 88f, 42f)
+            poser(KeyEvent.KEYCODE_BUTTON_R1, x1 - 62 * s, yh, 88f, 42f)
             poser(MENU, l / 2f - 28 * s, yh, 46f, 42f)
             poser(RAPIDE, l / 2f + 28 * s, yh, 46f, 42f)
-            val yc = zh + (z * 0.51f).coerceIn(140 * s, 250 * s)
-            croix.set(x0 + 22 * s, yc - 74 * s, x0 + 170 * s, yc + 74 * s)
-            poser(KeyEvent.KEYCODE_BUTTON_A, x1 - 52 * s, yc - 25 * s, 72f, 72f)
-            poser(KeyEvent.KEYCODE_BUTTON_B, x1 - 128 * s, yc + 25 * s, 72f, 72f)
-            val yb = min(yc + 126 * s, zb - 34 * s)
+            val yc = zh + (z * 0.5f).coerceIn(146 * s, 250 * s)
+            commandes(x0 + 98 * s, x1 - 89 * s, yc)
+            val yb = min(yc + 128 * s, zb - 30 * s)
             poser(KeyEvent.KEYCODE_BUTTON_SELECT, l / 2f - 50 * s, yb, 88f, 34f)
             poser(KeyEvent.KEYCODE_BUTTON_START, l / 2f + 50 * s, yb, 88f, 34f)
         } else {
-            val cote = 154 * s
-            val lm = x1 - x0 - 2 * cote - 16 * dp; val hm = h - 34 * dp
+            val cote = 152 * s
+            val lm = x1 - x0 - 2 * cote - 14 * s; val hm = h - 40 * s
             val lj = min(lm, hm * console.ratio)
             ecran.set((x0 + x1 - lj) / 2, (h - lj / console.ratio) / 2, (x0 + x1 + lj) / 2, (h + lj / console.ratio) / 2)
-            cadre.set(ecran.left - 8 * dp, ecran.top - 8 * dp, ecran.right + 8 * dp, ecran.bottom + 8 * dp)
+            cadre.set(ecran.left - 7 * s, ecran.top - 7 * s, ecran.right + 7 * s, ecran.bottom + 7 * s)
             // Sur un grand écran, les commandes restent sous les pouces, vers le bas.
-            val yc = maxOf(h * 0.55f, min(h * 0.62f, h - 190 * s))
-            croix.set(x0 + 18 * s, yc - 62 * s, x0 + 142 * s, yc + 62 * s)
-            poser(KeyEvent.KEYCODE_BUTTON_L1, x0 + 66 * s, 34 * s, 92f, 40f)
-            poser(KeyEvent.KEYCODE_BUTTON_R1, x1 - 66 * s, 34 * s, 92f, 40f)
-            val dec = if (console.gachettes) 84 * s else 40 * s
-            poser(MENU, x0 + 42 * s, dec, 44f, 38f)
-            poser(RAPIDE, x1 - 42 * s, dec, 44f, 38f)
-            poser(KeyEvent.KEYCODE_BUTTON_A, x1 - 46 * s, yc - 20 * s, 62f, 62f)
-            poser(KeyEvent.KEYCODE_BUTTON_B, x1 - 111 * s, yc + 22 * s, 62f, 62f)
-            val yb = min(yc + 112 * s, h - 28 * s)
-            poser(KeyEvent.KEYCODE_BUTTON_SELECT, x0 + 80 * s, yb, 84f, 32f)
-            poser(KeyEvent.KEYCODE_BUTTON_START, x1 - 80 * s, yb, 84f, 32f)
+            commandes(x0 + 80 * s, x1 - 80 * s, maxOf(h * 0.55f, min(h * 0.62f, h - 190 * s)))
+            val yc = croix.centerY()
+            poser(KeyEvent.KEYCODE_BUTTON_L1, x0 + 72 * s, 36 * s, 88f, 42f, 0.92f)
+            poser(KeyEvent.KEYCODE_BUTTON_R1, x1 - 72 * s, 36 * s, 88f, 42f, 0.92f)
+            val dec = if (console.gachettes) 86 * s else 42 * s
+            poser(MENU, x0 + 50 * s, dec, 46f, 42f, 0.88f)
+            poser(RAPIDE, x1 - 50 * s, dec, 46f, 42f, 0.88f)
+            val yb = min(yc + 100 * s, h - 32 * s)
+            poser(KeyEvent.KEYCODE_BUTTON_SELECT, x0 + 80 * s, yb, 88f, 34f, 0.9f)
+            poser(KeyEvent.KEYCODE_BUTTON_START, x1 - 80 * s, yb, 88f, 34f, 0.9f)
         }
-        val m = 11 * s
-        puits.set(croix.left - m, croix.top - m, croix.right + m, croix.bottom + m)
-        trou.rewind(); trou.addRoundRect(ecran, 5 * dp, 5 * dp, Path.Direction.CW)
-        android.util.Log.d("KoalaRetro", "BOUTONS " + boutons.joinToString(" ") { "${it.code}=${it.zone.centerX().toInt()},${it.zone.centerY().toInt()}" } + " droite=${(croix.right - croix.width() / 6).toInt()},${croix.centerY().toInt()}")
+        trou.rewind(); trou.addRoundRect(ecran, 6 * s, 6 * s, Path.Direction.CW)
+        lumiere = null
+        android.util.Log.d("KoalaRetro", "BOUTONS " + boutons.joinToString(" ") { "${it.code}=${it.zone.centerX().toInt()},${it.zone.centerY().toInt()}" } + " droite=${(croix.right - croix.width() / 6).toInt()},${croix.centerY().toInt()} gauche=${(croix.left + croix.width() / 6).toInt()},${croix.centerY().toInt()}")
         invalidate()
         return ecran
     }
@@ -170,117 +180,77 @@ class Manette(
 
     private fun coup() { performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP) }
 
+    // ---- dessin : des pièces rendues en 3D, assemblées comme une vraie console ----
+
+    private var lumiere: Shader? = null
+    private var ombre: Shader? = null
+    private val grain by lazy {
+        val r = java.util.Random(7); val n = 160
+        val px = IntArray(n * n) { val v = (r.nextGaussian() * 9).toInt(); if (v > 0) (v.coerceAtMost(40) shl 24) or 0xFFFFFF else ((-v).coerceAtMost(40) shl 24) }
+        BitmapShader(Bitmap.createBitmap(px, n, n, Bitmap.Config.ARGB_8888), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
+    }
+
     override fun onDraw(cv: Canvas) {
-        val c = couleurs
         cv.save()
         cv.clipOutPath(trou) // le jeu se voit par cette ouverture
-        cv.drawColor(c.nuit)
-        // Coque : tranche sombre, face éclairée d'en haut, liseré de lumière
-        val r = if (paysage) 40 * s else 38 * s
-        val rb = if (paysage) r else 78 * s
-        p.style = Paint.Style.FILL; p.color = c.sombre
-        forme(coque, r, rb); cv.drawPath(chemin, p)
-        zone.set(coque.left, coque.top, coque.right, coque.bottom - 7 * s)
-        p.shader = LinearGradient(0f, 0f, width * 0.5f, height.toFloat(), intArrayOf(c.clair, c.corps, c.bas), floatArrayOf(0f, 0.28f, 1f), Shader.TileMode.CLAMP)
-        forme(zone, r, rb); cv.drawPath(chemin, p); p.shader = null
-        p.style = Paint.Style.STROKE; p.strokeWidth = 2 * dp; p.color = c.reflet
-        zone.inset(dp, dp); forme(zone, r, rb); cv.drawPath(chemin, p)
-        p.style = Paint.Style.FILL
-        // Vitre
-        p.color = c.reflet; zone.set(cadre); zone.offset(0f, 2 * dp); forme(zone, 20 * s, if (paysage) 20 * s else 46 * s); cv.drawPath(chemin, p)
-        p.color = VITRE; forme(cadre, 20 * s, if (paysage) 20 * s else 46 * s); cv.drawPath(chemin, p)
+        cv.drawColor(couleurs.nuit)
+        if (paysage) neuf(cv, "coque_h", coque, 80f, 80f, 80f, 90f) else neuf(cv, "coque_v", coque, 90f, 90f, 110f, 120f)
+        zone.set(cadre); zone.inset(-12 * s, -12 * s)
+        neuf(cv, "vitre", zone, 60f, 60f, 80f, 80f)
         if (!paysage) {
-            val y = ecran.bottom + 20 * s
-            koala(cv, cadre.left + 25 * s, y, 11 * s)
-            p.color = c.clair; p.typeface = police; p.textAlign = Paint.Align.LEFT; p.textSize = 15 * s
-            cv.drawText(c.nom, cadre.left + 44 * s, y - (p.ascent() + p.descent()) / 2, p)
-            p.color = 0x55FF4A5C; cv.drawCircle(cadre.right - 48 * s, y, 7 * s, p)
-            p.color = 0xFFFF4A5C.toInt(); cv.drawCircle(cadre.right - 48 * s, y, 4 * s, p)
-            // Grille du haut-parleur
-            p.style = Paint.Style.STROKE; p.strokeCap = Paint.Cap.ROUND; p.strokeWidth = 5.5f * s; p.color = c.sombre
-            val gx = coque.right - 84 * s; val gy = coque.bottom - 26 * s
-            if (gy - 56 * s > boutons.first { it.code == KeyEvent.KEYCODE_BUTTON_START }.zone.top - 16 * s) for (i in 0..2) cv.drawLine(gx + i * 15 * s, gy - i * 3 * s, gx + (32 + i * 13) * s, gy - (42 - i * 2) * s, p)
-            p.style = Paint.Style.FILL; p.strokeCap = Paint.Cap.BUTT
+            val y = cadre.bottom - 20 * s
+            piece(cv, "plaque", cadre.left + 118 * s, y)
+            piece(cv, "diode", cadre.right - 44 * s, y)
+            val gy = coque.bottom - 48 * s
+            if (gy - 30 * s > boutons.first { it.code == KeyEvent.KEYCODE_BUTTON_START }.zone.bottom) piece(cv, "grille", width - 66 * s, gy, 0.72f)
         }
-        cv.restore()
-        // Creux
-        creux(cv, puits, puits.width() / 2)
-        val a = boutons[0].zone; val b = boutons[1].zone
-        cv.save()
-        val angle = Math.toDegrees(atan2(a.centerY() - b.centerY(), a.centerX() - b.centerX()).toDouble()).toFloat()
-        val mx = (a.centerX() + b.centerX()) / 2; val my = (a.centerY() + b.centerY()) / 2
-        val dl = hypot(a.centerX() - b.centerX(), a.centerY() - b.centerY()) / 2 + a.width() / 2 + 6 * s; val dh = a.width() / 2 + 6 * s
-        cv.rotate(angle, mx, my)
-        zone2.set(mx - dl, my - dh, mx + dl, my + dh); creux(cv, zone2, dh)
-        cv.restore()
-
-        // Croix : elle s'enfonce du côté appuyé
-        val bas = appuyes.any { it in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_RIGHT }
-        val t = croix.width() / 3
-        fun bras(dy: Float) {
-            val q = t * 0.16f
-            chemin.rewind()
-            chemin.addRoundRect(croix.left + t, croix.top + dy, croix.right - t, croix.bottom + dy, q, q, Path.Direction.CW)
-            autre.rewind(); autre.addRoundRect(croix.left, croix.top + t + dy, croix.right, croix.bottom - t + dy, q, q, Path.Direction.CW)
-            chemin.op(autre, Path.Op.UNION)
-        }
-        bras(6 * s); p.color = NOIR; cv.drawPath(chemin, p)
-        val e = if (bas) 2 * s else 0f
-        bras(e); p.color = PLASTIQUE; cv.drawPath(chemin, p)
-        p.color = NOIR; cv.drawCircle(croix.centerX(), croix.centerY() + e, t * 0.3f, p)
-        for ((code, dx, dy) in FLECHES) {
-            val x = croix.centerX() + dx * t; val y = croix.centerY() + dy * t + e; val k = t * 0.2f
-            p.color = if (code in appuyes) JAUNE else c.clair
-            chemin.rewind()
-            chemin.moveTo(x + dx * k, y + dy * k)
-            chemin.lineTo(x - dx * k + dy * k, y - dy * k + dx * k)
-            chemin.lineTo(x - dx * k - dy * k, y - dy * k - dx * k)
-            chemin.close()
-            cv.drawPath(chemin, p)
-        }
+        val v = (if (KeyEvent.KEYCODE_DPAD_UP in appuyes) 1 else 0) - (if (KeyEvent.KEYCODE_DPAD_DOWN in appuyes) 1 else 0)
+        val g = (if (KeyEvent.KEYCODE_DPAD_RIGHT in appuyes) 1 else 0) - (if (KeyEvent.KEYCODE_DPAD_LEFT in appuyes) 1 else 0)
+        val sens = arrayOf(arrayOf("bg", "b", "bd"), arrayOf("g", "n", "d"), arrayOf("hg", "h", "hd"))[v + 1][g + 1]
+        piece(cv, "croix_$sens", croix.centerX(), croix.centerY(), k)
+        val a = boutons[0].code in appuyes; val b = boutons[1].code in appuyes
+        piece(cv, "ab_" + if (a && b) "ab" else if (a) "a" else if (b) "b" else "0", centreAB.x, centreAB.y, k)
         for (q in boutons) {
-            val on = q.code in appuyes || (q.code == RAPIDE && rapide)
-            val action = q.code == KeyEvent.KEYCODE_BUTTON_A || q.code == KeyEvent.KEYCODE_BUTTON_B
-            val petit = q.code == KeyEvent.KEYCODE_BUTTON_SELECT || q.code == KeyEvent.KEYCODE_BUTTON_START
-            val face = when { on && !action -> JAUNE; action -> c.action; petit -> PLASTIQUE; else -> c.sombre }
-            val cote = when { on && !action -> 0xFFB57A10.toInt(); action -> c.actionSombre; petit -> NOIR; else -> c.nuit }
-            val texte = when { on && !action -> NUIT; action -> c.actionTexte; else -> CLAIR }
-            val rayon = if (action || petit) q.zone.height() / 2 else 13 * s
-            val h = 5 * s; val dy = if (on) 4 * s else 0f
-            p.color = cote; zone.set(q.zone); zone.offset(0f, h); cv.drawRoundRect(zone, rayon, rayon, p)
-            p.color = face; zone.set(q.zone); zone.offset(0f, dy); cv.drawRoundRect(zone, rayon, rayon, p)
-            // Reflet du haut
-            p.style = Paint.Style.STROKE; p.strokeWidth = 2 * s; p.color = 0x38FFFFFF
-            zone.inset(1.5f * s, 1.5f * s); cv.drawRoundRect(zone, rayon, rayon, p); p.style = Paint.Style.FILL
-            p.color = texte
-            val x = q.zone.centerX(); val y = q.zone.centerY() + dy; val u = 7.5f * s
-            when (q.code) {
-                MENU -> for (i in -1..1) cv.drawRoundRect(x - u * 1.25f, y + i * u - u * 0.2f, x + u * 1.25f, y + i * u + u * 0.2f, u * 0.2f, u * 0.2f, p)
-                RAPIDE -> for (i in 0..1) { chemin.rewind(); val g = x - u * 1.3f + i * u * 1.3f; chemin.moveTo(g, y - u); chemin.lineTo(g + u * 1.35f, y); chemin.lineTo(g, y + u); chemin.close(); cv.drawPath(chemin, p) }
-                else -> {
-                    p.typeface = police; p.textAlign = Paint.Align.CENTER
-                    p.textSize = (if (petit) 14f else if (action) 27f else 18f) * s
-                    cv.drawText(q.texte, x, y - (p.ascent() + p.descent()) / 2, p)
-                }
-            }
+            val nom = NOMS[q.code] ?: continue
+            val etat = if (q.code in appuyes) 1 else if (q.code == RAPIDE && rapide) 2 else 0
+            piece(cv, "${nom}_$etat", q.zone.centerX(), q.zone.centerY(), q.echelle)
         }
+        // Lumière d'ambiance sur toute la coque, et grain du plastique
+        if (lumiere == null) {
+            lumiere = RadialGradient(width * 0.16f, height * 0.02f, maxOf(width, height) * 0.6f, 0x2EFFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP)
+            ombre = LinearGradient(width * 0.2f, height * 0.25f, width * 0.75f, height.toFloat(), 0x00000018, 0x48000018, Shader.TileMode.CLAMP)
+        }
+        p.shader = lumiere; cv.drawPaint(p)
+        p.shader = ombre; cv.drawPaint(p)
+        p.shader = grain; cv.drawPaint(p)
+        p.shader = null
+        zone.set(ecran); zone.inset(-20 * s, -20 * s)
+        neuf(cv, "trou", zone, 40f, 40f, 40f, 40f)
+        cv.restore()
+        // Ombre du cadre sur le haut de l'écran de jeu
+        cv.save(); cv.clipPath(trou)
+        p.shader = LinearGradient(0f, ecran.top, 0f, ecran.top + 9 * s, 0x66000000, 0, Shader.TileMode.CLAMP)
+        cv.drawRect(ecran.left, ecran.top, ecran.right, ecran.top + 9 * s, p); p.shader = null
+        cv.restore()
     }
 
-    /** Rectangle arrondi dont le coin bas droit est plus rond : la silhouette de la console. */
-    private fun forme(z: RectF, r: Float, coin: Float) { chemin.rewind(); chemin.addRoundRect(z, floatArrayOf(r, r, r, r, coin, coin, r, r), Path.Direction.CW) }
-
-    private fun creux(cv: Canvas, z: RectF, r: Float) {
-        p.color = couleurs.reflet; zone.set(z); zone.offset(0f, 2 * dp); cv.drawRoundRect(zone, r, r, p)
-        p.shader = LinearGradient(0f, z.top, 0f, z.bottom, couleurs.sombre, couleurs.bas, Shader.TileMode.CLAMP)
-        cv.drawRoundRect(z, r, r, p); p.shader = null
+    private fun piece(cv: Canvas, nom: String, x: Float, y: Float, e: Float = 1f) {
+        val b = pieces[nom] ?: return
+        val l = b.width / Pieces.PX * s * e / 2; val h = b.height / Pieces.PX * s * e / 2
+        zone.set(x - l, y - h, x + l, y + h)
+        cv.drawBitmap(b, null, zone, p)
     }
 
-    private fun koala(cv: Canvas, x: Float, y: Float, r: Float) {
-        for (d in listOf(-1, 1)) { p.color = 0xFF7F8CC0.toInt(); cv.drawCircle(x + d * r * 0.9f, y - r * 0.6f, r * 0.55f, p); p.color = 0xFFF4D9E6.toInt(); cv.drawCircle(x + d * r * 0.9f, y - r * 0.6f, r * 0.28f, p) }
-        p.color = 0xFFAAB5E2.toInt(); cv.drawCircle(x, y, r, p)
-        p.color = NUIT
-        for (d in listOf(-1, 1)) cv.drawCircle(x + d * r * 0.42f, y - r * 0.15f, r * 0.14f, p)
-        cv.drawRoundRect(x - r * 0.22f, y - r * 0.08f, x + r * 0.22f, y + r * 0.5f, r * 0.22f, r * 0.22f, p)
+    /** Étire une pièce en gardant ses quatre coins (tailles des bords en unités de dessin). */
+    private fun neuf(cv: Canvas, nom: String, z: RectF, g: Float, h: Float, d: Float, b: Float) {
+        val im = pieces[nom] ?: return
+        val q = Pieces.PX
+        val sx = floatArrayOf(0f, g * q, im.width - d * q, im.width.toFloat()); val sy = floatArrayOf(0f, h * q, im.height - b * q, im.height.toFloat())
+        val zx = floatArrayOf(z.left, z.left + g * s, z.right - d * s, z.right).map { Math.round(it) }; val zy = floatArrayOf(z.top, z.top + h * s, z.bottom - b * s, z.bottom).map { Math.round(it) }
+        for (i in 0..2) for (j in 0..2) {
+            src.set(sx[i].toInt(), sy[j].toInt(), sx[i + 1].toInt(), sy[j + 1].toInt()); dst.set(zx[i], zy[j], zx[i + 1], zy[j + 1])
+            if (dst.width() > 0 && dst.height() > 0) cv.drawBitmap(im, src, dst, p)
+        }
     }
 
     companion object {
@@ -289,10 +259,10 @@ class Manette(
         const val NUIT = 0xFF00071A.toInt()
         const val JAUNE = 0xFFFFC93C.toInt()
         const val CLAIR = 0xFFEEF2FF.toInt()
-        private const val VITRE = 0xFF191428.toInt()
-        private const val PLASTIQUE = 0xFF2A2440.toInt()
-        private const val NOIR = 0xFF110C22.toInt()
-        private val FLECHES = listOf(Triple(KeyEvent.KEYCODE_DPAD_UP, 0f, -1f), Triple(KeyEvent.KEYCODE_DPAD_DOWN, 0f, 1f), Triple(KeyEvent.KEYCODE_DPAD_LEFT, -1f, 0f), Triple(KeyEvent.KEYCODE_DPAD_RIGHT, 1f, 0f))
+        private val NOMS = mapOf(
+            MENU to "menu", RAPIDE to "rapide", KeyEvent.KEYCODE_BUTTON_L1 to "l", KeyEvent.KEYCODE_BUTTON_R1 to "r",
+            KeyEvent.KEYCODE_BUTTON_SELECT to "select", KeyEvent.KEYCODE_BUTTON_START to "start",
+        )
     }
 }
 
@@ -308,4 +278,21 @@ class Coque(val nom: String, clair: Long, corps: Long, bas: Long, sombre: Long, 
             Console.GBA -> Coque("Koala Advance", 0xFFB9A4FF, 0xFF9A7BFF, 0xFF6F4BE0, 0xFF4D2CB8, 0xFF1F1058, 0xFFD9CCFF, 0xFFF23F4E, 0xFF8E1220, 0xFFFFFFFF)
         }
     }
+}
+
+/** Les images 3D d'une console, lues une fois en arrière-plan. */
+class Pieces(private val c: Context, private val id: String) {
+    private val images = java.util.concurrent.ConcurrentHashMap<String, Bitmap>()
+    operator fun get(nom: String) = images[nom]
+
+    fun charger(fini: () -> Unit) = Thread {
+        val noms = c.assets.list("retro/$id")!!.sortedBy { if (it.startsWith("coque") || it.startsWith("vitre") || it.startsWith("croix_n") || it.startsWith("ab_0") || it.endsWith("_0.webp")) 0 else 1 }
+        noms.forEachIndexed { i, n ->
+            c.assets.open("retro/$id/$n").use { f -> BitmapFactory.decodeStream(f)?.let { it.prepareToDraw(); images[n.removeSuffix(".webp")] = it } }
+            if (i % 8 == 7) fini()
+        }
+        fini()
+    }.start()
+
+    companion object { const val PX = 3f }
 }
