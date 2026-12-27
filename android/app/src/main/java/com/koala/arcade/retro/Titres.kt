@@ -71,7 +71,7 @@ class Titres(lignes: Sequence<String>) {
         }
         val choix = possibles.minByOrNull { (k, ecart) ->
             val noms = parTitre[k]!!
-            val region = noms.minOf { n -> REGIONS.indexOfFirst { n.contains(it) }.let { if (it < 0) REGIONS.size + 3 else it } }
+            val region = noms.minOf { n -> REGIONS.indexOfFirst { dans(n, it) }.let { if (it < 0) REGIONS.size + 3 else it } }
             val debut = noms.any { normaliser(it.replace(BALISES, "").substringBefore(" - ")) == cle }
             ecart * 40 + region * 3 + k.length - (if (debut) 60 else 0)
         }?.first ?: return null
@@ -83,9 +83,12 @@ class Titres(lignes: Sequence<String>) {
     /** « bleue », « bleus » et « bleu » se valent. */
     private fun racine(m: String): String { var r = m; while (r.length > 3 && (r.endsWith('e') || r.endsWith('s'))) r = r.dropLast(1); return r }
 
+    /** La région n'est lue qu'entre parenthèses : « Super Mario World (USA) » n'est pas une version mondiale. */
+    private fun dans(nom: String, region: String) = BALISES.findAll(nom).any { region in it.value }
+
     private fun meilleur(noms: List<String>, voulu: String) = noms.minByOrNull { n ->
-        var p = REGIONS.indexOfFirst { n.contains(it) }.let { if (it < 0) REGIONS.size else it }
-        REGIONS.drop(1).forEach { r -> if (voulu.contains(r) && n.contains(r) && p > 0) p = 1 }
+        var p = REGIONS.indexOfFirst { dans(n, it) }.let { if (it < 0) REGIONS.size else it }
+        REGIONS.drop(1).forEach { r -> if (dans(voulu, r) && dans(n, r) && p > 0) p = 1 }
         if (EXTRAS.any { n.contains(it) }) p += 10
         p * 1000 + n.length
     }
@@ -113,7 +116,7 @@ class Titres(lignes: Sequence<String>) {
         private val DERIVES = setOf("pinball", "mystery", "dungeon", "donjon", "rescue", "secours", "puzzle", "trading", "card", "cartes", "tcg")
         private val ROMAINS = mapOf("2" to "ii", "3" to "iii", "4" to "iv", "5" to "v", "6" to "vi", "ii" to "2", "iii" to "3")
         private val COLLES = Regex("""(\p{Ll})(\p{Lu})""")
-        private val BRUIT = setOf("fr", "vf", "france", "french", "francais", "rom", "roms", "gb", "gbc", "gba", "gameboy", "color", "advance", "nintendo", "nes", "snes", "super nintendo", "eur", "europe", "usa", "us", "eu")
+        private val BRUIT = setOf("fr", "vf", "france", "french", "francais", "rom", "roms", "gb", "gbc", "gba", "gameboy", "color", "advance", "nintendo", "nes", "snes", "eur", "europe", "usa", "us", "eu")
         private val VIDES = setOf("the", "and", "et")
 
         fun normaliser(nom: String): String =
