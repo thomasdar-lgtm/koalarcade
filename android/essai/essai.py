@@ -121,11 +121,18 @@ quitter()
 if lancer('snes', 'ctrltest'):
     paysage('snes')
     g = re.findall(r'BOUTONS (.*)', adb('logcat', '-d', '-s', 'KoalaRetro'))[-1]; P = {c: tuple(map(int, re.search(rf'(?:^| ){c}=(\d+),(\d+)', g).groups())) for c in (96, 97, 99, 100, 102, 103)}
-    repos = jeu()
+    # La flèche bleue défile seule à gauche : on ne compare que les chiffres, avec le bruit au repos pour témoin.
+    import threading
+    def chiffres(): i = jeu(); return i.crop((int(i.width * .1), 0, i.width, i.height))
+    repos = chiffres(); time.sleep(1); bruit = change(repos, chiffres()); print('snes bruit au repos', bruit)
+    verif('snes repos stable', bruit < 40); vus = {}
     for c, l in ((96, 'A'), (97, 'B'), (99, 'X'), (100, 'Y'), (102, 'L'), (103, 'R')):
-        import threading
-        th = threading.Thread(target=lambda: sh(f'input swipe {P[c][0]} {P[c][1]} {P[c][0]} {P[c][1]} 2500')); th.start(); time.sleep(1.4); n1 = jeu(); photo('snes-' + l); th.join(); time.sleep(.6)
-        verif(f'snes bouton {l}', change(repos, n1) > 3)
+        th = threading.Thread(target=lambda: sh(f'input swipe {P[c][0]} {P[c][1]} {P[c][0]} {P[c][1]} 9000')); th.start(); time.sleep(2.5); vus[l] = chiffres(); photo('snes-' + l); th.join(); time.sleep(1.5)
+        n = change(repos, vus[l]); print('snes', l, n); verif(f'snes bouton {l}', n > bruit + 150)
+    ls = list(vus); verif('snes boutons tous différents', all(change(vus[i], vus[j]) > bruit + 40 for i in ls for j in ls if i < j))
+    m = [(P[96][0] + P[97][0]) // 2, (P[96][1] + P[97][1]) // 2]
+    th = threading.Thread(target=lambda: sh(f'input swipe {m[0]} {m[1]} {m[0]} {m[1]} 9000')); th.start(); time.sleep(2.5); ab = chiffres(); photo('snes-AB'); th.join(); time.sleep(1.5)
+    verif('snes A+B ensemble', change(ab, vus['A']) > bruit + 40 and change(ab, vus['B']) > bruit + 40 and change(ab, repos) > bruit + 150)
 quitter(); photo('fin2')
 j = adb('logcat', '-d', '-b', 'crash'); verif('aucun plantage', 'com.koala.arcade' not in j)
 open(f'{OUT}/crash.txt', 'w').write(j); open(f'{OUT}/log.txt', 'w').write(adb('logcat', '-d')[-400000:])
