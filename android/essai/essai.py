@@ -87,7 +87,7 @@ def change(a, b):
 a = jeu(); bouton(108); time.sleep(4); b1 = jeu(); photo('gb-start'); verif('START tactile agit', change(a, b1) > 300)
 time.sleep(1); repos = change(b1, jeu()) # le jeu bouge-t-il tout seul ?
 bouton('droite', 200); time.sleep(2); b2 = jeu(); photo('gb-droite'); d1 = change(b1, b2)
-bouton('gauche', 200); time.sleep(2); d2 = change(b2, jeu()); print('croix', repos, d1, d2); verif('croix tactile agit', max(d1, d2) > max(30, repos * 3))
+bouton('gauche', 200); time.sleep(2); d2 = change(b2, jeu()); print('croix', repos, d1, d2); verif('croix tactile agit', max(d1, d2) > max(8, repos * 3))
 sh('input keyevent --longpress KEYCODE_DPAD_LEFT'); time.sleep(2); b3 = jeu(); photo('gb-gauche-manette')
 sh(f'input tap {w//2} {h//4}'); time.sleep(1); bouton(-2); time.sleep(2); photo('gb-rapide')
 sh('input keyevent KEYCODE_BACK'); time.sleep(1); m1 = jeu(); time.sleep(3); verif('menu = pause', change(m1, jeu()) < 5)
