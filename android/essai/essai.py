@@ -60,7 +60,7 @@ if not trouve('Libbet', x):
     open(f'{OUT}/log.txt', 'w').write(adb('logcat', '-d')[-200000:]); print('BILAN liste vide'); sys.exit(1)
 
 # Game Boy
-tape('Libbet'); verif('Game Boy démarre', bool(log('PRET (\\w+) reprise=false'))); time.sleep(5); photo('gb-portrait'); verif('jeu au premier plan', actif())
+tape('Libbet'); photo('cartouche'); verif('Game Boy démarre', bool(log('PRET (\\w+) reprise=false'))); time.sleep(5); photo('gb-portrait'); verif('jeu au premier plan', actif())
 w, h = map(int, re.search(r'(\d+)x(\d+)', sh('wm size')).groups())
 sh('input keyevent KEYCODE_BUTTON_START'); time.sleep(3); photo('gb-manette')
 sh(f'input tap {w//2} {h//4}'); time.sleep(1); photo('gb-tactile-revenu')

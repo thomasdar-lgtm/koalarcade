@@ -78,7 +78,7 @@ class JeuActivity : Activity(), LifecycleOwner {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         if (Build.VERSION.SDK_INT >= 28) window.attributes = window.attributes.apply { layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES }
         if (Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
-        racine = FrameLayout(this).apply { setBackgroundColor(Manette.NUIT) }
+        racine = FrameLayout(this).apply { setBackgroundColor(0xFF05060F.toInt()) }
         manette = Manette(this, console, noir, ::envoyer) { if (it == Manette.MENU) ouvrirMenu() else accelerer(!rapide) }
         manette.vibrer = prefs.getBoolean("vibrer", true)
         racine.addView(manette)
@@ -347,7 +347,7 @@ class JeuActivity : Activity(), LifecycleOwner {
         col.addView(bouton("Quitter") { finish() }, ligne())
 
         val fond = FrameLayout(this).apply {
-            setBackgroundColor(0xE600071A.toInt()); isClickable = true
+            setBackgroundColor(Coque.de(console).nuit and 0xFFFFFF or (0xEE shl 24)); isClickable = true
             setOnClickListener { fermerMenu() }
             addView(ScrollView(context).apply { isVerticalScrollBarEnabled = false; addView(col) },
                 FrameLayout.LayoutParams(minOf(racine.width, px(440)), -2, Gravity.CENTER))
@@ -366,7 +366,7 @@ class JeuActivity : Activity(), LifecycleOwner {
     private fun titre(t: String) = texte(t, gras, 14f).apply { setTextColor(GRIS); setPadding(px(4), px(22), 0, 0) }
 
     private fun bouton(t: String, fort: Boolean = false, clic: () -> Unit) = texte(t, noir, 15f).apply {
-        fun fond(bord: Boolean) = GradientDrawable().apply { cornerRadius = 14 * dp; setColor(if (fort) Manette.JAUNE else 0xFF0E1B40.toInt()); if (bord) setStroke(px(3), if (fort) Color.WHITE else Manette.JAUNE) }
+        fun fond(bord: Boolean) = GradientDrawable().apply { cornerRadius = 14 * dp; setColor(if (fort) Manette.JAUNE else Coque.de(console).sombre); if (bord) setStroke(px(3), if (fort) Color.WHITE else Manette.JAUNE) }
         background = StateListDrawable().apply { addState(intArrayOf(android.R.attr.state_focused), fond(true)); addState(intArrayOf(android.R.attr.state_pressed), fond(true)); addState(intArrayOf(), fond(false)) }
         if (fort) setTextColor(ColorStateList.valueOf(Manette.NUIT))
         gravity = Gravity.CENTER; minHeight = px(48); setPadding(px(14), px(8), px(14), px(8))
@@ -389,6 +389,6 @@ class JeuActivity : Activity(), LifecycleOwner {
     companion object {
         private const val TAG = "KoalaRetro"
         private const val NINTENDO = 0x057e
-        private const val GRIS = 0xFF8A97C7.toInt()
+        private const val GRIS = 0xFFD5DCFF.toInt()
     }
 }
