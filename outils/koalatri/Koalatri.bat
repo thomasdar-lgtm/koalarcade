@@ -84,7 +84,14 @@ public class Koalatri
     readonly HashSet<string> vus = new HashSet<string>();
     readonly SortedDictionary<string, SortedSet<string>> ranges = new SortedDictionary<string, SortedSet<string>>();
     readonly List<string> problemes = new List<string>(), inconnus = new List<string>(), autres = new List<string>(), nouveaux = new List<string>();
-    int copies, presents, doublons, fichiers;
+    int copies, presents, doublons, fichiers, examines, passe;
+
+    /// Une version d'un jeu ; entre plusieurs versions du même jeu, on ne garde que la meilleure.
+    class Version { public string Id, S, Nom, Region, X, Origine; public int Langue, Officiel, Sain; public long Numero; public DateTime Date; }
+    readonly Dictionary<string, Version> gardes = new Dictionary<string, Version>();                 // jeu -> version gardée
+    readonly Dictionary<string, string> jeuDe = new Dictionary<string, string>();                    // version -> jeu
+    readonly Dictionary<string, Version> versions = new Dictionary<string, Version>();
+    int deplaces;
     string dest, sept, temp;
 
     public static string Trier(string source, string dest, string donnees, string sept)
@@ -95,7 +102,14 @@ public class Koalatri
         if (!Directory.Exists(source)) throw new Exception("le dossier « " + source + " » est introuvable.");
         k.Lire(donnees);
         Directory.CreateDirectory(k.dest); Directory.CreateDirectory(k.temp);
-        try { k.Dossier(Path.GetFullPath(source), new List<string>(), 0); }
+        try
+        {
+            // Premier passage : tout regarder et choisir. Second passage : copier seulement ce qui est gardé.
+            k.passe = 1; k.Dossier(Path.GetFullPath(source), new List<string>(), 0);
+            k.examines = k.fichiers; k.fichiers = 0; k.vus.Clear(); k.problemes.Clear(); k.autres.Clear(); k.doublons = 0;
+            k.Menage();
+            k.passe = 2; k.Dossier(Path.GetFullPath(source), new List<string>(), 0);
+        }
         finally { try { Directory.Delete(k.temp, true); } catch { } }
         return k.Bilan();
     }
@@ -125,7 +139,7 @@ public class Koalatri
         foreach (var f in ici.Where(x => Ext(x) == ".cue")) Proteger(f, () => Cue(f, chemin, pris));
         foreach (var f in ici.Where(x => !pris.Contains(x)))
         {
-            fichiers++; if (fichiers % 5 == 0) Console.Write("\r  " + fichiers + " fichiers examinés, " + copies + " jeux rangés...   ");
+            fichiers++; if (fichiers % 5 == 0) Console.Write(passe == 1 ? "\r  1/2  " + fichiers + " fichiers examinés...   " : "\r  2/2  " + fichiers + " sur " + examines + ", " + copies + " jeux rangés...   ");
             var x = Ext(f);
             if (Archives.Contains(x)) Proteger(f, () => Archive(f, chemin, archives));
             else Proteger(f, () => Fichier(f, x, chemin));
@@ -154,6 +168,7 @@ public class Koalatri
                         var n = Propre(e.Name); var c = Path.Combine(d, n); int i = 2;
                         while (File.Exists(c)) c = Path.Combine(d, Path.GetFileNameWithoutExtension(n) + " " + (i++) + Path.GetExtension(n));
                         using (var a = e.Open()) using (var b = File.Create(c)) a.CopyTo(b);
+                        try { File.SetLastWriteTime(c, e.LastWriteTime.DateTime); } catch { }
                     }
             }
             else
@@ -197,21 +212,118 @@ public class Koalatri
         }
         string officiel = null;
         if (noms.ContainsKey(s) && !noms[s].TryGetValue(crc, out officiel)) noms[s].TryGetValue(nu, out officiel);
-        if (!vus.Add(s + crc + data.Length)) { doublons++; return; }
+        var id = s + crc + data.Length;
+        if (!vus.Add(id)) { doublons++; return; }
+        if (passe == 2)
+        {
+            var g = versions[id]; if (gardes[jeuDe[id]] != g) return;
+            if (g.Officiel == 0 && noms.ContainsKey(s)) inconnus.Add(Dossiers[s] + " : " + g.Nom);
+            Poser(g, data, crc); return;
+        }
         string titre, region = "";
         // Un jeu modifié par un fan ([h]) garde le nom qu'on lui a donné.
-        if (officiel != null && officiel.IndexOf("[h", StringComparison.Ordinal) < 0)
-        {
-            titre = Titre(officiel); var m = Regex.Match(officiel, @"\(([^)]*)\)"); if (m.Success) region = m.Groups[1].Value;
-        }
-        else { titre = Deviner(f, chemin); if (titre == null) titre = "Jeu inconnu " + crc; if (noms.ContainsKey(s)) inconnus.Add(Dossiers[s] + " : " + titre); }
-        Poser(s, titre, region, x, data, crc);
+        bool connu = officiel != null && officiel.IndexOf("[h", StringComparison.Ordinal) < 0;
+        if (connu) { titre = Titre(officiel); var m = Regex.Match(officiel, @"\(([^)]*)\)"); if (m.Success) region = m.Groups[1].Value; }
+        else titre = Deviner(f, chemin) ?? "Jeu inconnu " + crc;
+        var indices = (officiel ?? "") + " " + Path.GetFileName(f) + " " + string.Join(" ", chemin.Skip(Math.Max(0, chemin.Count - 4)));
+        Proposer(new Version { Id = id, S = s, Nom = Propre(titre), Region = Propre(region), X = x, Origine = Origine(f, chemin), Officiel = connu ? 1 : 0,
+            Langue = Langue(s, data, connu ? officiel : indices), Sain = Regex.IsMatch(indices, @"\[b\d*\]|\((Beta|Proto|Demo|Sample|Pirate)", RegexOptions.IgnoreCase) ? 0 : 1,
+            Numero = Numero(chemin), Date = File.GetLastWriteTime(f) });
     }
 
-    void Poser(string s, string titre, string region, string x, byte[] data, string crc)
+    void Proposer(Version v)
     {
+        var jeu = v.S + "|" + Cle(v.Nom); versions[v.Id] = v; jeuDe[v.Id] = jeu;
+        Version a; if (!gardes.TryGetValue(jeu, out a) || Mieux(v, a)) gardes[jeu] = v;
+    }
+
+    /// Le français d'abord, puis la copie officielle et saine, puis la plus récente.
+    static bool Mieux(Version v, Version a)
+    {
+        if (v.Langue != a.Langue) return v.Langue > a.Langue;
+        if (v.Sain != a.Sain) return v.Sain > a.Sain;
+        if (v.Officiel != a.Officiel) return v.Officiel > a.Officiel;
+        if (v.Numero != a.Numero) return v.Numero > a.Numero;
+        if (v.Date != a.Date) return v.Date > a.Date;
+        return string.CompareOrdinal(v.Id, a.Id) < 0;
+    }
+
+    /// 4 : français ; 3 : européen, souvent avec le français ; 2 : anglais ; 1 : autre langue ou inconnue.
+    static int Langue(string s, byte[] d, string n)
+    {
+        if (Regex.IsMatch(n, @"\(F\)|\(Fr\b|\(France|\bFr[,)]|\bVF\b|\bfran[cç]ais|\bfrench\b|\[T[+-]?Fr|\[tr fr", RegexOptions.IgnoreCase)) return 4;
+        if (Regex.IsMatch(n, @"\[tr |\[T[+-]", RegexOptions.IgnoreCase)) return 1;
+        if (s == "gba" && d.Length > 0xB0) { var c = (char)d[0xAF]; if (c == 'F') return 4; if (c == 'P' || c == 'X' || c == 'Y') return 3; if (c == 'E') return 2; if ("DSIJ".IndexOf(c) >= 0) return 1; }
+        if (s == "snes") { int e = d.Length % 1024 == 512 ? 512 : 0; foreach (var a in new[] { 0x7FC0 + e, 0xFFC0 + e }) if (d.Length > a + 32 && ((d[a + 28] | d[a + 29] << 8) ^ (d[a + 30] | d[a + 31] << 8)) == 0xFFFF) { int p = d[a + 25]; return p == 6 ? 4 : p == 2 ? 3 : p == 1 ? 2 : 1; } }
+        if (Regex.IsMatch(n, @"Europe|\(E\)|World", RegexOptions.IgnoreCase)) return 3;
+        if (Regex.IsMatch(n, @"\(USA|\(U\)|United Kingdom|Australia", RegexOptions.IgnoreCase)) return 2;
+        return 1;
+    }
+
+    /// Numéro RomStation du fichier (« files\77884 ») : plus il est grand, plus la version est récente.
+    static long Numero(List<string> chemin)
+    {
+        for (int i = chemin.Count - 1; i > 0; i--) { long n; if (chemin[i - 1].ToLowerInvariant() == "files" && long.TryParse(chemin[i], out n)) return n; }
+        return 0;
+    }
+
+    string Origine(string f, List<string> chemin) { return string.Join("\\", chemin) + "\\" + Path.GetFileName(f); }
+
+    static readonly string[][] Pokemon = {
+        new[] { "rougefeu", "firered", "feuerrote", "rojofuego", "rossofuoco" }, new[] { "vertfeuille", "leafgreen", "blattgrune", "verdehoja", "verdefoglia" },
+        new[] { "rubis", "ruby", "rubin", "rubi", "rubino" }, new[] { "saphir", "sapphire", "zafiro", "zaffiro" }, new[] { "emeraude", "emerald", "smaragd", "esmeralda", "smeraldo" },
+        new[] { "or", "gold", "goldene", "oro" }, new[] { "argent", "silver", "silberne", "plata", "argento" }, new[] { "cristal", "crystal", "kristall", "cristallo" },
+        new[] { "rouge", "red", "rote", "roja", "rossa" }, new[] { "bleue", "bleu", "blue", "blaue", "azul", "blu" },
+        new[] { "jaune", "yellow", "gelbe", "amarilla", "gialla", "jauneeditionspecialepikachu", "yellowspecialpikachuedition", "yellowspecialeditionpikachu" } };
+
+    /// Deux écritures du même titre donnent la même clé : accents, tirets, majuscules, « The », numéro de version, nom étranger des Pokémon.
+    static string Cle(string titre)
+    {
+        var b = new StringBuilder();
+        foreach (var c in titre.Normalize(NormalizationForm.FormD)) if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark) b.Append(char.ToLowerInvariant(c));
+        var t = Regex.Replace(b.ToString().Replace("+", " plus "), @"\bv ?\d+(\.\d+)*[a-z]?\b|\b\d+\.\d+(\.\d+)*[a-z]?\b", " ");
+        var mots = Regex.Split(t.Replace("'", "").Replace("’", ""), "[^a-z0-9]+").Where(m => m != "" && m != "the" && m != "and" && m != "et").ToList();
+        if (mots.Contains("pokemon"))
+        {
+            var reste = string.Concat(mots.Where(m => m != "pokemon" && m != "version" && m != "versione" && m != "edicion" && (m != "edition" || mots.Contains("pikachu"))));
+            foreach (var p in Pokemon) if (p.Contains(reste)) return "pokemon" + p[0];
+            if (reste != "") return "pokemon" + reste;
+        }
+        var cle = string.Concat(mots); return cle == "" ? titre.ToLowerInvariant() : cle;
+    }
+
+    /// Dossier déjà rangé par une version précédente : les versions en trop partent dans « Doublons », les noms sont remis d'aplomb.
+    void Menage()
+    {
+        var cibles = new List<KeyValuePair<string, string>>();
+        foreach (var s in Dossiers.Keys.Where(x => x != "ps1"))
+        {
+            var d = Path.Combine(dest, Dossiers[s]); if (!Directory.Exists(d)) continue;
+            foreach (var f in Directory.GetFiles(d))
+            {
+                if (f.EndsWith(".tmp")) continue;
+                Proteger(f, () =>
+                {
+                    var data = File.ReadAllBytes(f); var id = s + Crc(data, 0) + data.Length; Version v;
+                    if (!versions.TryGetValue(id, out v)) return; // rien à voir avec les jeux d'origine : on n'y touche pas
+                    var g = gardes[jeuDe[id]];
+                    if (g != v)
+                    {
+                        var ou = Path.Combine(Path.Combine(Path.GetDirectoryName(dest), "Doublons"), Dossiers[s]); Directory.CreateDirectory(ou);
+                        var n = Path.GetFileNameWithoutExtension(f); var c = Path.Combine(ou, n + v.X); int i = 2; while (File.Exists(c)) c = Path.Combine(ou, n + " [" + (i++) + "]" + v.X);
+                        File.Move(f, c); deplaces++;
+                    }
+                    else if (!string.Equals(Path.GetFileName(f), v.Nom + v.X, StringComparison.Ordinal)) cibles.Add(new KeyValuePair<string, string>(f, Path.Combine(d, v.Nom + v.X)));
+                });
+            }
+        }
+        foreach (var c in cibles) Proteger(c.Key, () => { if (!File.Exists(c.Value)) File.Move(c.Key, c.Value); });
+    }
+
+    void Poser(Version v, byte[] data, string crc)
+    {
+        string s = v.S, titre = v.Nom, region = v.Region, x = v.X;
         var d = Path.Combine(dest, Dossiers[s]); Directory.CreateDirectory(d);
-        titre = Propre(titre); region = Propre(region);
         for (int i = 0; ; i++)
         {
             var n = titre + (i == 0 ? "" : i == 1 && region != "" ? " (" + region + ")" : " (" + (i + (region != "" ? 0 : 1)) + ")") + x;
@@ -240,7 +352,15 @@ public class Koalatri
         if (suite.Count == 0) { problemes.Add(Court(f) + " : ce .cue ne cite aucun fichier"); return; }
         var titre = Propre(Deviner(f, chemin) ?? Path.GetFileNameWithoutExtension(f));
         suite.Add(f);
-        if (!vus.Add("ps1" + titre + suite.Sum(x => new FileInfo(x).Length))) { doublons++; return; }
+        var id = "ps1" + Cle(titre) + suite.Sum(x => new FileInfo(x).Length);
+        if (!vus.Add(id)) { doublons++; return; }
+        if (passe == 1)
+        {
+            Proposer(new Version { Id = id, S = "ps1", Nom = titre, X = "", Origine = Origine(f, chemin), Sain = 1, Numero = Numero(chemin), Date = File.GetLastWriteTime(f),
+                Langue = Langue("ps1", new byte[0], Path.GetFileName(f) + " " + string.Join(" ", chemin.Skip(Math.Max(0, chemin.Count - 4)))) });
+            return;
+        }
+        if (gardes[jeuDe[id]] != versions[id]) return;
         var d = Path.Combine(Path.Combine(dest, Dossiers["ps1"]), titre); Directory.CreateDirectory(d); bool neuf = false;
         foreach (var x in suite)
         {
@@ -296,13 +416,17 @@ public class Koalatri
     string Bilan()
     {
         var b = new StringBuilder(); var n = "\r\n";
-        b.Append("  Nouveaux jeux rangés : " + copies + n + "  Déjà présents        : " + presents + n + "  Doublons ignorés     : " + doublons + n);
+        b.Append("  Nouveaux jeux rangés : " + copies + n + "  Déjà présents        : " + presents + n + "  Copies identiques    : " + doublons + " ignorées" + n);
+        var ecartes = versions.Values.Where(v => gardes[jeuDe[v.Id]] != v).OrderBy(v => v.S + v.Nom).ToList();
+        b.Append("  Autres versions      : " + ecartes.Count + " laissées de côté" + n);
+        if (deplaces > 0) b.Append("  Déplacés             : " + deplaces + " vers le dossier « Doublons »" + n);
         foreach (var r in ranges) b.Append("     " + r.Key.PadRight(18) + r.Value.Count + n);
         if (problemes.Count > 0) b.Append("  À vérifier           : " + problemes.Count + " (voir le rapport)" + n);
         if (autres.Count > 0) b.Append("  Autres consoles      : " + autres.Count + " fichiers laissés de côté" + n);
         var t = new StringBuilder("RAPPORT KOALATRI - " + DateTime.Now.ToString("dd/MM/yyyy HH:mm") + n + n + b);
         Action<string, IEnumerable<string>> liste = (titre, l) => { if (l.Any()) { t.Append(n + titre + n); foreach (var x in l) t.Append("  - " + x + n); } };
         liste("AJOUTÉS CETTE FOIS", nouveaux); liste("À VÉRIFIER", problemes);
+        liste("AUTRES VERSIONS D'UN MÊME JEU, NON RANGÉES (toujours dans ton dossier d'origine)", ecartes.Select(v => Dossiers[v.S] + " : " + v.Origine + "   ->   gardé : " + gardes[jeuDe[v.Id]].Nom + " (" + gardes[jeuDe[v.Id]].Origine + ")"));
         liste("JEUX ABSENTS DE LA LISTE OFFICIELLE (nommés d'après leur dossier ou leur fichier)", inconnus);
         liste("AUTRES CONSOLES, NON RANGÉS", autres);
         File.WriteAllText(Path.Combine(dest, "Rapport Koalatri.txt"), t.ToString(), new UTF8Encoding(true));

@@ -38,17 +38,28 @@ ec('Incomplet - 502\\x.cue',b'FILE "absent.bin" BINARY\r\n')
 ec('casse\\abime.zip',b'PK pas un zip')
 ec('DS\\jeu.nds',rom('ds'))
 ec('Même Nom - 21\\files\\1\\a.gb',rom('n1'));ec('Même Nom - 22\\files\\1\\b.gb',rom('n2'))
+def gba(g,l,cible=None):
+    d=bytearray(rom(g));d[0xAF]=ord(l);return forge(bytes(d),cible) if cible else bytes(d)
+import re as _re
+L=[x[1:].rstrip('\n') for x in open('android/app/src/main/assets/retro/gba.txt',encoding='utf-8') if x[0]=='C']
+crc=lambda n:[x[:8] for x in L if x[8:]==n][0]
+# Les cas de la capture : plusieurs versions du même jeu
+ml_eu=gba('ml eu','P',[x[:8] for x in L if x[8:].startswith('Mario & Luigi - Superstar Saga (Europe')][0]);ec('Mario & Luigi- Superstar Saga - 300\\files\\1\\a.gba',ml_eu)
+ec('Mario & Luigi- Superstar Saga - 301\\files\\2\\b.gba',gba('ml modifié','E'))
+for i,(n,l) in enumerate([('Pokémon Émeraude FULL','F'),('Pokémon Emeraude FULL','F'),('Pokémon Emeraude FULL 2','F'),('Pokémon Émeraude FULL 2','E'),('Pokémon Émeraude +','F'),('Pokémon CHROME','E'),('Pokémon Éclat Pourpre','F')]):ec(f'{n} - {400+i}\\files\\{900+i}\\{i}.gba',gba('hack%d'%i,l))
+rubis=gba('rubis fr','F',crc('Pokemon - Version Rubis (France)'));ec('Pokémon Version Rubis - 500\\files\\5\\r.gba',rubis);ec('Pokémon Ruby - 501\\files\\6\\r.gba',gba('ruby us','E',crc('Pokemon - Ruby Version (USA)') if any(x[8:]=='Pokemon - Ruby Version (USA)' for x in L) else None))
+ec('Jeu Fan v1.0 - 600\\files\\10\\f.gb',rom('fan1'));fan2=rom('fan2');ec('Jeu Fan v1.2 - 600\\files\\11\\f.gb',fan2)
 sept=r'C:\Program Files\7-Zip\7z.exe'
 if os.path.exists(sept):
     ec('tmp7\\Jeu Sept.gb',rom('sept'));os.makedirs(S+'\\Archive 7z - 31\\files\\2');subprocess.run([sept,'a',S+'\\Archive 7z - 31\\files\\2\\31_2.7z',S+'\\tmp7\\Jeu Sept.gb'],check=True,capture_output=True);os.remove(S+'\\tmp7\\Jeu Sept.gb')
 long=S+'\\'+'\\'.join(['un dossier au nom vraiment tres long numero %d'%i for i in range(5)]);os.makedirs('\\\\?\\'+long);open('\\\\?\\'+long+'\\Loin.gb','wb').write(rom('loin'))
 def etat(d):return {os.path.relpath(os.path.join(a,f),d):hashlib.md5(open('\\\\?\\'+os.path.join(a,f),'rb').read()).hexdigest() for a,_,l in os.walk(d) for f in l}
 avant=etat(S)
-def lancer():
-    r=subprocess.run(['cmd','/c',os.path.abspath('outils/koalatri/Koalatri.bat'),S,D],capture_output=True,timeout=300,stdin=subprocess.DEVNULL);print(r.stdout.decode('utf-8','replace'),r.stderr.decode('utf-8','replace'));return r
+def lancer(bat='Koalatri.bat',D=D):
+    r=subprocess.run(['cmd','/c',os.path.abspath('outils/koalatri/'+bat),S,D],capture_output=True,timeout=300,stdin=subprocess.DEVNULL);print(r.stdout.decode('utf-8','replace'),r.stderr.decode('utf-8','replace'));return r
 lancer();un=etat(D);print('\n'.join(sorted(un)));print(open(D+'\\Rapport Koalatri.txt',encoding='utf-8-sig').read())
 import json
-att=['Game Boy\\Pokémon - Version Bleue.gb','Game Boy Color\\Pokémon Bleu Abysse.gbc','Game Boy Advance\\Pokémon - Version Emeraude.gba','NES\\Super Mario Bros. 3.nes','Super Nintendo\\Super Jeu Inventé.smc','Mega Drive\\Sonique.md','Nintendo 64\\Course 64.z64','PlayStation\\Dragon Conte\\dc.cue','PlayStation\\Dragon Conte\\dc (Track 1).bin','PlayStation\\Dragon Conte\\dc (Track 2).bin','Game Boy\\Même Nom.gb','Game Boy\\Même Nom (2).gb','Game Boy\\Loin.gb']+(['Game Boy\\Archive 7z.gb'] if os.path.exists(sept) else [])
+att=['Game Boy\\Pokémon - Version Bleue.gb','Game Boy Color\\Pokémon Bleu Abysse.gbc','Game Boy Advance\\Pokémon - Version Emeraude.gba','NES\\Super Mario Bros. 3.nes','Super Nintendo\\Super Jeu Inventé.smc','Mega Drive\\Sonique.md','Nintendo 64\\Course 64.z64','PlayStation\\Dragon Conte\\dc.cue','PlayStation\\Dragon Conte\\dc (Track 1).bin','PlayStation\\Dragon Conte\\dc (Track 2).bin','Game Boy\\Même Nom.gb','Game Boy\\Jeu Fan v1.2.gb','Game Boy Advance\\Mario & Luigi - Superstar Saga.gba','Game Boy Advance\\Pokémon Emeraude FULL.gba','Game Boy Advance\\Pokémon Emeraude FULL 2.gba','Game Boy Advance\\Pokémon Émeraude +.gba','Game Boy Advance\\Pokémon CHROME.gba','Game Boy Advance\\Pokémon Éclat Pourpre.gba','Game Boy Advance\\Pokémon - Version Rubis.gba','Game Boy\\Loin.gb']+(['Game Boy\\Archive 7z.gb'] if os.path.exists(sept) else [])
 ko=[]
 def v(n,c):print('OK  ' if c else 'RATE',n);c or ko.append(n)
 for a in att:v(a,a in un)
@@ -57,6 +68,18 @@ v('originaux intacts',etat(S)==avant)
 v('contenu identique',un.get(att[0])==hashlib.md5(bleue).hexdigest())
 lancer();deux=etat(D);v('deuxième passage : rien de recopié',{k:x for k,x in un.items() if 'Rapport' not in k}=={k:x for k,x in deux.items() if 'Rapport' not in k})
 v('dossier temporaire nettoyé',not [x for x in os.listdir(os.environ['TEMP']) if x.startswith('koalatri-')])
+md=lambda b:hashlib.md5(b).hexdigest()
+v('garde la version européenne officielle',un.get('Game Boy Advance\\Mario & Luigi - Superstar Saga.gba')==md(ml_eu))
+v('garde Rubis française',un.get('Game Boy Advance\\Pokémon - Version Rubis.gba')==md(rubis))
+v('garde la version la plus récente',un.get('Game Boy\\Jeu Fan v1.2.gb')==md(fan2))
+# Le cas de Thomas : dossier déjà rempli par l'ancien Koalatri, on relance le nouveau dessus.
+if os.path.exists('outils/koalatri/ancien.bat'):
+    D3=R+'\\Mon Drive 3\\Jeux Rétro';lancer('ancien.bat',D3);a3=etat(D3);open(D3+'\\Game Boy\\Perso.gb','wb').write(rom('perso'))
+    print('ANCIEN',len(a3));lancer(D=D3);n3=etat(D3);db=etat(R+'\\Mon Drive 3\\Doublons');print('\n'.join('DOUBLON '+x for x in sorted(db)))
+    v('ménage : même résultat qu\'un dossier neuf',{k:x for k,x in n3.items() if 'Rapport' not in k and 'Perso' not in k}=={k:x for k,x in un.items() if 'Rapport' not in k})
+    v('ménage : fichier inconnu laissé en place','Game Boy\\Perso.gb' in n3)
+    v('ménage : rien de perdu',set(x for k,x in a3.items() if 'Rapport' not in k)<=set(n3.values())|set(db.values()));v('ménage : doublons déplacés',len(db)>=6)
+v('originaux toujours intacts',etat(S)==avant)
 # Double-clic, sans rien préciser : les deux fenêtres s'ouvrent sur les derniers dossiers choisis, on valide avec Entrée.
 E2=R+'\\Mon Drive 2';os.makedirs(E2);open(os.environ['APPDATA']+'\\koalatri.txt','w',encoding='utf-8',newline='').write(S+'\r\n'+E2+'\r\n')
 p=subprocess.Popen(['cmd','/c',os.path.abspath('outils/koalatri/Koalatri.bat')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL)
