@@ -56,7 +56,7 @@ tape('^Choisir le dossier$'); time.sleep(5); photo('selecteur')
 if not trouve('USE THIS FOLDER', ecran()) or trouve('^Jeux', ecran()): tape('^Jeux')
 time.sleep(2); tape('USE THIS FOLDER'); time.sleep(2); tape('^ALLOW$'); time.sleep(12); photo('liste')
 print(adb('logcat', '-d', '-s', 'KoalaRetro'))
-x = ecran(); verif('jeux listés', all(trouve(m, x) for m in ('Libbet', 'arm', 'Rouge Feu')))
+x = ecran(); verif('jeux listés', all(trouve(m, x) for m in ('Libbet', 'arm', 'Rouge Feu', 'Bleu')))
 
 if not trouve('Libbet', x):
     open(f'{OUT}/log.txt', 'w').write(adb('logcat', '-d')[-200000:]); print('BILAN liste vide'); sys.exit(1)

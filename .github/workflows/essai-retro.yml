@@ -36,6 +36,7 @@ jobs:
           curl --retry 6 --retry-all-errors --retry-delay 5 -fsSL https://api.github.com/repos/pinobatch/libbet/releases/latest | grep -oP 'browser_download_url": "\K[^"]+\.gb(?=")' | head -1 | xargs curl --retry 6 --retry-all-errors --retry-delay 5 -fsSL -o roms/Libbet.gb
           curl --retry 6 --retry-all-errors --retry-delay 5 -fsSL -o roms/arm.gba https://raw.githubusercontent.com/jsmolka/gba-tests/master/arm/arm.gba
           curl --retry 6 --retry-all-errors --retry-delay 5 -fsSL -o "roms/Pokemon Version Rouge Feu.gba" https://raw.githubusercontent.com/jsmolka/gba-tests/master/ppu/shades.gba
+          python3 -c "d=bytearray(open('roms/Libbet.gb','rb').read());d[-1]^=1;open('roms/Pokemon Bleu.gb','wb').write(d)"
           ls -la roms app.apk
 
       - name: KVM
@@ -59,7 +60,7 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/r; cp -r essai-out/* essai.log /tmp/r/ 2>/dev/null || true
-          grep -E "^e: |^w: |error:|FAILED|What went wrong|BUILD|Could not|AssertionError|ComparisonFailure" build.log | head -100 > /tmp/r/build.txt || true
+          grep -E "^e: |^w: |error:|FAILED|What went wrong|BUILD|Could not|AssertionError|ComparisonFailure| -> |expected" build.log | head -100 > /tmp/r/build.txt || true
           ls -la Koalarcade.apk app.apk > /tmp/r/apk.txt 2>&1 || true
           cd /tmp/r; echo "${{ job.status }} ${GITHUB_SHA}" > status.txt
           git init -q -b essai-retro; git config user.name build-bot; git config user.email build-bot@users.noreply.github.com

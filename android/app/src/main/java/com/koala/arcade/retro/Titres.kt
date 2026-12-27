@@ -21,25 +21,38 @@ class Titres(lignes: Sequence<String>) {
 
     data class Resultat(val titre: String, val jaquette: String?)
 
-    fun chercher(crc: String, fichier: String): Resultat {
-        val base = fichier.substringBeforeLast('.')
+    /** [interne] : nom inscrit dans le jeu lui-même, dernier recours quand ni l'empreinte ni le nom du fichier ne parlent. */
+    fun chercher(crc: String, fichier: String, interne: String = ""): Resultat {
+        val base = fichier.substringBeforeLast('.').replace(COLLES, "$1 $2")
         val officiel = parEmpreinte[crc]
         val nom = officiel ?: base.replace('_', ' ')
-        return Resultat(propre(nom), jaquette(nom) ?: if (officiel != null) jaquette(base) else null)
+        return Resultat(propre(nom), jaquette(nom) ?: (if (officiel != null) jaquette(base) else null) ?: interne.takeIf { it.length > 3 }?.let(::jaquette))
     }
 
     private fun jaquette(nom: String): String? {
         val exact = nom.map { if (it in "&*/:`<>?\\|\"") '_' else it }.joinToString("")
         if (exact in jaquettes) return exact
         val cle = normaliser(nom)
+        return approchant(cle, nom) ?: cle.split(' ').filter { it !in BRUIT }.joinToString(" ").takeIf { it != cle }?.let { approchant(it, nom) }
+    }
+
+    private fun approchant(cle: String, nom: String): String? {
         if (cle.isEmpty()) return null
         parTitre[cle]?.let { return meilleur(it, nom) }
-        // Nom incomplet (« Zelda Links Awakening ») : tous les mots doivent y être, on garde le titre le plus court.
-        val mots = cle.split(' ')
+        // Nom incomplet ou un peu différent (« Zelda Links Awakening », « Pokemon Bleu ») : tous les mots doivent se retrouver dans le titre.
+        val mots = cle.split(' ').map(::racine)
         if (mots.size < 2) return null
-        val court = parTitre.keys.filter { k -> k.split(' ').containsAll(mots) }.minByOrNull { it.length } ?: return null
-        return if (court.length <= cle.length * 2 + 6) meilleur(parTitre[court]!!, nom) else null
+        val possibles = parTitre.keys.filter { k ->
+            val t = k.split(' ')
+            mots.all { m -> t.any { racine(it) == m || (m.length >= 4 && it.startsWith(m)) } }
+        }
+        val court = possibles.minByOrNull { it.length } ?: return null
+        // Un titre bien plus long que le nom n'est retenu que s'il est presque seul à convenir.
+        return if (court.length <= cle.length * 2 + 6 || possibles.size <= 3) meilleur(parTitre[court]!!, nom) else null
     }
+
+    /** « bleue », « bleus » et « bleu » se valent. */
+    private fun racine(m: String): String { var r = m; while (r.length > 3 && (r.endsWith('e') || r.endsWith('s'))) r = r.dropLast(1); return r }
 
     private fun meilleur(noms: List<String>, voulu: String) = noms.minByOrNull { n ->
         var p = REGIONS.indexOfFirst { n.contains(it) }.let { if (it < 0) REGIONS.size else it }
@@ -54,6 +67,8 @@ class Titres(lignes: Sequence<String>) {
         private val BALISES = Regex("""\s*[(\[][^)\]]*[)\]]""")
         private val ACCENTS = Regex("""\p{M}+""")
         private val AUTRES = Regex("""[^a-z0-9]+""")
+        private val COLLES = Regex("""(\p{Ll})(\p{Lu})""")
+        private val BRUIT = setOf("fr", "vf", "france", "french", "francais", "rom", "roms", "gb", "gbc", "gba", "gameboy", "color", "advance", "nintendo", "eur", "europe", "usa", "us", "eu")
         private val VIDES = setOf("the", "and", "et")
 
         fun normaliser(nom: String): String =
@@ -65,6 +80,15 @@ class Titres(lignes: Sequence<String>) {
             var n = nom.replace(BALISES, "").trim().ifEmpty { nom }
             Regex("""^(.*?), (The|A|An|Le|La|Les|Der|Die|Das|El)(?= - |$)(.*)$""").find(n)?.let { n = it.groupValues[2] + " " + it.groupValues[1] + it.groupValues[3] }
             return n.replace("Pokemon", "Pokémon")
+        }
+
+        /** Nom et langue inscrits au début du jeu : Game Boy à 0x134, Advance à 0xA0. */
+        fun interne(console: Console, d: ByteArray): String {
+            fun lire(a: Int, n: Int) = if (d.size < a + n) "" else d.copyOfRange(a, a + n).takeWhile { it in 32..126 }.map { it.toInt().toChar() }.joinToString("").replace('_', ' ').trim()
+            val langue: Char?; val nom: String
+            if (console == Console.GBA) { nom = lire(0xA0, 12); langue = lire(0xAC, 4).getOrNull(3) }
+            else { val color = d.size > 0x143 && d[0x143].toInt() and 0x80 != 0; nom = lire(0x134, if (color) 11 else 16); langue = if (color) lire(0x13F, 4).getOrNull(3) else null }
+            return if (nom.isEmpty()) "" else nom + when (langue) { 'F' -> " (France)"; 'P', 'X' -> " (Europe)"; 'E' -> " (USA)"; else -> "" }
         }
 
         fun charger(c: Context, console: Console) =

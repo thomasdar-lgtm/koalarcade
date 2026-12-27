@@ -28,4 +28,23 @@ class TitresTest {
         println(t("gb").chercher("0", "Zelda Links Awakening.gb"))
         println(t("gb").chercher("0", "Super Mario Land 2.gb"))
     }
+
+    @Test fun nomsApproximatifs() {
+        val gb = t("gb"); val bleue = "Pokemon - Version Bleue (France) (SGB Enhanced)"
+        for (n in listOf("Pokemon Bleu.gb", "Pokémon Bleue.gb", "PokemonBleu.gb", "pokemon_bleu_fr.gb", "Pokemon Version Bleu (F).gb", "Pokemon Bleu VF.gb")) assertEquals(n, bleue, gb.chercher("0", n).jaquette)
+        assertEquals("Pokemon - Version Jaune - Edition Speciale Pikachu (France) (CGB+SGB Enhanced)", gb.chercher("0", "Pokemon Jaune.gb").jaquette)
+        assertEquals("Pokemon - Version Rouge (France) (SGB Enhanced)", gb.chercher("0", "Pokemon Rouge.gb").jaquette)
+        assertEquals(null, gb.chercher("0", "Mon jeu maison.gb").jaquette)
+        assertEquals("Pokemon - Version Emeraude (France)", t("gba").chercher("0", "pokemon emeraude.gba").jaquette)
+        for (n in listOf("Zelda", "Super Mario Land", "Kirby Dream Land 2", "Donkey Kong Land", "Metroid 2", "Wario Land")) println("$n -> " + gb.chercher("0", "$n.gb").jaquette)
+        for (n in listOf("Pokemon Rubis", "Zelda Minish Cap", "Mario Kart", "Metroid Fusion", "Golden Sun")) println("$n -> " + t("gba").chercher("0", "$n.gba").jaquette)
+    }
+
+    @Test fun nomInterne() {
+        val d = ByteArray(0x150); "POKEMON BLUE".toByteArray().copyInto(d, 0x134)
+        assertEquals("POKEMON BLUE", Titres.interne(Console.GB, d))
+        assertEquals("Pokemon - Blue Version (USA, Europe) (SGB Enhanced)", t("gb").chercher("0", "0042.gb", "POKEMON BLUE").jaquette)
+        val a = ByteArray(0x150); "METROID4USA\u0000AMTF".toByteArray().copyInto(a, 0xA0)
+        assertEquals("METROID4USA (France)", Titres.interne(Console.GBA, a))
+    }
 }

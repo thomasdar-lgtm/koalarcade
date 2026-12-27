@@ -81,17 +81,20 @@ class Ludotheque(private val c: Context) {
             }
         }
         val connus = jeux.associateBy { it.doc }
+        // Recherche de pochettes améliorée depuis la dernière fois : on réessaie pour les jeux qui n'en ont pas.
+        val memesRegles = prefs.getInt("regles", 1) == REGLES
         val titres = HashMap<Console, Titres>()
         val liste = ArrayList<Jeu>()
         trouves.forEachIndexed { i, f ->
-            val deja = connus[f.id]?.takeIf { it.taille == f.taille && it.date == f.date }
+            val deja = connus[f.id]?.takeIf { it.taille == f.taille && it.date == f.date && (it.jaquette != null || memesRegles) }
             val jeu = deja ?: runCatching {
                 Fichiers.lireJeu(c, DocumentsContract.buildDocumentUriUsingTree(racine, f.id), f.nom) { console, nom, flux ->
                     val crc = CRC32()
                     val tampon = ByteArray(1 shl 16)
-                    while (true) { val n = flux.read(tampon); if (n < 0) break; crc.update(tampon, 0, n) }
+                    val debut = java.io.ByteArrayOutputStream()
+                    while (true) { val n = flux.read(tampon); if (n < 0) break; crc.update(tampon, 0, n); if (debut.size() < 0x150) debut.write(tampon, 0, minOf(n, 0x150 - debut.size())) }
                     val cle = "%08X".format(crc.value)
-                    val r = titres.getOrPut(console) { Titres.charger(c, console) }.chercher(cle, nom)
+                    val r = titres.getOrPut(console) { Titres.charger(c, console) }.chercher(cle, nom, Titres.interne(console, debut.toByteArray()))
                     Jeu(f.id, f.nom, f.taille, f.date, console, cle, r.titre, r.jaquette)
                 }
             }.onFailure { Log.e("KoalaRetro", "lecture de ${f.nom}", it) }.getOrNull()
@@ -102,10 +105,21 @@ class Ludotheque(private val c: Context) {
         val uniques = liste.distinctBy { it.cle }.sortedBy { Titres.normaliser(it.titre) }
         Fichiers.ecrire(Fichiers.index(c), JSONArray(uniques.map { it.json() }).toString().toByteArray())
         jeux = uniques
+        prefs.edit().putInt("regles", REGLES).apply()
     }
 
-    /** Jaquette en local, téléchargée une seule fois. Null si le jeu n'en a pas ou sans connexion. */
+    /** Jaquette en local, téléchargée une seule fois. Une coupure passagère donne droit à deux autres essais. */
     fun jaquette(cle: String): ByteArray? {
+        repeat(3) { i ->
+            try { return telecharger(cle) } catch (e: java.io.IOException) { Log.w("KoalaRetro", "pochette $cle : ${e.message}"); if (i < 2) Thread.sleep(1500L * (i + 1)) }
+        }
+        return null
+    }
+
+    companion object { private const val REGLES = 2 }
+
+    /** Jaquette en local, téléchargée une seule fois. Null si le jeu n'en a pas ou sans connexion. */
+    private fun telecharger(cle: String): ByteArray? {
         val f = Fichiers.jaquette(c, cle)
         if (f.exists()) return f.readBytes().takeIf { it.isNotEmpty() }
         val j = jeu(cle) ?: return null
@@ -116,7 +130,7 @@ class Ludotheque(private val c: Context) {
             h.connectTimeout = 10000; h.readTimeout = 20000
             try {
                 if (h.responseCode == 404) { Fichiers.ecrire(f, ByteArray(0)); return null }
-                if (h.responseCode != 200) return null
+                if (h.responseCode != 200) throw java.io.IOException("HTTP ${h.responseCode}")
                 val data = h.inputStream.use { it.readBytes() }
                 // Certaines jaquettes sont un simple renvoi vers une autre : on le suit.
                 if (data.size < 400 && data.firstOrNull() != 0x89.toByte()) { nom = String(data).trim().substringAfterLast('/').removeSuffix(".png"); return@repeat }
