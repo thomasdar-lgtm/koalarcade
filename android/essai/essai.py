@@ -41,14 +41,20 @@ def actif(): return 'JeuActivity' in sh('dumpsys activity activities | grep -E "
 sh('settings put secure immersive_mode_confirmations confirmed; settings put system accelerometer_rotation 0; svc power stayon true')
 adb('reverse', 'tcp:8000', 'tcp:8000')
 sh('mkdir -p /sdcard/Jeux/Advance'); adb('logcat', '-c')
-for f in os.listdir('roms'): adb('push', f'roms/{f}', '/sdcard/Jeux/' + ('Advance/' if f.endswith('.gba') else '') + f)
+for f in os.listdir('roms'):
+    r = subprocess.run(['adb', 'push', f'roms/{f}', '/sdcard/Jeux/' + ('Advance/' if f.endswith('.gba') else '') + f], capture_output=True, text=True); print(r.stdout, r.stderr)
+print(sh('ls -laR /sdcard/Jeux'))
 print(adb('install', '-r', 'app.apk', t=300))
 sh('am start -W -n com.koala.arcade/.MainActivity'); time.sleep(12); photo('accueil')
 verif('entrée Rétro', tape('^Rétro|Tes jeux Game Boy') is not None); time.sleep(2); photo('retro-vide')
 tape('^Choisir le dossier$'); time.sleep(5); photo('selecteur')
 if not trouve('USE THIS FOLDER', ecran()) or trouve('^Jeux', ecran()): tape('^Jeux')
 time.sleep(2); tape('USE THIS FOLDER'); time.sleep(2); tape('^ALLOW$'); time.sleep(12); photo('liste')
+print(adb('logcat', '-d', '-s', 'KoalaRetro'))
 x = ecran(); verif('jeux listés', all(trouve(m, x) for m in ('Libbet', 'arm', 'Rouge Feu')))
+
+if not trouve('Libbet', x):
+    open(f'{OUT}/log.txt', 'w').write(adb('logcat', '-d')[-200000:]); print('BILAN liste vide'); sys.exit(1)
 
 # Game Boy
 tape('Libbet'); verif('Game Boy démarre', bool(log('PRET (\\w+) reprise=false'))); time.sleep(5); photo('gb-portrait'); verif('jeu au premier plan', actif())

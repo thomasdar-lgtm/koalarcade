@@ -48,7 +48,7 @@ class PontRetro(private val activite: Activity, private val web: WebView) {
         enCours = true; erreur = false
         analyse.execute {
             try { ludo.analyser { i, n -> js("window.retroAvance&&retroAvance($i,$n)") } }
-            catch (e: Exception) { erreur = true }
+            catch (e: Exception) { erreur = true; android.util.Log.e("KoalaRetro", "analyse", e) }
             finally { enCours = false; changer() }
         }
         changer()

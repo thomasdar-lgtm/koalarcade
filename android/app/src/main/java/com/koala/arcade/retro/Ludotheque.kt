@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.provider.DocumentsContract
+import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -93,10 +94,11 @@ class Ludotheque(private val c: Context) {
                     val r = titres.getOrPut(console) { Titres.charger(c, console) }.chercher(cle, nom)
                     Jeu(f.id, f.nom, f.taille, f.date, console, cle, r.titre, r.jaquette)
                 }
-            }.getOrNull()
+            }.onFailure { Log.e("KoalaRetro", "lecture de ${f.nom}", it) }.getOrNull()
             if (jeu != null) liste += jeu
             if (i % 5 == 4) avance(i + 1, trouves.size)
         }
+        Log.i("KoalaRetro", "ANALYSE ${trouves.size} fichiers, ${liste.size} jeux, ${vus.size} dossiers")
         val uniques = liste.distinctBy { it.cle }.sortedBy { Titres.normaliser(it.titre) }
         Fichiers.ecrire(Fichiers.index(c), JSONArray(uniques.map { it.json() }).toString().toByteArray())
         jeux = uniques
