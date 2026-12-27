@@ -57,4 +57,26 @@ v('originaux intacts',etat(S)==avant)
 v('contenu identique',un.get(att[0])==hashlib.md5(bleue).hexdigest())
 lancer();deux=etat(D);v('deuxième passage : rien de recopié',{k:x for k,x in un.items() if 'Rapport' not in k}=={k:x for k,x in deux.items() if 'Rapport' not in k})
 v('dossier temporaire nettoyé',not [x for x in os.listdir(os.environ['TEMP']) if x.startswith('koalatri-')])
+# Double-clic, sans rien préciser : les deux fenêtres s'ouvrent sur les derniers dossiers choisis, on valide avec Entrée.
+E2=R+'\\Mon Drive 2';os.makedirs(E2);open(os.environ['APPDATA']+'\\koalatri.txt','w',encoding='utf-8').write(S+'\r\n'+E2+'\r\n')
+p=subprocess.Popen(['cmd','/c',os.path.abspath('outils/koalatri/Koalatri.bat')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL)
+import ctypes,time
+U=ctypes.windll.user32
+def fenetre():
+    t=[]
+    @ctypes.WINFUNCTYPE(ctypes.c_bool,ctypes.c_void_p,ctypes.c_void_p)
+    def f(h,_):
+        b=ctypes.create_unicode_buffer(200);U.GetClassNameW(ctypes.c_void_p(h),b,200)
+        if b.value=='#32770' and U.IsWindowVisible(ctypes.c_void_p(h)):t.append(h)
+        return True
+    U.EnumWindows(f,None);return t
+clics=0;fin=time.time()+90
+while time.time()<fin and p.poll() is None and clics<2:
+    for h in fenetre():
+        time.sleep(2);U.PostMessageW(ctypes.c_void_p(h),0x111,1,0);clics+=1;print('fenêtre validée',clics);time.sleep(3);break # bouton OK
+    time.sleep(1)
+try:print(p.communicate(timeout=90)[0].decode('utf-8','replace'))
+except subprocess.TimeoutExpired:p.kill();print('bloqué')
+v('double-clic : deux fenêtres',clics==2)
+trois=etat(E2);v('double-clic : dossier Jeux Rétro créé et rempli',all('Jeux Rétro\\'+a in trois for a in att))
 print('BILAN',ko or 'TOUT OK');sys.exit(bool(ko))
