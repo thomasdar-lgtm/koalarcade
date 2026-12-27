@@ -23,7 +23,9 @@ def trouve(m, x):
 def tape(m, attente=20):
     fin = time.time() + attente
     while time.time() < fin:
-        p = trouve(m, ecran())
+        x = ecran(); a = trouve("^Wait$", x)
+        if a and 'responding' in x: sh(f'input tap {a[0]} {a[1]}'); time.sleep(2); continue
+        p = trouve(m, x)
         if p: sh(f'input tap {p[0]} {p[1]}'); return p
         time.sleep(1)
     print('INTROUVABLE', m); photo('introuvable'); open(f'{OUT}/ecran.xml', 'w').write(ecran()); return None
@@ -38,7 +40,7 @@ def log(m, attente=25):
         time.sleep(.5)
 def actif(): return 'JeuActivity' in sh('dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity"')
 
-sh('settings put secure immersive_mode_confirmations confirmed; settings put system accelerometer_rotation 0; svc power stayon true')
+sh('settings put global hide_error_dialogs 1'); sh('settings put secure immersive_mode_confirmations confirmed; settings put system accelerometer_rotation 0; svc power stayon true')
 for _ in range(30):
     if 'Download' in sh('ls /sdcard/'): break
     time.sleep(2)
