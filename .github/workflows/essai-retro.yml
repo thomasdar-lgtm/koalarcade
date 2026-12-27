@@ -30,12 +30,12 @@ jobs:
         run: |
           CORES=https://raw.githubusercontent.com/Swordfish90/LemuroidCores/88369275e5dd705603cbe3df29cb659fe966ebb2
           D=android/app/src/main/jniLibs/x86_64; mkdir -p $D roms
-          for m in mgba gambatte; do curl -fsSL -o $D/lib${m}_libretro_android.so $CORES/lemuroid_core_$m/src/main/jniLibs/x86_64/lib${m}_libretro_android.so; done
+          for m in mgba gambatte; do curl --retry 6 --retry-all-errors --retry-delay 5 -fsSL -o $D/lib${m}_libretro_android.so $CORES/lemuroid_core_$m/src/main/jniLibs/x86_64/lib${m}_libretro_android.so; done
           (cd android && gradle assembleRelease -Pabi=x86_64 -Paccueil=http://localhost:8000/ --no-daemon 2>&1 | tail -5)
           cp android/app/build/outputs/apk/release/app-release.apk app.apk
-          curl -fsSL https://api.github.com/repos/pinobatch/libbet/releases/latest | grep -oP 'browser_download_url": "\K[^"]+\.gb(?=")' | head -1 | xargs curl -fsSL -o roms/Libbet.gb
-          curl -fsSL -o roms/arm.gba https://raw.githubusercontent.com/jsmolka/gba-tests/master/arm/arm.gba
-          curl -fsSL -o "roms/Pokemon Version Rouge Feu.gba" https://raw.githubusercontent.com/jsmolka/gba-tests/master/ppu/shades.gba
+          curl --retry 6 --retry-all-errors --retry-delay 5 -fsSL https://api.github.com/repos/pinobatch/libbet/releases/latest | grep -oP 'browser_download_url": "\K[^"]+\.gb(?=")' | head -1 | xargs curl --retry 6 --retry-all-errors --retry-delay 5 -fsSL -o roms/Libbet.gb
+          curl --retry 6 --retry-all-errors --retry-delay 5 -fsSL -o roms/arm.gba https://raw.githubusercontent.com/jsmolka/gba-tests/master/arm/arm.gba
+          curl --retry 6 --retry-all-errors --retry-delay 5 -fsSL -o "roms/Pokemon Version Rouge Feu.gba" https://raw.githubusercontent.com/jsmolka/gba-tests/master/ppu/shades.gba
           ls -la roms app.apk
 
       - name: KVM
