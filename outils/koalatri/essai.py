@@ -93,13 +93,17 @@ def fenetre():
         if b.value=='#32770' and U.IsWindowVisible(ctypes.c_void_p(h)):t.append(h)
         return True
     U.EnumWindows(f,None);return t
-clics=0;fin=time.time()+90
-while time.time()<fin and p.poll() is None and clics<2:
+fen=set();fin=time.time()+150;sortie=[]
+import threading
+th=threading.Thread(target=lambda:sortie.append(p.stdout.read()),daemon=True);th.start()
+while time.time()<fin and p.poll() is None:
     for h in fenetre():
-        time.sleep(2);U.PostMessageW(ctypes.c_void_p(h),0x111,1,0);clics+=1;print('fenêtre validée',clics);time.sleep(3);break # bouton OK
+        time.sleep(3)
+        if h in fenetre():print('clic sur la fenêtre',h);fen.add(h);U.PostMessageW(ctypes.c_void_p(h),0x111,1,0)
+        time.sleep(2);break
     time.sleep(1)
-try:print(p.communicate(timeout=90)[0].decode('utf-8','replace'))
-except subprocess.TimeoutExpired:p.kill();print('bloqué')
-v('double-clic : deux fenêtres',clics==2)
-trois=etat(E2);v('double-clic : dossier Jeux Rétro créé et rempli',all('Jeux Rétro\\'+a in trois for a in att))
+if p.poll() is None:print('bloqué après 150 s, fenêtres :',fenetre());subprocess.run(['taskkill','/T','/F','/PID',str(p.pid)],capture_output=True)
+th.join(20);print((sortie or [b''])[0].decode('utf-8','replace'))
+v('double-clic : deux fenêtres',len(fen)==2);trois=etat(E2)
+v('double-clic : dossier Jeux Rétro créé et rempli',all('Jeux Rétro\\'+a in trois for a in att))
 print('BILAN',ko or 'TOUT OK');sys.exit(bool(ko))
