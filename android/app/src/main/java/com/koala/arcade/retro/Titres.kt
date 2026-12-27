@@ -31,6 +31,8 @@ class Titres(lignes: Sequence<String>, private val voisin: Titres? = null, priva
         val trouvee = francaise(nom) ?: (if (officiel != null) francaise(base) else null)
             // Jeu Game Boy enregistré en .gbc, ou l'inverse : la pochette française est dans la liste de l'autre console.
             ?: voisin?.let { v -> (v.francaise(nom) ?: v.francaise(base) ?: interne.takeIf { it.length > 3 }?.let(v::francaise))?.let { "${v.console}|$it" } }
+            // Un titre exact dans l'autre liste vaut mieux qu'un titre approchant dans celle-ci (« Super Mario Land » et « Super Mario Land - DX »).
+            ?: voisin?.takeIf { normaliser(nom) !in parTitre && normaliser(nom) in it.parTitre }?.let { v -> v.jaquette(nom)?.let { "${v.console}|$it" } }
             ?: jaquette(nom) ?: (if (officiel != null) jaquette(base) else null)
             ?: interne.takeIf { it.length > 3 }?.let { francaise(it) ?: jaquette(it) }
             ?: voisin?.let { v -> (v.jaquette(nom) ?: interne.takeIf { it.length > 3 }?.let(v::jaquette))?.let { "${v.console}|$it" } }
