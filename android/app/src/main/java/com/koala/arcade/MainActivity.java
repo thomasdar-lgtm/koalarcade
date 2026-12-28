@@ -57,6 +57,8 @@ public class MainActivity extends Activity {
                     "text/html", "utf-8", HOME);
             }
         });
+        // Essai automatique seulement : le téléphone virtuel plante quand il dessine la page avec sa fausse carte graphique
+        if (BuildConfig.ACCUEIL.startsWith("http:")) web.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null);
         retro = new PontRetro(this, web); // émulateurs : la page Rétro parle au téléphone par KoalaRetro
         web.addJavascriptInterface(retro, "KoalaRetro");
         setContentView(web);
