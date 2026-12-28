@@ -149,7 +149,7 @@ class Synchro(
     private fun noeud(cle: String) = hex(MessageDigest.getInstance("SHA-256").apply { update(acces.cle); update(cle.toByteArray()) }.digest()).take(24)
 
     private fun http(methode: String, chemin: String, corps: String? = null, entetes: Map<String, String> = emptyMap(), accepte: Int = 200): Triple<Int, String, String?> {
-        val h = URL("$base/koalarcade/sauvegardes/${acces.id}/$chemin.json" + if (methode == "PUT") "?print=silent" else "").openConnection() as HttpURLConnection
+        val h = URL("$base/koalarcade/sauvegardes/${acces.id}/$chemin.json" + if (methode == "PUT" && "if-match" !in entetes) "?print=silent" /* refusé par Firebase avec if-match */ else "").openConnection() as HttpURLConnection
         try {
             h.requestMethod = methode; h.connectTimeout = 6_000; h.readTimeout = 20_000; h.useCaches = false
             entetes.forEach { (k, v) -> h.setRequestProperty(k, v) }

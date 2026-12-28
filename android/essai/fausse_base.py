@@ -17,6 +17,7 @@ class H(BaseHTTPRequestHandler):
         self.rep(200, json.dumps(f) if f else 'null', p)
     def do_PUT(self):
         p = self.p(); c = self.rfile.read(int(self.headers['Content-Length'])).decode(); m = self.headers.get('if-match')
+        if m and 'print=silent' in self.path: return self.rep(400, '{}', p)
         if m and m != etag(p): return self.rep(412, '{}', p)
         N[p] = c; self.send_response(204); self.send_header('ETag', etag(p)); self.end_headers()
     def do_DELETE(self): N.pop(self.p(), None); self.rep(200, 'null', self.p())

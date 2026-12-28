@@ -24,7 +24,8 @@ class SynchroTest {
             if (m == "PUT" && "/i/" in p) avantFiche?.let { avantFiche = null; it() }
             var code = 200; var t = "null"
             synchronized(noeuds) {
-                if (h["if-match"]?.let { it != etag(p) } == true) { code = 412; t = "{}" }
+                if (h["if-match"] != null && "print=silent" in u) { code = 400; t = "{}" }
+                else if (h["if-match"]?.let { it != etag(p) } == true) { code = 412; t = "{}" }
                 else when (m) {
                     "PUT" -> { noeuds[p] = corps; code = 204; t = "" }
                     "DELETE" -> noeuds.remove(p)

@@ -60,12 +60,12 @@ jobs:
         run: |
           B="https://koalarcade-a7a0a-default-rtdb.europe-west1.firebasedatabase.app/koalarcade/sauvegardes/essai${{ github.run_id }}"
           c() { curl -sS -o rep.txt -w '%{http_code}' "$@"; }
-          set -x; trap 'curl -sS -X DELETE "$B.json"' EXIT
+          set -x; trap 'cat rep.txt | head -c 300' ERR; trap 'curl -sS -X DELETE "$B.json"' EXIT
           [ "$(c -D ent.txt -H 'X-Firebase-ETag: true' "$B/i/a.json")" = 200 ]; grep -i '^etag: null_etag' ent.txt; [ "$(cat rep.txt)" = null ]
           python3 -c "print('\"'+'QUJD'*300000+'\"')" > gros.txt
           [ "$(c -X PUT --data-binary @gros.txt "$B/b/a-1.json?print=silent")" = 204 ]
-          [ "$(c -X PUT -H 'if-match: null_etag' -d '{"v":1,"b":"a-1","m":"x"}' "$B/i/a.json?print=silent")" = 204 ]
-          [ "$(c -X PUT -H 'if-match: null_etag' -d '{"v":9}' "$B/i/a.json?print=silent")" = 412 ]
+          [ "$(c -X PUT -H 'if-match: null_etag' -d '{"v":1,"b":"a-1","m":"x"}' "$B/i/a.json")" = 200 ]
+          [ "$(c -X PUT -H 'if-match: null_etag' -d '{"v":9}' "$B/i/a.json")" = 412 ]
           [ "$(c "$B/i.json")" = 200 ]; grep -q '"v":1' rep.txt; c "$B/b/a-1.json"; cmp <(tr -d '\n' < gros.txt) rep.txt
           [ "$(c -X DELETE "$B/b/a-1.json")" = 200 ]; echo 'VRAIE BASE OK'
 
