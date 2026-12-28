@@ -10,3 +10,4 @@ for m in morceaux[1:]:
     elif sys.argv[1] == '3ds' and titre(m).startswith('# Nintendo 3DS'): gardes.append(m.split("if lancer('color'")[0])
 fin = s[s.index("j = adb('logcat', '-d', '-b', 'crash'); verif('aucun plantage'"):]
 open('android/essai/essai.py', 'w').write(''.join(gardes) + '\n' + fin)
+# essai court : voir le message du commit
