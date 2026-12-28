@@ -178,12 +178,13 @@ class Synchro(
     private fun decompresser(d: ByteArray): Map<String, ByteArray> = ZipInputStream(ByteArrayInputStream(d)).use { z -> generateSequence { z.nextEntry }.associate { it.name to z.readBytes() } }
 
     companion object {
-        private const val LETTRES = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ" // sans 0, 1, I ni O, faciles à confondre
+        private const val LETTRES = "23456789ABCDEFGHJKMNPQRSTUVWXYZ" // sans 0, 1, I, L ni O, faciles à confondre
         fun hex(b: ByteArray) = b.joinToString("") { "%02x".format(it) }
 
         /** 11 caractères au hasard et un de contrôle, qui repère une faute de frappe. */
-        fun nouveauCode(): String { val r = SecureRandom(); val c = String(CharArray(11) { LETTRES[r.nextInt(32)] }); return c + controle(c) }
-        private fun controle(c: String) = LETTRES[c.foldIndexed(7) { i, a, x -> (a * 5 + LETTRES.indexOf(x) * (2 * i + 1) + i) % 1024 }.let { (it xor (it shr 5)) and 31 }]
+        fun nouveauCode(): String { val r = SecureRandom(); val c = String(CharArray(11) { LETTRES[r.nextInt(LETTRES.length)] }); return c + controle(c) }
+/** 31 lettres, nombre premier : toute lettre fausse et toute inversion de deux lettres changent le contrôle. */
+        private fun controle(c: String) = LETTRES[c.foldIndexed(0) { i, a, x -> a + LETTRES.indexOf(x) * (i + 1) } % 31]
         /** Le code tel que tapé (minuscules, espaces, tirets), ou null s'il contient une faute. */
         fun lireCode(t: String): String? { val c = t.uppercase().filter { it.isLetterOrDigit() }.removePrefix("KOALA"); return c.takeIf { it.length == 12 && it.all { x -> x in LETTRES } && controle(it.take(11)) == it[11] } }
         fun joli(c: String) = c.chunked(4).joinToString("-")

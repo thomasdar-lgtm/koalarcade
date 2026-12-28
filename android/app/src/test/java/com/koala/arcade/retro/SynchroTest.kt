@@ -106,6 +106,7 @@ class SynchroTest {
         repeat(300) {
             val c = Synchro.nouveauCode(); assertEquals(c, Synchro.lireCode(c)); assertEquals(c, Synchro.lireCode(" " + Synchro.joli(c).lowercase() + " "))
             val i = it % 12; val x = if (c[i] == '7') '8' else '7'; assertNull("faute repérée $c $i", Synchro.lireCode(c.replaceRange(i, i + 1, "$x")))
+            val j = it % 11; if (c[j] != c[j + 1]) assertNull("inversion repérée $c $j", Synchro.lireCode(c.replaceRange(j, j + 2, "${c[j + 1]}${c[j]}")))
         }
         assertNull(Synchro.lireCode("")); assertNull(Synchro.lireCode("ABCD"))
     }
