@@ -77,6 +77,7 @@ object Nuage {
         if (!actif(c)) return
         val js = c.getSystemService(JobScheduler::class.java) ?: return
         fun b() = JobInfo.Builder(TACHE, ComponentName(c, SynchroService::class.java)).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+            .setBackoffCriteria(10_000, JobInfo.BACKOFF_POLICY_LINEAR)
         val ok = Build.VERSION.SDK_INT >= 31 && runCatching { js.schedule(b().setExpedited(true).build()) }.getOrNull() == JobScheduler.RESULT_SUCCESS
         if (!ok) runCatching { js.schedule(b().build()) }
     }

@@ -9311,9 +9311,11 @@ setTimeout(()=>cloud.sync(false),1500);
     else if(!etat.analyse)info(etat.erreur?'Lecture impossible':'Aucun jeu trouvé',etat.erreur?'Le dossier « '+etat.dossier+' » n’a pas pu être lu.'+(etat.enLigne?' Vérifie ta connexion, puis réessaie avec le bouton d’actualisation.':'')+(etat.cause?'\n\nDétail : '+etat.cause:''):'Rien dans « '+etat.dossier+' ». Les fichiers .gb, .gbc, .gba, .nes, .sfc, .smc, .md, .gen, .smd, .sms et .zip sont reconnus, sous-dossiers compris.'+(etat.vd?'\n\nVu : '+etat.vd+(etat.vd>1?' dossiers, ':' dossier, ')+etat.vf+(etat.vf>1?' fichiers.':' fichier.'):''),'Choisir un autre dossier',()=>K.choisir());
   }
   // ---- sauvegardes partagées entre appareils ----
-  const feu=$('rtFeu');let vueFeu='';
+  const feu=$('rtFeu');let vueFeu='',essai=0;
   const quand=t=>{if(!t)return'';const m=Math.round((Date.now()-t)/6e4),d=new Date(t),h=d.getHours()+' h '+String(d.getMinutes()).padStart(2,'0'),j=Math.round((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return m<1?'à l’instant':m<60?'il y a '+m+' min':j<1?'aujourd’hui à '+h:j<2?'hier à '+h:'le '+d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' à '+h};
-  function nuage(){if(!K||!K.synchro)return;const s=JSON.parse(K.synchro()),b=$('rtNua');b.hidden=!!rayon;b.className='menuBtn'+(!s.actif?'':s.cours?' cours':s.erreur||s.conflits.length?' ko':' ok');b.setAttribute('aria-label','Sauvegardes partagées : '+(!s.actif?'désactivé':s.cours?'en cours':s.erreur?s.erreur:'à jour'));if(!feu.hidden&&vueFeu==='etat')reglage();return s}
+  function nuage(){if(!K||!K.synchro)return;const s=JSON.parse(K.synchro()),b=$('rtNua');b.hidden=!!rayon;b.className='menuBtn'+(!s.actif?'':s.cours?' cours':s.erreur||s.conflits.length?' ko':' ok');b.setAttribute('aria-label','Sauvegardes partagées : '+(!s.actif?'désactivé':s.cours?'en cours':s.erreur?s.erreur:'à jour'));if(!feu.hidden&&vueFeu==='etat')reglage();clearTimeout(essai);if(s.actif&&!s.cours&&s.erreur)essai=setTimeout(renvoi,15000);return s}
+  const renvoi=()=>{if(K&&K.synchroMaintenant&&current==='vRetro'&&document.visibilityState==='visible')K.synchroMaintenant()}; // hors ligne : on réessaie
+  window.addEventListener('online',renvoi);
   function feuille(vue,t,p,bs){
     vueFeu=vue;feu.hidden=false;$('rtFeuT').textContent=t;$('rtFeuP').textContent=p;$('rtFeuP').hidden=!p;$('rtFeuC').hidden=$('rtFeuI').hidden=true;$('rtFeuE').textContent='';$('rtFeuE').className='';
     $('rtFeuB').replaceChildren(...bs.map(([l,fn,sec,sous])=>{const b=document.createElement('button');b.className='btn'+(sec?' bis':'');b.textContent=l;if(sous){const x=document.createElement('span');x.textContent=sous;b.append(x)}b.onclick=()=>{sfx.play('tick');fn()};return b}));
