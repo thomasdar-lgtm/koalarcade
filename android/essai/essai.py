@@ -122,16 +122,14 @@ def toucheJeu(m):
     for nd in re.findall(r'<node [^>]*class="android.widget.Button"[^>]*>', ecran()):
         if re.search(m, ' '.join(re.findall(r'(?:text|content-desc)="([^"]*)"', nd)), re.I):
             q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); sh(f'input tap {(q[0]+q[2])//2} {(q[1]+q[3])//2}'); return True
-def lancer(nom, m):
+def lancer(nom, m, encore=True):
     presente()
     tape('^Chercher un jeu$'); time.sleep(1); sh('input text ' + m); time.sleep(2); sh('input keyevent KEYCODE_ESCAPE')
-    adb('logcat', '-c'); x = ecran(); photo('cherche-' + nom)
-    for nd in re.findall(r'<node [^>]*class="android.widget.Button"[^>]*>', x):
-        t2 = ' '.join(re.findall(r'(?:text|content-desc)="([^"]*)"', nd))
-        if re.search(m, t2, re.I):
-            q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); sh(f'input tap {(q[0]+q[2])//2} {(q[1]+q[3])//2}'); break
-    ok = bool(log('PRET (\\w+) reprise=false')); verif(nom + ' démarre', ok)
-    if not ok: open(f'{OUT}/echec-{nom}.txt', 'w').write(adb('logcat', '-d', '-b', 'crash') + '\n=====\n' + adb('logcat', '-d')[-300000:])
+    adb('logcat', '-c'); time.sleep(1); photo('cherche-' + nom); touche = toucheJeu(m)
+    ok = touche and bool(log('PRET (\\w+) reprise=false', 60 if '3ds' in nom else 25))
+    if not ok and encore and 'com.koala.arcade' not in sh('dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity"') and not adb('logcat', '-d', '-b', 'crash').count('com.koala.arcade'): return lancer(nom, m, False)
+    verif(nom + ' démarre', ok)
+    if not ok: open(f'{OUT}/echec-{nom}.txt', 'w').write(adb('logcat', '-d', '-b', 'crash') + '\n=====\n' + '\n'.join(l for l in adb('logcat', '-d').split('\n') if not re.search('Phenotype|NamespaceManager|gms|SearchService', l))[-400000:])
     time.sleep(5); photo(nom + '-portrait'); return ok
 def quitter(): sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Quitter$'); time.sleep(3); tape('^Chercher un jeu$'); time.sleep(1)
 def paysage(nom): sh('wm user-rotation lock 1'); time.sleep(4); photo(nom + '-paysage'); sh('wm user-rotation lock 0'); time.sleep(3)
