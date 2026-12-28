@@ -248,8 +248,7 @@ class JeuActivity : Activity(), LifecycleOwner {
     }
 
     private fun reglages3ds(): Array<Variable> = arrayOf(
-        // Le téléphone virtuel des essais n'a pas de vraie carte graphique.
-        Variable("citra_graphics_api", if (Build.SUPPORTED_ABIS[0].startsWith("x86")) "Software" else "OpenGL"),
+        Variable("citra_graphics_api", "OpenGL"),
         Variable("citra_use_libretro_save_path", "LibRetro Default"), Variable("citra_use_virtual_sd", "enabled"), Variable("citra_use_disk_shader_cache", "enabled"),
         Variable("citra_language_value", "French"), Variable("citra_region_value", "Auto"), Variable("citra_is_new_3ds", "New 3DS"),
         Variable("citra_analog_function", "c_stick"), Variable("citra_enable_touch_touchscreen", "enabled"), Variable("citra_enable_mouse_touchscreen", "disabled"),
