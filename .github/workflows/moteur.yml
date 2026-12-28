@@ -21,13 +21,27 @@ jobs:
       - run: |
           SM=${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager; yes | $SM "ndk;29.0.14206865" "cmake;3.30.3" > /dev/null
           N=${ANDROID_SDK_ROOT}/ndk/29.0.14206865; C=${ANDROID_SDK_ROOT}/cmake/3.30.3/bin/cmake
-          $C -DENABLE_LIBRETRO=ON -DENABLE_TESTS=OFF -DENABLE_LTO=OFF -DENABLE_SOFTWARE_RENDERER=ON -DANDROID_PLATFORM=android-21 -DCMAKE_TOOLCHAIN_FILE=$N/build/cmake/android.toolchain.cmake -DANDROID_STL=c++_static -DANDROID_ABI=x86_64 . -B b
+          sed -i '/ENABLE_SOFTWARE_RENDERER/s/"NOT ANDROID"/"ON"/' CMakeLists.txt; grep -n ENABLE_SOFTWARE_RENDERER CMakeLists.txt
+          $C -DENABLE_LIBRETRO=ON -DENABLE_TESTS=OFF -DENABLE_LTO=OFF -DANDROID_PLATFORM=android-21 -DCMAKE_TOOLCHAIN_FILE=$N/build/cmake/android.toolchain.cmake -DANDROID_STL=c++_static -DANDROID_ABI=x86_64 . -B b
           $C --build b --target azahar_libretro --config Release -j $(nproc)
           S=$(find b -name 'azahar_libretro*.so' | head -1); $N/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip -s $S; ls -la $S; cp $S libazahar_libretro_android.so
       - uses: actions/upload-artifact@v4
         with: { name: moteur, path: libazahar_libretro_android.so }
+  # Le même moteur en version OpenGL ES, pour l'essayer sur un vrai OpenGL ES 3.2 (Mesa), ce que le téléphone virtuel n'a pas
+  gles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: azahar-emu/azahar, ref: '2126.2', submodules: recursive }
+      - run: |
+          cmake -DENABLE_LIBRETRO=ON -DENABLE_TESTS=OFF -DENABLE_LTO=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS=-DUSING_GLES -DCMAKE_POSITION_INDEPENDENT_CODE=ON . -B b
+          cmake --build b --target azahar_libretro --config Release -j $(nproc)
+          S=$(find b -name 'azahar_libretro*.so' | head -1); strip -s $S; ls -la $S; cp $S azahar_gles.so
+      - uses: actions/upload-artifact@v4
+        with: { name: gles, path: azahar_gles.so }
   depose:
-    needs: [programme, moteur]
+    needs: [programme, moteur, gles]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
