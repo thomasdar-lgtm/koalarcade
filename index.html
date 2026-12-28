@@ -9306,7 +9306,7 @@ setTimeout(()=>cloud.sync(false),1500);
     etat.jeux.forEach(j=>{if(pochettes.has(j.k)&&pochettes.get(j.k)!==j.n){arts.delete(j.k);asked.delete(j.k);teintes.delete(j.k)}pochettes.set(j.k,j.n)}); // pochette remplacée : on oublie l'ancienne
     if(old(K.version(),APK_MIN)){$('rtMaj').hidden=false;$('rtMajB').onclick=apk}
     if(etat.perdu){info('Dossier introuvable','Android ne donne plus accès au dossier de tes jeux. Choisis-le à nouveau, tes sauvegardes sont toujours là.','Choisir le dossier',()=>K.choisir());return}
-    if(!etat.dossier){info('Où sont tes jeux ?','Range tes jeux Game Boy, Color, Advance, NES, Super Nintendo, Mega Drive et Master System dans un dossier du téléphone ou de ton Drive, puis choisis-le ici.\n\nSur le téléphone, Android refuse le dossier « Téléchargements » lui-même : crée un sous-dossier, par exemple « Jeux ».','Choisir le dossier',()=>K.choisir());return}
+    if(!etat.dossier){info('Où sont tes jeux ?','Range tes jeux Game Boy, Color, Advance, NES, Super Nintendo, 3DS, Mega Drive et Master System dans un dossier du téléphone ou de ton Drive, puis choisis-le ici.\n\nSur le téléphone, Android refuse le dossier « Téléchargements » lui-même : crée un sous-dossier, par exemple « Jeux ».','Choisir le dossier',()=>K.choisir());return}
     $('rtDir').hidden=false;$('rtRef').hidden=etat.analyse;nuage();
     if(etat.analyse){$('rtScan').hidden=false;$('rtScan').textContent=avance||'Recherche des jeux…'}
     if(etat.jeux.length){$('rtLoupe').hidden=false;$('rtBar').hidden=!cherche;liste()}

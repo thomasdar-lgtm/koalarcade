@@ -59,6 +59,9 @@ time.sleep(2)
 if tape('USE THIS FOLDER') is None: print('PANNE : le sélecteur du téléphone virtuel ne s\'est pas ouvert'); sys.exit(3)
 time.sleep(2); tape('^ALLOW$'); time.sleep(12); photo('liste')
 print(adb('logcat', '-d', '-s', 'KoalaRetro'))
+if 'com.koala.arcade' not in sh('dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity"'):
+    print('APPLI FERMÉE, rouverte.', sh('dumpsys activity exit-info com.koala.arcade | grep -m4 -E "reason=|description="')); sh('am start -W -n com.koala.arcade/.MainActivity'); time.sleep(10); tape('^Rétro|Tes jeux'); time.sleep(3)
+    if trouve('^Choisir le dossier$', ecran()): tape('^Choisir le dossier$'); time.sleep(4); tape('^Jeux$') if trouve('^Jeux$', ecran()) else None; time.sleep(2); tape('USE THIS FOLDER'); time.sleep(2); tape('^ALLOW$'); time.sleep(12)
 x = ecran(); verif('jeux listés', all(trouve(m, x) for m in ('Libbet', 'arm', 'Rouge Feu', 'Saphir', 'Bleu')))
 
 if not trouve('Libbet', x):
