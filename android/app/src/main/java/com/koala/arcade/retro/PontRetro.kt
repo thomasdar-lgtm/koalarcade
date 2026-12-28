@@ -120,7 +120,7 @@ class PontRetro(private val activite: Activity, private val web: WebView) {
         ludo.noter(cle)
         activite.runOnUiThread {
             activite.startActivity(Intent(activite, JeuActivity::class.java).setData(ludo.uri(j))
-                .putExtra("fichier", j.fichier).putExtra("taille", j.taille).putExtra("titre", j.titre).putExtra("cle", j.cle).putExtra("console", j.console.id))
+                .putExtra("fichier", j.fichier).putExtra("taille", j.taille).putExtra("titre", j.titre).putExtra("jaquette", j.jaquette).putExtra("cle", j.cle).putExtra("console", j.console.id))
         }
     }
 

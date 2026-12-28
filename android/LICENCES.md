@@ -8,6 +8,7 @@
 - Genesis Plus GX (usage non commercial) : https://github.com/libretro/Genesis-Plus-GX
 - Moteurs déjà compilés, repris de https://github.com/Swordfish90/LemuroidCores (révision 8836927)
 - Noms des jeux : base de https://github.com/Swordfish90/Lemuroid (GPL-3.0), d'après libretro-database
+- Codes de triche : https://github.com/libretro/libretro-database (dossier cht, révision a5a2ece, CC BY-SA 4.0), descriptions traduites et codes triés par `outils/codes`
 - Jaquettes téléchargées à la demande depuis https://github.com/libretro-thumbnails
 
 Le code de l'appli Android Koalarcade est donc distribué sous GPL-3.0. Aucun jeu n'est fourni.

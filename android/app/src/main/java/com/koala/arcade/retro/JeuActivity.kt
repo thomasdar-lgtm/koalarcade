@@ -34,6 +34,7 @@ import androidx.lifecycle.lifecycleScope
 import com.koala.arcade.R
 import com.swordfish.libretrodroid.GLRetroView
 import com.swordfish.libretrodroid.GLRetroViewData
+import com.swordfish.libretrodroid.LibretroDroid
 import com.swordfish.libretrodroid.ShaderConfig
 import com.swordfish.libretrodroid.Variable
 import kotlinx.coroutines.Dispatchers
@@ -59,9 +60,9 @@ class JeuActivity : Activity(), LifecycleOwner {
     private lateinit var racine: FrameLayout
     private lateinit var manette: Manette
     private val prefs by lazy { getSharedPreferences("retro_jeu", Context.MODE_PRIVATE) }
-    private val noir by lazy { resources.getFont(R.font.raleway_black) }
-    private val gras by lazy { resources.getFont(R.font.raleway_bold) }
-    private val dp by lazy { resources.displayMetrics.density }
+    val noir by lazy { resources.getFont(R.font.raleway_black) }
+    val gras by lazy { resources.getFont(R.font.raleway_bold) }
+    val dp by lazy { resources.displayMetrics.density }
 
     private var jeu: GLRetroView? = null
     private var menu: View? = null
@@ -72,6 +73,12 @@ class JeuActivity : Activity(), LifecycleOwner {
     private var dernierePile: ByteArray? = null
     private val tenues = HashMap<Int, Set<Int>>()
     private var gachetteD = false
+    private var panneau: PanneauCodes? = null
+    private var sections: List<Codes.Section>? = null // codes connus pour ce jeu, cherchés à la première ouverture
+    var codes = emptyList<Codes.Actif>(); private set
+    var codesEnAttente = false; private set
+    /** La partie telle qu'elle était avant le premier code allumé. */
+    val avantCodes by lazy { java.io.File(java.io.File(noBackupFilesDir, "retro/avant").apply { mkdirs() }, "$cle.etat") }
     private var gachetteG = false
 
     override fun onCreate(saved: Bundle?) {
@@ -167,9 +174,15 @@ class JeuActivity : Activity(), LifecycleOwner {
                 dire(if (ok) "Partie reprise" else "Reprise impossible, départ depuis la sauvegarde du jeu")
             }
             pret = true
+            codes = Codes.lire(this@JeuActivity, cle)
+            if (codes.any { it.actif }) { poserCodes(); dire(if (codesEnAttente) "Codes en attente : entre dans une maison ou sors-en" else "Codes de triche allumés") }
             Log.i(TAG, "PRET $cle reprise=${auto != null}")
             // La pile de la cartouche est aussi écrite en cours de partie, au cas où le téléphone s'éteindrait.
             while (isActive) { delay(15000); if (auPremierPlan && menu == null) ecrirePile() }
+        }
+        lifecycleScope.launch {
+            // Certains codes attendent que le jeu ait rangé ses données au bon endroit.
+            while (isActive) { delay(2000); if (codesEnAttente && auPremierPlan && menu == null) { poserCodes(); if (!codesEnAttente) dire("Codes de triche allumés") } }
         }
     }
 
@@ -202,7 +215,7 @@ class JeuActivity : Activity(), LifecycleOwner {
     }
 
     override fun onWindowFocusChanged(focus: Boolean) { super.onWindowFocusChanged(focus); if (focus) cacherBarres() }
-    override fun onConfigurationChanged(n: Configuration) { super.onConfigurationChanged(n); racine.post(::placer); if (menu != null) { fermerMenu(); ouvrirMenu() } }
+    override fun onConfigurationChanged(n: Configuration) { super.onConfigurationChanged(n); racine.post(::placer); if (menu != null) { val c = panneau != null; fermerMenu(); ouvrirMenu(); if (c) racine.post(::ouvrirCodes) } }
 
     @Suppress("DEPRECATION")
     private fun cacherBarres() {
@@ -257,6 +270,75 @@ class JeuActivity : Activity(), LifecycleOwner {
         val ok = f.exists() && jeu?.unserializeState(f.readBytes()) == true
         fermerMenu(); dire(if (ok) "Partie chargée ($n)" else "Chargement impossible")
     }
+
+    // ---- codes de triche ----
+
+    fun largeur() = racine.width
+    /** Place prise par l'encoche et les bords arrondis, en haut et en bas. */
+    fun marges(): Pair<Int, Int> { val d = if (Build.VERSION.SDK_INT >= 28) racine.rootWindowInsets?.displayCutout else null; return (d?.safeInsetTop ?: 0) to (d?.safeInsetBottom ?: 0) }
+
+    /** Repart toujours de zéro : le moteur n'a pas d'autre façon d'éteindre un code. */
+    private fun poserCodes() {
+        val v = jeu ?: return
+        val (liste, attente) = Codes.aPoser(console, codes) { v.serializeState() }
+        codesEnAttente = attente
+        v.queueEvent {
+            runCatching { LibretroDroid.resetCheat(); liste.forEachIndexed { i, c -> LibretroDroid.setCheat(i, true, c) } }.onFailure { Log.e(TAG, "codes", it) }
+            Log.i(TAG, "CODES ${liste.size} attente=$attente")
+        }
+    }
+
+    private fun changerCodes(l: List<Codes.Actif>) {
+        if (codes.none { it.actif } && l.any { it.actif }) jeu?.serializeState()?.takeIf { it.isNotEmpty() }?.let { runCatching { Fichiers.ecrire(avantCodes, it) } }
+        codes = l
+        Codes.noter(this, cle, l)
+        poserCodes()
+        panneau?.rafraichir()
+    }
+
+    fun basculer(c: Codes.Actif) {
+        if (!pret) return
+        val reste = codes.filter { it.code != c.code }
+        changerCodes(if (!c.actif) reste + c.copy(actif = true) else if (c.main) reste + c.copy(actif = false) else reste)
+    }
+
+    fun eteindreCodes() = changerCodes(codes.mapNotNull { if (it.main) it.copy(actif = false) else null })
+    fun ajouterCode(nom: String, code: String, ancien: Codes.Actif?) = changerCodes(codes.filter { it.code != code && it.code != ancien?.code } + Codes.Actif(nom, code, ancien?.actif ?: true, true))
+    fun supprimerCode(c: Codes.Actif) = changerCodes(codes.filter { it.code != c.code })
+
+    private var sur = false
+    fun revenirAvantCodes() {
+        if (!sur) { sur = true; racine.postDelayed({ sur = false }, 4000); return dire("Touche encore : ce que tu as joué depuis sera perdu") }
+        eteindreCodes()
+        val ok = avantCodes.exists() && jeu?.unserializeState(avantCodes.readBytes()) == true
+        if (ok) avantCodes.delete()
+        fermerMenu(); dire(if (ok) "Partie d'avant les codes reprise, codes éteints" else "Reprise impossible")
+    }
+
+    private fun ouvrirCodes() {
+        val vue = menu ?: return
+        val connus = sections
+        if (connus == null) {
+            lifecycleScope.launch {
+                sections = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val f = if (Fichiers.enLigne(intent.data)) Fichiers.telecharge(this@JeuActivity, cle, console) else Fichiers.jeu(this@JeuActivity, "$cle.${console.id}")
+                        val (exact, marque) = Codes.identifier(this@JeuActivity, console, f)
+                        val noms = listOfNotNull(intent.getStringExtra("fichier")?.substringBeforeLast('.'), intent.getStringExtra("titre"), intent.getStringExtra("jaquette"))
+                        Codes.depuis(this@JeuActivity, console).pour(exact, noms, marque).also { l -> Log.i(TAG, "TROUVES ${l.sumOf { it.codes.size }} exact=$exact marque=$marque versions=${l.map { it.version + if (it.sure) "*" else "" }}") }
+                    }.onFailure { Log.e(TAG, "codes", it) }.getOrDefault(emptyList())
+                }
+                if (menu === vue) ouvrirCodes()
+            }
+            return
+        }
+        racine.removeView(vue)
+        val p = PanneauCodes(this, console, connus)
+        panneau = p; menu = p
+        racine.addView(p, FrameLayout.LayoutParams(-1, -1))
+    }
+
+    fun fermerCodes() { fermerMenu(); ouvrirMenu() }
 
     // ---- commandes ----
 
@@ -347,7 +429,7 @@ class JeuActivity : Activity(), LifecycleOwner {
 
     @Deprecated("Bouton retour")
     @Suppress("OVERRIDE_DEPRECATION")
-    override fun onBackPressed() { if (menu != null) fermerMenu() else ouvrirMenu() }
+    override fun onBackPressed() { if (panneau != null) fermerCodes() else if (menu != null) fermerMenu() else ouvrirMenu() }
 
     // ---- réglages ----
 
@@ -385,6 +467,10 @@ class JeuActivity : Activity(), LifecycleOwner {
                 addView(bouton("Charger") { charger(n) }.apply { isEnabled = f.exists(); alpha = if (f.exists()) 1f else .35f }, LinearLayout.LayoutParams(px(104), px(50)).apply { leftMargin = px(8) })
             }, ligne(8))
         }
+        if (Codes.prise(console)) {
+            val n = codes.count { it.actif }
+            col.addView(bouton(if (n == 0) "Codes de triche" else if (n == 1) "Codes de triche : 1 allumé" else "Codes de triche : $n allumés") { ouvrirCodes() }, ligne(22))
+        }
         col.addView(titre("Réglages"))
         col.addView(choix("Avance rapide", listOf("x2", "x3", "x4", "x6"), listOf(2, 3, 4, 6).indexOf(prefs.getInt("vitesse", 3))) { prefs.edit().putInt("vitesse", listOf(2, 3, 4, 6)[it]).apply() }, ligne())
         col.addView(choix("Image", listOf("Nette", "Écran LCD", "Télé cathodique", "Lissée"), prefs.getInt("image", 0)) { prefs.edit().putInt("image", it).apply(); jeu?.shader = image() }, ligne())
@@ -410,11 +496,14 @@ class JeuActivity : Activity(), LifecycleOwner {
         premier.requestFocus()
     }
 
-    private fun fermerMenu() { menu?.let(racine::removeView); menu = null; cadence() }
+    private fun fermerMenu() {
+        if (panneau != null) (getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(racine.windowToken, 0)
+        menu?.let(racine::removeView); menu = null; panneau = null; cadence(); cacherBarres()
+    }
 
-    private fun px(n: Int) = (n * dp).toInt()
-    private fun ligne(haut: Int = 10) = LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(haut) }
-    private fun texte(t: String, f: android.graphics.Typeface, taille: Float) = TextView(this).apply { text = t; typeface = f; textSize = taille; setTextColor(Manette.CLAIR); fontFeatureSettings = "lnum" }
+    fun px(n: Int) = (n * dp).toInt()
+    fun ligne(haut: Int = 10) = LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(haut) }
+    fun texte(t: String, f: android.graphics.Typeface, taille: Float) = TextView(this).apply { text = t; typeface = f; textSize = taille; setTextColor(Manette.CLAIR); fontFeatureSettings = "lnum" }
     private fun titre(t: String) = texte(t, gras, 14f).apply { setTextColor(GRIS); setPadding(px(4), px(22), 0, 0) }
 
     /** Touche en volume : tranche sombre dessous, face éclairée d'en haut, arête claire. */
@@ -430,7 +519,7 @@ class JeuActivity : Activity(), LifecycleOwner {
         }
     }
 
-    private fun bouton(t: String, fort: Boolean = false, clic: () -> Unit) = texte(t, noir, 15f).apply {
+    fun bouton(t: String, fort: Boolean = false, clic: () -> Unit) = texte(t, noir, 15f).apply {
         background = StateListDrawable().apply { addState(intArrayOf(android.R.attr.state_pressed), relief(fort, true, false)); addState(intArrayOf(android.R.attr.state_focused), relief(fort, false, true)); addState(intArrayOf(), relief(fort, false, false)) }
         if (fort) setTextColor(ColorStateList.valueOf(Manette.NUIT))
         gravity = Gravity.CENTER; minHeight = px(52); setPadding(px(14), px(8), px(14), px(13))
@@ -453,6 +542,6 @@ class JeuActivity : Activity(), LifecycleOwner {
     companion object {
         private const val TAG = "KoalaRetro"
         private const val NINTENDO = 0x057e
-        private const val GRIS = 0xFFD5DCFF.toInt()
+        const val GRIS = 0xFFD5DCFF.toInt()
     }
 }

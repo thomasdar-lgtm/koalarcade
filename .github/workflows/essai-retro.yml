@@ -41,7 +41,7 @@ jobs:
           curl --retry 6 --retry-all-errors -fsSL -o roms/Thwaite.nes https://github.com/pinobatch/thwaite-nes/releases/download/v0.04/thwaite.nes
           curl --retry 6 --retry-all-errors -fsSL -o roms/ucity.gbc https://github.com/AntonioND/ucity/releases/download/v1.3/ucity.gbc
           curl --retry 6 --retry-all-errors -fsSL -o roms/ctrltest.sfc https://raw.githubusercontent.com/bbbradsmith/SNES_stuff/HEAD/ctrltest/ctrltest.sfc
-          python3 android/essai/roms_sega.py roms; echo '# un texte' > roms/lisezmoi.md
+          python3 android/essai/roms_sega.py roms; cp android/essai/KoalaCodes.gba roms/; echo '# un texte' > roms/lisezmoi.md
           # Faux Drive : le dossier « Roms » d'un autre émulateur, avec « Jeux Rétro » et « Doublons » au milieu
           R="android/nuage/src/main/assets/drive/Roms"; mkdir -p "$R/nand/a/b" "$R/sdmc" "$R/config" "$R/Doublons/NES" "$R/Jeux Rétro/"{"Game Boy","Game Boy Color","Game Boy Advance",NES,"Super Nintendo","Mega Drive"}
           echo x > "$R/config/a.ini"; echo x > "$R/nand/a/b/c.bin"; echo x > "$R/sdmc/d.bin"; echo x > "$R/Jeux Rétro/Mega Drive/Sonique.md"

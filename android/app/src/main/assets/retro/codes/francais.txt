@@ -1,0 +1,135 @@
+=pokemonversionbleue
+&pokemonredversion
+#France
+Argent au maximum	01994CD3+01994DD3+01994ED3
+Tous les badges	01FF5BD3
+1er objet du sac en 99 exemplaires	016324D3
+Jetons du casino au maximum	0199A9D5+0199AAD5
+Magasin : le 1er article devient Master Ball	010181CF
+Magasin : le 1er article devient Super Bonbon	012881CF
+Magasin : le 1er article devient Pierre Lune	010A81CF
+Temps illimité au Parc Safari	01F012D7
+Prochain Pokémon sauvage : Mew	0115DDCF
+Prochain Pokémon sauvage : Mewtwo	0183DDCF
+=pokemonversionrouge
+&pokemonredversion
+#France
+Argent au maximum	01994CD3+01994DD3+01994ED3
+Tous les badges	01FF5BD3
+1er objet du sac en 99 exemplaires	016324D3
+Jetons du casino au maximum	0199A9D5+0199AAD5
+Magasin : le 1er article devient Master Ball	010181CF
+Magasin : le 1er article devient Super Bonbon	012881CF
+Magasin : le 1er article devient Pierre Lune	010A81CF
+Temps illimité au Parc Safari	01F012D7
+Prochain Pokémon sauvage : Mew	0115DDCF
+Prochain Pokémon sauvage : Mewtwo	0183DDCF
+=pokemonversionor
+&pokemongoldsilverversion
+&pokemongoldversion
+#France
+Argent au maximum	019973D5+019974D5+019975D5
+Tous les badges	01FF7CD5+01FF7DD5
+1er objet du sac en 99 exemplaires	0163B9D5
+1re Ball du sac en 99 exemplaires	0163FED5
+La 1re Ball du sac devient Master Ball	0101FDD5
+Pokémon sauvages chromatiques	010719D1
+Prochain Pokémon sauvage : Mew	0197EDD0
+Prochain Pokémon sauvage : Lugia	01F9EDD0
+Prochain Pokémon sauvage : Ho-Oh	01FAEDD0
+Prochain Pokémon sauvage : Celebi	01FBEDD0
+Pokémon sauvages au niveau 5	0105FCD0
+Pokémon sauvages au niveau 50	0132FCD0
+Pokérus pour le 1er Pokémon	010146DA
+=pokemonversionargent
+&pokemongoldsilverversion
+&pokemongoldversion
+#France
+Argent au maximum	019973D5+019974D5+019975D5
+Tous les badges	01FF7CD5+01FF7DD5
+1er objet du sac en 99 exemplaires	0163B9D5
+1re Ball du sac en 99 exemplaires	0163FED5
+La 1re Ball du sac devient Master Ball	0101FDD5
+Pokémon sauvages chromatiques	010719D1
+Prochain Pokémon sauvage : Mew	0197EDD0
+Prochain Pokémon sauvage : Lugia	01F9EDD0
+Prochain Pokémon sauvage : Ho-Oh	01FAEDD0
+Prochain Pokémon sauvage : Celebi	01FBEDD0
+Pokémon sauvages au niveau 5	0105FCD0
+Pokémon sauvages au niveau 50	0132FCD0
+Pokérus pour le 1er Pokémon	010146DA
+=pokemonversioncristal
+&pokemoncrystalversion
+#France
+Prochain Pokémon sauvage : Mew	019704D2
+Prochain Pokémon sauvage : Lugia	01F904D2
+Prochain Pokémon sauvage : Ho-Oh	01FA04D2
+Prochain Pokémon sauvage : Celebi	01FB04D2
+=*AXVF
+&pokemonrubyversion
+#France
+Argent au maximum	E51E97C3 7858E4EB
+1re Ball du sac : 99 Master Balls	C674B60F B309F994
+1er objet du sac : 99 Super Bonbons	32A914E6 B46D0A8E
+1er objet du sac : 99 PV Plus	E617C299 A3FCDBC0
+1er objet du sac : 99 Guérisons	BB9A86A3 1297053F
+1er objet du sac : 99 Rappels Max	7C681D25 9EE4140B
+1er objet du PC : 99 Super Bonbons	280EA266 88A62E5C
+=*AXPF
+&pokemonsapphireversion
+#France
+Argent au maximum	E51E97C3 7858E4EB
+1re Ball du sac : 99 Master Balls	C674B60F B309F994
+1er objet du sac : 99 Super Bonbons	32A914E6 B46D0A8E
+1er objet du sac : 99 PV Plus	E617C299 A3FCDBC0
+1er objet du sac : 99 Guérisons	BB9A86A3 1297053F
+1er objet du sac : 99 Rappels Max	7C681D25 9EE4140B
+1er objet du PC : 99 Super Bonbons	280EA266 88A62E5C
+=*BPEF
+&pokemonemeraldversion
+#France
+!A57E2EDE A5AFF3E4+1C7B3231 B494738C+EC207E60 766DBF73+1C7B3231 B494738C
+@02025A00 02024A54
+Argent au maximum	C051CCF6 975E8DA1
+1er objet du PC : 99 Master Balls	D935946C D758DF54
+1er objet du PC : 99 Hyper Balls	E6D51B61 FF38E8CB
+1er objet du PC : 99 Super Bonbons	4B053F6A D785DEE2
+1er objet du PC : 99 PV Plus	9136B77B C8EED420
+1er objet du PC : 99 Guérisons	85B75A9E 75C23BE0
+1er objet du PC : 99 Rappels Max	3D79475F 5B9DC981
+1er objet du PC : 99 Max Elixirs	99AA7F5C 42592E02
+1er objet du PC : 99 Multi Exp	F805EFA2 49397C92
+=*BPRF
+&pokemonfireredversion
+#France
+!115D14A2 58B9B5BF+78DA95DF 44018CB4+85E47683 39A8B093+1C7B3231 B494738C
+@0202552C 02024588
+Argent au maximum	29C78059 96542194
+Tous les badges	EFCE867D 5403D40D
+1er objet du PC : 99 Master Balls	02ED8A35 994B4F87
+1er objet du PC : 99 Super Bonbons	C12BBBE1 D1ED426C
+1er objet du PC : 99 PV Plus	8D60078F 7FD1051D
+1er objet du PC : 99 Guérisons	42968879 340CC67B
+1er objet du PC : 99 Rappels Max	6E566DFD 2A12C53B
+=*BPGF
+&pokemonleafgreenversion
+#France
+!24C35E88 037C3033+78DA95DF 44018CB4+8C453D87 3332AC93+1C7B3231 B494738C
+@0202552C 02024588
+Argent au maximum	29C78059 96542194
+Tous les badges	EFCE867D 5403D40D
+1er objet du PC : 99 Master Balls	02ED8A35 994B4F87
+1er objet du PC : 99 Super Bonbons	C12BBBE1 D1ED426C
+1er objet du PC : 99 PV Plus	8D60078F 7FD1051D
+1er objet du PC : 99 Guérisons	42968879 340CC67B
+1er objet du PC : 99 Rappels Max	6E566DFD 2A12C53B
+=*BPEE
+&pokemonemeraldversion
+=*BPRE
+&pokemonfireredversion
+=*BPGE
+&pokemonleafgreenversion
+=*AXVE
+&pokemonrubyversion
+=*AXPE
+&pokemonsapphireversion

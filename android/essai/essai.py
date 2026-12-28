@@ -185,6 +185,28 @@ if lancer('sms', 'KoalaSMS'):
     boutonsSega('sms', ((97, '1', lambda r, v, b: 50 < b < 120 and r < 30 and v < 30), (96, '2', lambda r, v, b: 130 < b < 200 and r < 30 and v < 30), (108, 'Pause', lambda r, v, b: min(r, v, b) > 200)))
 quitter()
 
+# Codes de triche : l'écran du petit jeu dit ce qui se trouve dans sa mémoire
+def teinte():
+    from PIL import Image; import io
+    i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', b=True))).convert('RGB'); r, v, b = i.getpixel((i.width // 2, int(i.height * .22)))
+    return 'rouge' if r > 180 and v < 80 else 'vert' if v > 150 and r < 80 else 'bleu' if b > 100 and v < 60 else 'gris' if abs(r - v) < 25 and abs(v - b) < 25 and 30 < r < 120 else str((r, v, b))
+def ouvreCodes(): sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Codes de triche'); time.sleep(3)
+if lancer('codes', 'KoalaCodes'):
+    print('codes départ', teinte()); verif('codes : jeu en place', teinte() == 'bleu')
+    ouvreCodes(); photo('codes-liste'); print('CODES', log(r'TROUVES (.*)')); x = ecran(); verif('codes : liste française', trouve('99 Master Balls', x) and trouve('Version France', x)); verif('codes : rien annoncé comme sûr', not trouve('Pour ta version', x))
+    adb('logcat', '-c'); tape('99 Master Balls'); time.sleep(2); photo('codes-attente'); verif('codes : attend le bon moment', 'attente=true' in (log(r'(CODES .*)') or ''))
+    sh('input keyevent KEYCODE_BACK'); time.sleep(1); photo('codes-menu'); verif('codes : compte dans le menu', bool(trouve('Codes de triche : 1 allumé', ecran()))); sh('input keyevent KEYCODE_BACK'); time.sleep(3); verif('codes : rien écrit trop tôt', teinte() == 'bleu')
+    adb('logcat', '-c'); bouton(96, 300); time.sleep(6); photo('codes-vert'); print('après A', teinte()); verif('codes : démarre tout seul', teinte() == 'vert' and 'attente=false' in (log(r'(CODES .*)') or ''))
+    ouvreCodes(); tape('^Ajouter un code$'); time.sleep(2); photo('codes-ajout'); sh('input text Argent'); time.sleep(1); tape('^Le code$'); time.sleep(1); sh('input text bonjour'); time.sleep(1); photo('codes-clavier'); sh('input keyevent KEYCODE_ESCAPE') if False else None
+    tape('^Ajouter et allumer$'); time.sleep(1); verif('codes : mauvaise forme refusée', bool(trouve('pas une forme connue', ecran())))
+    for _ in range(7): sh('input keyevent KEYCODE_DEL')
+    sh('input text 82025BC4%s423F'); time.sleep(1); tape('^Ajouter et allumer$'); time.sleep(2); photo('codes-deux'); sh('input keyevent KEYCODE_BACK'); time.sleep(1); sh('input keyevent KEYCODE_BACK'); time.sleep(3); print('manuel', teinte()); verif('codes : ajouté à la main', teinte() == 'rouge')
+    sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Quitter$'); time.sleep(4); adb('logcat', '-c'); tape('KoalaCodes'); verif('codes : gardés au lancement suivant', bool(log(r'CODES (3) attente=false'))); time.sleep(3); verif('codes : toujours actifs', teinte() == 'rouge')
+    sh('wm user-rotation lock 1'); time.sleep(4); ouvreCodes(); photo('codes-paysage'); sh('input keyevent KEYCODE_BACK'); time.sleep(1); sh('input keyevent KEYCODE_BACK'); sh('wm user-rotation lock 0'); time.sleep(3)
+    ouvreCodes(); tape("^Reprendre la partie d'avant"); time.sleep(1); tape("^Reprendre la partie d'avant"); time.sleep(3); photo('codes-avant'); print('avant', teinte()); verif("codes : partie d'avant reprise", teinte() == 'bleu')
+    ouvreCodes(); x = ecran(); verif('codes : éteints mais gardés', bool(trouve('Ajoutés par toi', x)) and not trouve('^Allumés$', x)); sh('input keyevent KEYCODE_BACK'); time.sleep(1); sh('input keyevent KEYCODE_BACK'); time.sleep(1)
+quitter()
+
 # Dossier en ligne : on choisit « Roms » dans le faux Drive
 print(adb('install', '-r', 'nuage.apk', t=120)); adb('logcat', '-c')
 tape('^Changer de dossier$'); time.sleep(4); photo('drive-selecteur'); tape('^Show roots$'); time.sleep(2); photo('drive-racines'); tape('^Faux Drive'); time.sleep(5); tape('^Roms$'); time.sleep(5); photo('drive-roms')
