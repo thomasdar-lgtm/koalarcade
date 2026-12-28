@@ -33,7 +33,7 @@ class PontRetro(private val activite: Activity, private val web: WebView) {
         .put("enLigne", Fichiers.enLigne(ludo.dossier))
         .put("vd", ludo.vusDossiers).put("vf", ludo.vusFichiers)
         .put("jeux", JSONArray(if (!ludo.accessible) emptyList<JSONObject>() else ludo.jeux.map {
-            JSONObject().put("k", it.cle).put("t", it.titre).put("s", it.console.id).put("c", it.jaquette != null).put("n", it.jaquette ?: "")
+            JSONObject().put("k", it.cle).put("t", it.titre).put("s", it.console.id).put("c", it.jaquette != null).put("n", it.jaquette ?: "").put("v", it.variante)
                 .put("p", ludo.joueLe(it.cle)).put("r", Fichiers.etat(activite, it.cle, 0).exists())
         })).toString()
 

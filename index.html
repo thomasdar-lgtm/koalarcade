@@ -496,6 +496,7 @@ button.rtLaiton::after{content:"";position:absolute;inset:-12px -14px}button.rtL
 .rtLum{left:calc(var(--b)*-.087);top:calc(var(--b)*-.058);width:calc(var(--b)*(.8829*var(--w) + .2773));height:calc(var(--b)*(.9744*var(--h) + .10562*var(--w) + .1597));background:url(img/r3d/lum.webp) 0 0/100% 100%}
 .rtFace,.rtEtiq .rtFaceP{overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:calc(var(--b)*.09);text-align:left;background:linear-gradient(150deg,var(--c1),var(--c2));color:var(--c3)}
 .rtFace b,.rtFaceP b{font-weight:900;font-size:calc(var(--b)*.135);line-height:1.08;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.rtFace i,.rtFaceP i{font-style:normal;font-weight:800;font-size:calc(var(--b)*.105)}
+.rtFace .rtBande,.rtFaceP .rtBande{position:absolute;z-index:1;left:0;right:0;bottom:9%;padding:.32em .4em .36em;font-weight:900;font-size:calc(var(--b)*.118);line-height:1.08;text-align:center;color:#fff;background:linear-gradient(hsl(var(--v) 62% 42%),hsl(var(--v) 68% 27%));box-shadow:0 -1px 0 hsl(var(--v) 70% 66%) inset,0 1px 0 hsl(var(--v) 80% 70%) inset,0 2px 5px rgba(0,0,0,.45);text-shadow:0 1px 1px rgba(0,0,0,.5);overflow-wrap:anywhere;display:none}.rtBande.on{display:block!important}
 .rtFace img,.rtFaceP img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
 .rtBoite.s-nes{--w:.86;--h:1.22}.rtBoite.s-snes{--w:1.28;--h:.92}
 .s-nes .rtOmbre{background-image:url(img/r3d/contact_nes.webp)}.s-nes .rtLum{background-image:url(img/r3d/lum_nes.webp)}.s-snes .rtOmbre{background-image:url(img/r3d/contact_snes.webp)}.s-snes .rtLum{background-image:url(img/r3d/lum_snes.webp)}
@@ -2490,7 +2491,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 <script src="croises.js"></script>
 <script>
 'use strict';
-const APP_VERSION='2.14.0';
+const APP_VERSION='2.14.1';
 document.getElementById('ver').textContent='Koalarcade v'+APP_VERSION;
 document.getElementById('mVer').textContent='Version installée : v'+APP_VERSION;
 
@@ -9242,9 +9243,9 @@ setTimeout(()=>cloud.sync(false),1500);
   function poser(face,k){
     if(face.querySelector('img'))return;const i=new Image();i.alt='';
     i.onload=()=>{const t=teinte(k,i);if(t&&face.parentNode.classList.contains('rtBoite'))face.parentNode.style.setProperty('--t',t)};
-    i.src=arts.get(k);face.appendChild(i);
+    i.src=arts.get(k);face.appendChild(i);const v=face.querySelector('.rtBande');if(v)v.classList.add('on');
   }
-  function face(j,cl){const f=document.createElement('span'),b=document.createElement('b'),i=document.createElement('i');f.className=(cl||'rtFace')+' s-'+j.s;b.textContent=j.t;i.textContent=SYS[j.s];f.append(b,i);f.dataset.k=j.k;return f}
+  function face(j,cl){const f=document.createElement('span'),b=document.createElement('b'),i=document.createElement('i');f.className=(cl||'rtFace')+' s-'+j.s;b.textContent=j.t;i.textContent=SYS[j.s];f.append(b,i);if(j.v){const v=document.createElement('span');v.className='rtBande';v.textContent=j.t.replace(/^Pok[ée]mon\s+(-\s+)?(?=\S)/i,'');let h=0;for(const c of v.textContent)h=(h*47+c.charCodeAt(0))%360;v.style.setProperty('--v',h);f.append(v)}f.dataset.k=j.k;return f} // jeu de fan : bandeau à son nom par-dessus la pochette de l'original
   function boite(j){
     const b=document.createElement('button'),f=face(j),pan=c=>{const e=document.createElement('i');e.className=c;return e};
     b.className='rtBoite s-'+j.s;b.setAttribute('aria-label',j.t);b.append(pan('rtOmbre'),pan('rtTranche'),pan('rtDessus'),f,pan('rtLum'));

@@ -92,6 +92,16 @@ class TitresTest {
         assertEquals(true, t("gbc").chercher("0", "Super Mario Land.gbc").jaquette?.startsWith("gb|Super Mario Land"))
     }
 
+    /** Les jeux de fans partagent la pochette de l'original : ils doivent être signalés, et eux seuls. */
+    @Test fun versionsDeFans() {
+        fun v(c: String, n: String) = t(c).chercher("", n).let { println("$n -> ${it.variante} ${it.jaquette}"); it.variante }
+        for (n in listOf("Pokémon Émeraude +.gba", "Pokémon Émeraude FULL.gba", "Pokémon Emeraude FULL 2.gba", "Pokémon Rouge Feu Omega.gba")) assertEquals(n, true, v("gba", n))
+        for (n in listOf("Pokémon - Version Emeraude.gba", "Pokémon - Version Rouge Feu.gba", "Pokemon Fire Red.gba", "Pokemon FireRed.gba", "Pokemon Leaf Green.gba", "Pokemon Ruby.gba", "Pokémon - Version Vert Feuille.gba", "Mario & Luigi - Superstar Saga.gba"))
+            assertEquals(n, false, v("gba", n))
+        assertEquals(false, v("gb", "Pokémon - Version Bleue.gb")); assertEquals(false, v("gbc", "Pokemon Bleu.gbc")); assertEquals(false, v("gb", "The Legend of Zelda - Link's Awakening.gb"))
+        assertEquals(false, v("snes", "Donkey Kong Country.sfc")); assertEquals(false, v("snes", "Street Fighter 2 Turbo.sfc")); assertEquals(false, v("gbc", "Pokemon Argent.gbc")); assertEquals(false, v("gbc", "Looney Tunes Collector - Alert!.gbc"))
+    }
+
     @Test fun titreAffiche() {
         assertEquals("ActRaiser", t("snes").chercher("", "ActRaiser.sfc").titre)
         assertEquals("Pokémon - Version Bleue", t("gb").chercher("", "Pokémon - Version Bleue.gb").titre)

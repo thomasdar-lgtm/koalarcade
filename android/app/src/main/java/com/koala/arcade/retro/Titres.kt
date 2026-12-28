@@ -21,7 +21,8 @@ class Titres(lignes: Sequence<String>, private val voisin: Titres? = null, priva
 
     private val serre: Map<String, String> = parTitre.entries.mapNotNull { (k, l) -> l.filter { "(France" in it }.minByOrNull { it.length }?.let { k.replace(" ", "") to it } }.toMap()
 
-    data class Resultat(val titre: String, val jaquette: String?)
+    /** [variante] : la pochette est celle d'un autre jeu (version de fan, suite…) ; il faut alors afficher le vrai nom. */
+    data class Resultat(val titre: String, val jaquette: String?, val variante: Boolean = false)
 
     /** [interne] : nom inscrit dans le jeu lui-même, dernier recours quand ni l'empreinte ni le nom du fichier ne parlent. */
     fun chercher(crc: String, fichier: String, interne: String = "", crcNu: String = crc): Resultat {
@@ -38,7 +39,8 @@ class Titres(lignes: Sequence<String>, private val voisin: Titres? = null, priva
             ?: voisin?.let { v -> (v.jaquette(nom) ?: interne.takeIf { it.length > 3 }?.let(v::jaquette))?.let { "${v.console}|$it" } }
         // Un jeu officiel dont le titre change selon la langue prend aussi son titre français.
         val titre = if (officiel != null && "[" !in officiel) francaise(officiel) ?: voisin?.francaise(officiel) ?: nom else officiel ?: fichier.substringBeforeLast('.').replace('_', ' ')
-        return Resultat(propre(titre), trouvee)
+        val sur = officiel != null && "[h" !in officiel
+        return Resultat(propre(titre), trouvee, !sur && trouvee != null && differe(titre, trouvee.substringAfter('|')))
     }
 
     /** Pochette française du même jeu : même titre, ou titre français des Pokémon, qui change d'une langue à l'autre. */
@@ -87,6 +89,16 @@ class Titres(lignes: Sequence<String>, private val voisin: Titres? = null, priva
         // Un titre bien plus long que le nom n'est retenu que s'il est presque seul à convenir.
         val debut = parTitre[choix]!!.any { normaliser(it.replace(BALISES, "").substringBefore(" - ")) == cle }
         return if (debut || choix.length <= cle.length * 2 + 6 || possibles.size <= 3) meilleur(parTitre[choix]!!, nom) else null
+    }
+
+    /** Le nom contient un mot que la pochette n'explique pas : « Pokémon Émeraude FULL 2 » n'est pas « Version Emeraude ». */
+    private fun differe(nom: String, pochette: String): Boolean {
+        val dedans = normaliser(pochette).split(' ').toSet()
+        val admis = dedans + POKEMON.filter { (fr, _) -> fr.split(' ').any { it in dedans } }.flatMap { it.second } + setOf("pokemon", "pocket", "monsters", "version", "edition", "green")
+        val lettres = dedans.joinToString("")
+        return normaliser(nom.replace("+", " plus ").replace(COLLES, "$1 $2")).split(' ').any { m ->
+            m.isNotEmpty() && m !in BRUIT && m !in admis && ROMAINS[m]?.let { it in dedans } != true && !(m.length >= 4 && (m in lettres || dedans.any { it.startsWith(m) || racine(it) == racine(m) }))
+        }
     }
 
     /** « bleue », « bleus » et « bleu » se valent. */

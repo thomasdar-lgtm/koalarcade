@@ -45,7 +45,7 @@ jobs:
           R="android/nuage/src/main/assets/drive/Roms"; mkdir -p "$R/nand/a/b" "$R/sdmc" "$R/config" "$R/Doublons/NES" "$R/Jeux Rétro/"{"Game Boy","Game Boy Color","Game Boy Advance",NES,"Super Nintendo","Mega Drive"}
           echo x > "$R/config/a.ini"; echo x > "$R/nand/a/b/c.bin"; echo x > "$R/sdmc/d.bin"; echo x > "$R/Jeux Rétro/Mega Drive/Sonique.md"
           cp roms/Libbet.gb "$R/Jeux Rétro/Game Boy/Pokémon - Version Bleue.gb"; cp roms/ucity.gbc "$R/Jeux Rétro/Game Boy Color/uCity.gbc"
-          cp roms/arm.gba "$R/Jeux Rétro/Game Boy Advance/Pokémon - Version Emeraude.gba"; cp roms/Thwaite.nes "$R/Jeux Rétro/NES/Thwaite.nes"; cp roms/Thwaite.nes "$R/Doublons/NES/En trop.nes"; cp roms/ctrltest.sfc "$R/Jeux Rétro/Super Nintendo/ctrltest.sfc"
+          cp roms/arm.gba "$R/Jeux Rétro/Game Boy Advance/Pokémon - Version Emeraude.gba"; for n in "Pokémon Émeraude +" "Pokémon Émeraude FULL" "Pokémon Emeraude FULL 2"; do cp roms/arm.gba "$R/Jeux Rétro/Game Boy Advance/$n.gba"; done; cp roms/Thwaite.nes "$R/Jeux Rétro/NES/Thwaite.nes"; cp roms/Thwaite.nes "$R/Doublons/NES/En trop.nes"; cp roms/ctrltest.sfc "$R/Jeux Rétro/Super Nintendo/ctrltest.sfc"
           (cd android && gradle :nuage:assembleDebug -Pnuage=1 --no-daemon 2>&1 | tail -15); cp android/nuage/build/outputs/apk/debug/nuage-debug.apk nuage.apk
           ls -la roms app.apk nuage.apk
 

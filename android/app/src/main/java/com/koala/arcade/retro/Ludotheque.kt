@@ -19,12 +19,12 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.zip.CRC32
 
-class Jeu(val doc: String, val fichier: String, val taille: Long, val date: Long, val console: Console, val cle: String, val titre: String, val jaquette: String?) {
-    fun json() = JSONObject().put("d", doc).put("f", fichier).put("o", taille).put("m", date).put("s", console.id).put("k", cle).put("t", titre).put("c", jaquette ?: JSONObject.NULL)
+class Jeu(val doc: String, val fichier: String, val taille: Long, val date: Long, val console: Console, val cle: String, val titre: String, val jaquette: String?, val variante: Boolean = false) {
+    fun json() = JSONObject().put("d", doc).put("f", fichier).put("o", taille).put("m", date).put("s", console.id).put("k", cle).put("t", titre).put("c", jaquette ?: JSONObject.NULL).put("v", variante)
 
     companion object {
         fun lire(o: JSONObject) = Console.parId(o.optString("s"))?.let {
-            Jeu(o.getString("d"), o.getString("f"), o.getLong("o"), o.getLong("m"), it, o.getString("k"), o.getString("t"), if (o.isNull("c")) null else o.getString("c"))
+            Jeu(o.getString("d"), o.getString("f"), o.getLong("o"), o.getLong("m"), it, o.getString("k"), o.getString("t"), if (o.isNull("c")) null else o.getString("c"), o.optBoolean("v"))
         }
     }
 }
@@ -123,7 +123,7 @@ class Ludotheque(private val c: Context) {
             val parNom = if (enLigne) Console.parFichier(f.nom)?.let { k ->
                 val cle = "N%08X".format(CRC32().apply { update("${f.nom.lowercase()}|${f.taille}".toByteArray()) }.value)
                 val r = titres.getOrPut(k) { Titres.charger(c, k) }.chercher("", f.nom)
-                Jeu(f.id, f.nom, f.taille, f.date, k, cle, r.titre, r.jaquette)
+                Jeu(f.id, f.nom, f.taille, f.date, k, cle, r.titre, r.jaquette, r.variante)
             } else null
             val jeu = deja ?: parNom ?: runCatching {
                 Fichiers.lireJeu(c, DocumentsContract.buildDocumentUriUsingTree(racine, f.id), f.nom) { console, nom, flux ->
@@ -144,7 +144,7 @@ class Ludotheque(private val c: Context) {
                     val entete = console == Console.NES || (console == Console.SNES && total % 1024 == 512L)
                     val octets = debut.toByteArray().let { if (console == Console.SNES && entete) it.copyOfRange(512, it.size) else it }
                     val r = titres.getOrPut(console) { Titres.charger(c, console) }.chercher(cle, nom, Titres.interne(console, octets), if (entete) "%08X".format(nu.value) else cle)
-                    Jeu(f.id, f.nom, f.taille, f.date, console, cle, r.titre, r.jaquette)
+                    Jeu(f.id, f.nom, f.taille, f.date, console, cle, r.titre, r.jaquette, r.variante)
                 }
             }.onFailure { Log.e("KoalaRetro", "lecture de ${f.nom}", it) }.getOrNull()
             if (jeu != null) liste += jeu
@@ -168,7 +168,7 @@ class Ludotheque(private val c: Context) {
         return null
     }
 
-    companion object { private const val REGLES = 7 }
+    companion object { private const val REGLES = 8 }
 
     /** Jaquette en local, téléchargée une seule fois. Null si le jeu n'en a pas ou sans connexion. */
     private fun telecharger(cle: String): ByteArray? {
