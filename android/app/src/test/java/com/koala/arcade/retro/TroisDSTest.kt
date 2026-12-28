@@ -16,7 +16,7 @@ class TroisDSTest {
         )) assertTrue("$f : ${p(f).jaquette}", p(f).jaquette?.startsWith(voulu) == true)
         assertEquals("Pokémon Ultra-Soleil", p("Pokémon Ultra-Soleil.3ds").titre)
         assertFalse(p("Pokémon Lune.3ds").variante)
-        println(p("Pokémon Donjon Mystère - Les Portes de l'Infini.3ds")); println(p("Super Mario 3D Land.3ds")); println(p("Luigi's Mansion 2.3ds")); println(p("Pokémon Ultra Soleil Rising.3ds"))
+        println(p("Pokémon Donjon Mystère - Les Portes de l'Infini.3ds")); println(p("Super Mario 3D Land.3ds")); println(p("Luigi's Mansion 2.3ds")); assertTrue(p("Pokémon Ultra Soleil Rising.3ds").let { it.variante && it.jaquette != null })
         assertNull(p("KoalaTroisDS.3dsx").jaquette)
     }
 

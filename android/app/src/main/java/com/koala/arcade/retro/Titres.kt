@@ -26,7 +26,8 @@ class Titres(lignes: Sequence<String>, private val voisin: Titres? = null, priva
 
     /** [interne] : nom inscrit dans le jeu lui-même, dernier recours quand ni l'empreinte ni le nom du fichier ne parlent. */
     fun chercher(crc: String, fichier: String, interne: String = "", crcNu: String = crc): Resultat {
-        val base = (if (console == "3ds") traduire3ds(fichier.substringBeforeLast('.')) else fichier.substringBeforeLast('.')).replace(COLLES, "$1 $2")
+        val traduit = if (console == "3ds") traduire3ds(fichier.substringBeforeLast('.')) else null
+        val base = (traduit?.first ?: fichier.substringBeforeLast('.')).replace(COLLES, "$1 $2")
         val officiel = parEmpreinte[crc] ?: parEmpreinte[crcNu] ?: voisin?.parEmpreinte?.get(crc)
         val nom = officiel ?: base.replace('_', ' ')
         val trouvee = francaise(nom) ?: (if (officiel != null) francaise(base) else null)
@@ -40,7 +41,7 @@ class Titres(lignes: Sequence<String>, private val voisin: Titres? = null, priva
         // Un jeu officiel dont le titre change selon la langue prend aussi son titre français.
         val titre = if (officiel != null && "[" !in officiel) francaise(officiel) ?: voisin?.francaise(officiel) ?: nom else officiel ?: fichier.substringBeforeLast('.').replace('_', ' ')
         val sur = officiel != null && "[h" !in officiel
-        return Resultat(propre(titre), trouvee, !sur && trouvee != null && differe(titre, trouvee.substringAfter('|')))
+        return Resultat(propre(titre), trouvee, !sur && trouvee != null && if (traduit != null) traduit.second else differe(titre, trouvee.substringAfter('|')))
     }
 
     /** Pochette française du même jeu : même titre, ou titre français des Pokémon, qui change d'une langue à l'autre. */
@@ -142,12 +143,13 @@ class Titres(lignes: Sequence<String>, private val voisin: Titres? = null, priva
         private val COLLES = Regex("""(\p{Ll})(\p{Lu})""")
         /** Les Pokémon de la 3DS n'ont leur pochette qu'au nom anglais, qui couvre toutes les langues d'Europe. */
         private val POKEMON_3DS = listOf("rubis omega" to "Omega Ruby", "omega rubis" to "Omega Ruby", "saphir alpha" to "Alpha Sapphire", "alpha saphir" to "Alpha Sapphire", "ultra soleil" to "Ultra Sun", "ultra lune" to "Ultra Moon", "soleil" to "Sun", "lune" to "Moon")
-        fun traduire3ds(nom: String): String {
-            val n = normaliser(nom.replace('_', ' '))
-            if ("pokemon" !in n.split(' ')) return nom
-            val reste = " " + n.split(' ').filter { it !in BRUIT && it != "pokemon" && it != "version" && it != "3ds" }.joinToString(" ") + " "
-            POKEMON_3DS.firstOrNull { " ${it.first} " in reste }?.let { return "Pokemon ${it.second} (Europe)" }
-            return if (reste == " x " || reste == " y ") "Pokemon" + reste.trimEnd().uppercase() + " (Europe)" else nom
+        /** Nom anglais, et vrai s'il reste des mots qui n'y sont pas (version de fan). Null si le nom n'a rien à traduire. */
+        fun traduire3ds(nom: String): Pair<String, Boolean>? {
+            val n = normaliser(nom.replace('_', ' ').replace(COLLES, "$1 $2")).split(' ')
+            if ("pokemon" !in n) return null
+            val reste = " " + n.filter { it !in BRUIT && it != "pokemon" && it != "version" && it != "3ds" }.joinToString(" ") + " "
+            POKEMON_3DS.firstOrNull { " ${it.first} " in reste }?.let { return "Pokemon ${it.second} (Europe)" to reste.replace(" ${it.first} ", "").isNotBlank() }
+            return if (reste == " x " || reste == " y ") "Pokemon" + reste.trimEnd().uppercase() + " (Europe)" to false else null
         }
 
         private val BRUIT = setOf("fr", "vf", "france", "french", "francais", "rom", "roms", "gb", "gbc", "gba", "gameboy", "color", "advance", "nintendo", "nes", "snes", "sega", "genesis", "megadrive", "md", "sms", "eur", "europe", "usa", "us", "eu")
