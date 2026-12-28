@@ -102,6 +102,16 @@ class TitresTest {
         assertEquals(false, v("snes", "Donkey Kong Country.sfc")); assertEquals(false, v("snes", "Street Fighter 2 Turbo.sfc")); assertEquals(false, v("gbc", "Pokemon Argent.gbc")); assertEquals(false, v("gbc", "Looney Tunes Collector - Alert!.gbc"))
     }
 
+    @Test fun mega() {
+        for (n in listOf("Sonic", "Sonic 2", "Sonic the Hedgehog", "Sonic The Hedgehog 2", "Streets of Rage 2", "Aladdin", "Street Fighter 2", "Golden Axe", "Soleil", "Mickey Mania", "Ecco the Dolphin", "Landstalker", "Dragon Ball Z")) println("MD $n -> " + t("md").chercher("", "$n.md").let { "${it.jaquette} ${it.variante}" })
+        for (n in listOf("Alex Kidd in Miracle World", "Sonic The Hedgehog", "Wonder Boy III", "Phantasy Star", "Asterix", "Castle of Illusion")) println("SMS $n -> " + t("sms").chercher("", "$n.sms").let { "${it.jaquette} ${it.variante}" })
+        assertEquals("Soleil (France)", t("md").chercher("", "Soleil.md").jaquette)
+        assertEquals("Sonic The Hedgehog 2 (World)", t("md").chercher("", "Sonic The Hedgehog 2.md").jaquette)
+        assertEquals("Alex Kidd in Miracle World", t("sms").chercher("", "Alex Kidd in Miracle World.sms").jaquette?.substringBefore(" ("))
+        assertEquals(Console.MD, Console.parFichier("a.gen")); assertEquals(Console.MD, Console.parFichier("a.md")); assertEquals(Console.SMS, Console.parFichier("a.sms"))
+        val d = ByteArray(0x200) { 32 }; "SOLEIL".toByteArray().copyInto(d, 0x150); assertEquals("SOLEIL", Titres.interne(Console.MD, d))
+    }
+
     @Test fun titreAffiche() {
         assertEquals("ActRaiser", t("snes").chercher("", "ActRaiser.sfc").titre)
         assertEquals("Pokémon - Version Bleue", t("gb").chercher("", "Pokémon - Version Bleue.gb").titre)

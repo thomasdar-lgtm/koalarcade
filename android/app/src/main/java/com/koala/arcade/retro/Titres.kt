@@ -116,7 +116,7 @@ class Titres(lignes: Sequence<String>, private val voisin: Titres? = null, priva
 
     companion object {
         private val REGIONS = listOf("France", "Europe", "World", "USA")
-        private val EXTRAS = listOf("(Beta", "(Proto", "(Demo", "(Sample", "(Pirate", "(Unl", "Virtual Console", "Hack")
+        private val EXTRAS = listOf("(Beta", "(Proto", "(Demo", "(Sample", "(Pirate", "(Unl", "Virtual Console", "Hack", "Collection)", "Mini)")
         private val BALISES = Regex("""\s*[(\[][^)\]]*[)\]]""")
         private val ACCENTS = Regex("""\p{M}+""")
         private val AUTRES = Regex("""[^a-z0-9]+""")
@@ -137,7 +137,7 @@ class Titres(lignes: Sequence<String>, private val voisin: Titres? = null, priva
         private val DERIVES = setOf("pinball", "mystery", "dungeon", "donjon", "rescue", "secours", "puzzle", "trading", "card", "cartes", "tcg")
         private val ROMAINS = mapOf("2" to "ii", "3" to "iii", "4" to "iv", "5" to "v", "6" to "vi", "ii" to "2", "iii" to "3")
         private val COLLES = Regex("""(\p{Ll})(\p{Lu})""")
-        private val BRUIT = setOf("fr", "vf", "france", "french", "francais", "rom", "roms", "gb", "gbc", "gba", "gameboy", "color", "advance", "nintendo", "nes", "snes", "eur", "europe", "usa", "us", "eu")
+        private val BRUIT = setOf("fr", "vf", "france", "french", "francais", "rom", "roms", "gb", "gbc", "gba", "gameboy", "color", "advance", "nintendo", "nes", "snes", "sega", "genesis", "megadrive", "md", "sms", "eur", "europe", "usa", "us", "eu")
         private val VIDES = setOf("the", "and", "et")
 
         fun normaliser(nom: String): String =
@@ -154,7 +154,8 @@ class Titres(lignes: Sequence<String>, private val voisin: Titres? = null, priva
         /** Nom et langue inscrits au début du jeu : Game Boy à 0x134, Advance à 0xA0. */
         fun interne(console: Console, d: ByteArray): String {
             fun lire(a: Int, n: Int) = if (d.size < a + n) "" else d.copyOfRange(a, a + n).takeWhile { it in 32..126 }.map { it.toInt().toChar() }.joinToString("").replace('_', ' ').trim()
-            if (console == Console.NES) return "" // rien n'est inscrit dans un jeu NES
+            if (console == Console.NES || console == Console.SMS) return "" // aucun nom n'y est inscrit
+            if (console == Console.MD) return lire(0x150, 48).ifEmpty { lire(0x120, 48) }.replace(Regex("\\s+"), " ")
             if (console == Console.SNES) {
                 // Titre à la fin de la première banque ; l'emplacement dépend du type de cartouche, la somme de contrôle dit lequel est le bon.
                 for (a in intArrayOf(0x7FC0, 0xFFC0)) {

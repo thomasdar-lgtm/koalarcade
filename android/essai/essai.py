@@ -137,6 +137,27 @@ if lancer('snes', 'ctrltest'):
     verif('snes A+B ensemble', change(ab, vus['A']) > bruit + 1000 and change(ab, vus['B']) > bruit + 1000 and change(ab, repos) > bruit + 1000)
 quitter(); photo('fin2')
 
+# Mega Drive et Master System : la couleur de l'écran dit quel bouton le jeu a reçu
+def couleur():
+    from PIL import Image; import io
+    i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', b=True))).convert('RGB'); return i.getpixel((i.width // 2, int(i.height * .22)))
+def boutonsSega(nom, table):
+    import threading
+    g = re.findall(r'BOUTONS (.*)', adb('logcat', '-d', '-s', 'KoalaRetro'))[-1]
+    for code, l, voulu in table:
+        x, y = map(int, re.search(rf'(?:^| ){code}=(\d+),(\d+)', g).groups())
+        th = threading.Thread(target=lambda: sh(f'input swipe {x} {y} {x} {y} 6000')); th.start(); time.sleep(2.2); c = couleur(); photo(f'{nom}-{l}'); th.join(); time.sleep(1)
+        print(nom, l, c); verif(f'{nom} bouton {l}', voulu(*c))
+if lancer('md', 'KoalaMD'):
+    paysage('md'); print('md repos', couleur()); verif('md noir au repos', max(couleur()) < 40)
+    boutonsSega('md', ((99, 'Y', lambda r, v, b: v > 180 and r < 60 and b < 60), (100, 'A', lambda r, v, b: 15 < b < 60 and r < 20 and v < 20), (97, 'B', lambda r, v, b: 45 < v < 110 and r < 20 and b < 20), (96, 'C', lambda r, v, b: 110 < v < 180 and r < 20 and b < 20),
+        (102, 'X', lambda r, v, b: r > 180 and v < 60 and b < 60), (103, 'Z', lambda r, v, b: b > 180 and r < 60 and v < 60), (108, 'Start', lambda r, v, b: 45 < b < 110 and r < 20 and v < 20)))
+quitter()
+if lancer('sms', 'KoalaSMS'):
+    paysage('sms'); verif('sms noir au repos', max(couleur()) < 40)
+    boutonsSega('sms', ((97, '1', lambda r, v, b: 50 < b < 120 and r < 30 and v < 30), (96, '2', lambda r, v, b: 130 < b < 200 and r < 30 and v < 30), (108, 'Pause', lambda r, v, b: min(r, v, b) > 200)))
+quitter()
+
 # Dossier en ligne : on choisit « Roms » dans le faux Drive
 print(adb('install', '-r', 'nuage.apk', t=120)); adb('logcat', '-c')
 tape('^Changer de dossier$'); time.sleep(4); photo('drive-selecteur'); tape('^Show roots$'); time.sleep(2); photo('drive-racines'); tape('^Faux Drive'); time.sleep(5); tape('^Roms$'); time.sleep(5); photo('drive-roms')

@@ -3,7 +3,7 @@ import time
 px=float(sys.argv[1]);seuls=sys.argv[2].split(',');os.makedirs('out/etagere',exist_ok=True)
 K=math.cos(TILT)
 # corps (l,h), étiquette (l,h,décalage), couleur, rainures : nombre de chaque côté
-CARTS={'cart':(250,300,212,212,-6,'#4a4d63',5),'cart_nes':(236,312,166,232,-14,'#8d8c93',3),'cart_snes':(268,250,236,171,-12,'#a9a7b8',7)}
+CARTS={'cart':(250,300,212,212,-6,'#4a4d63',5),'cart_nes':(236,312,166,232,-14,'#8d8c93',3),'cart_snes':(268,250,236,171,-12,'#a9a7b8',7),'cart_md':(268,236,206,152,-14,'#15161b',4),'cart_sms':(236,280,176,176,-16,'#20222b',5)}
 for nomc,(BW,BH,LW,LH,cy,coul,nr) in CARTS.items():
     if nomc not in seuls:continue
     reset(96,True);sun(e=2.3);g=mat('g',coul,.42,coat=.15,bump=.03,bs=1);f=mat('f','#12131d',.8);o_=mat('or','#e0a52e',.25,metal=1)
@@ -28,7 +28,7 @@ for nomc,(BW,BH,LW,LH,cy,coul,nr) in CARTS.items():
         for i in range(nr):paroi(rect(7,26,3.5),s*(38+i*(17 if nr!=7 else 13)),H/2-27,8,True)
     paroi(rect(58,13,6.5),0,H/2-27,5,True)
     cadrer(270,320,z=0,px=px,f=os.path.abspath(f'out/etagere/{nomc}.png'))
-CO={'gb':'#ffb800','gbc':'#00a396','gba':'#5b33dd','nes':'#b80f1f','snes':'#a9a6bd'}
+CO={'gb':'#ffb800','gbc':'#00a396','gba':'#5b33dd','nes':'#b80f1f','snes':'#a9a6bd','md':'#0f1014','sms':'#0d4da8'}
 for i,c in CO.items():
     if 'fente_'+i not in seuls:continue
     reset(96,True);sun(d=(-.4,-.45,1),e=2.3);m=mat('c',c,.5,coat=.08,coatr=.3,spec=.25);n=mat('n','#0a0814',.8)

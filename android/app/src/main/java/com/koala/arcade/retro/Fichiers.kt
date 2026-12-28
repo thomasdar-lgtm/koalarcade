@@ -12,16 +12,22 @@ enum class Console(val id: String, val moteur: String, val largeur: Int, val hau
     GBC("gbc", "libgambatte_libretro_android.so", 160, 144, false, "Nintendo_-_Game_Boy_Color"),
     GBA("gba", "libmgba_libretro_android.so", 240, 160, true, "Nintendo_-_Game_Boy_Advance"),
     NES("nes", "libfceumm_libretro_android.so", 4, 3, false, "Nintendo_-_Nintendo_Entertainment_System"),
-    SNES("snes", "libsnes9x_libretro_android.so", 4, 3, true, "Nintendo_-_Super_Nintendo_Entertainment_System");
+    SNES("snes", "libsnes9x_libretro_android.so", 4, 3, true, "Nintendo_-_Super_Nintendo_Entertainment_System"),
+    MD("md", "libgenesis_plus_gx_libretro_android.so", 64, 49, false, "Sega_-_Mega_Drive_-_Genesis"),
+    SMS("sms", "libgenesis_plus_gx_libretro_android.so", 32, 21, false, "Sega_-_Master_System_-_Mark_III");
 
     /** Quatre boutons en losange (A, B, X, Y) au lieu de deux. */
     val losange get() = this == SNES
+
+    /** Six boutons : A B C en bas (Y, B et A pour le moteur), X Y Z au-dessus (L, X et R). */
+    val six get() = this == MD
+    val select get() = this != SMS
 
     val ratio get() = largeur.toFloat() / hauteur
 
     companion object {
         fun parId(id: String?) = entries.firstOrNull { it.id == id }
-        fun parFichier(nom: String) = when (val e = nom.substringAfterLast('.', "").lowercase()) { "sfc", "smc" -> SNES; "nes" -> NES; "snes" -> null; else -> parId(e) }
+        fun parFichier(nom: String) = when (val e = nom.substringAfterLast('.', "").lowercase()) { "sfc", "smc" -> SNES; "nes" -> NES; "gen", "smd", "bin" -> MD; "snes" -> null; else -> parId(e) }
     }
 }
 

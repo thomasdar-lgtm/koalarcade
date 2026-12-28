@@ -310,8 +310,8 @@ class JeuActivity : Activity(), LifecycleOwner {
             // Position physique : le bouton du bas est B, celui de droite A, celui de gauche Y, celui du haut X. Avec deux boutons, X et Y doublent les autres.
             KeyEvent.KEYCODE_BUTTON_A -> if (inverse) KeyEvent.KEYCODE_BUTTON_A else KeyEvent.KEYCODE_BUTTON_B
             KeyEvent.KEYCODE_BUTTON_B -> if (inverse) KeyEvent.KEYCODE_BUTTON_B else KeyEvent.KEYCODE_BUTTON_A
-            KeyEvent.KEYCODE_BUTTON_X -> if (console.losange) (if (inverse) KeyEvent.KEYCODE_BUTTON_X else KeyEvent.KEYCODE_BUTTON_Y) else if (inverse) KeyEvent.KEYCODE_BUTTON_A else KeyEvent.KEYCODE_BUTTON_B
-            KeyEvent.KEYCODE_BUTTON_Y -> if (console.losange) (if (inverse) KeyEvent.KEYCODE_BUTTON_Y else KeyEvent.KEYCODE_BUTTON_X) else if (inverse) KeyEvent.KEYCODE_BUTTON_B else KeyEvent.KEYCODE_BUTTON_A
+            KeyEvent.KEYCODE_BUTTON_X -> if (console.losange || console.six) (if (inverse) KeyEvent.KEYCODE_BUTTON_X else KeyEvent.KEYCODE_BUTTON_Y) else if (inverse) KeyEvent.KEYCODE_BUTTON_A else KeyEvent.KEYCODE_BUTTON_B
+            KeyEvent.KEYCODE_BUTTON_Y -> if (console.losange || console.six) (if (inverse) KeyEvent.KEYCODE_BUTTON_Y else KeyEvent.KEYCODE_BUTTON_X) else if (inverse) KeyEvent.KEYCODE_BUTTON_B else KeyEvent.KEYCODE_BUTTON_A
             KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1,
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> code
             KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_BUTTON_MODE -> { if (bas && e.repeatCount == 0) ouvrirMenu(); return true }
@@ -389,7 +389,7 @@ class JeuActivity : Activity(), LifecycleOwner {
         col.addView(choix("Image", listOf("Nette", "Écran LCD", "Télé cathodique", "Lissée"), prefs.getInt("image", 0)) { prefs.edit().putInt("image", it).apply(); jeu?.shader = image() }, ligne())
         if (console == Console.GB) col.addView(choix("Couleurs", listOf("Game Boy Color", "Gris", "Vert d'origine"), prefs.getInt("palette", 0)) { prefs.edit().putInt("palette", it).apply(); jeu?.updateVariables(*couleurs()) }, ligne())
         col.addView(choix("Vibration des boutons", listOf("Non", "Oui"), if (manette.vibrer) 1 else 0) { manette.vibrer = it == 1; prefs.edit().putBoolean("vibrer", it == 1).apply() }, ligne())
-        col.addView(choix(if (console.losange) "Manette : inverser A/B et X/Y" else "Manette : inverser A et B", listOf("Non", "Oui"), if (prefs.getBoolean("inverser", false)) 1 else 0) { prefs.edit().putBoolean("inverser", it == 1).apply() }, ligne())
+        col.addView(choix(if (console.six) "Manette : inverser les boutons" else if (console == Console.SMS) "Manette : inverser 1 et 2" else if (console.losange) "Manette : inverser A/B et X/Y" else "Manette : inverser A et B", listOf("Non", "Oui"), if (prefs.getBoolean("inverser", false)) 1 else 0) { prefs.edit().putBoolean("inverser", it == 1).apply() }, ligne())
         col.addView(texte("Sur une manette : R2 accélère, L2 ouvre ce menu", gras, 12.5f).apply { setTextColor(GRIS); setPadding(px(4), px(10), 0, px(8)) })
         var sur = false
         lateinit var recommencer: TextView

@@ -498,12 +498,14 @@ button.rtLaiton::after{content:"";position:absolute;inset:-12px -14px}button.rtL
 .rtFace b,.rtFaceP b{font-weight:900;font-size:calc(var(--b)*.135);line-height:1.08;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.rtFace i,.rtFaceP i{font-style:normal;font-weight:800;font-size:calc(var(--b)*.105)}
 .rtFace .rtBande,.rtFaceP .rtBande{position:absolute;z-index:1;left:0;right:0;bottom:9%;padding:.32em .4em .36em;font-weight:900;font-size:calc(var(--b)*.118);line-height:1.08;text-align:center;color:#fff;background:linear-gradient(hsl(var(--v) 62% 42%),hsl(var(--v) 68% 27%));box-shadow:0 -1px 0 hsl(var(--v) 70% 66%) inset,0 1px 0 hsl(var(--v) 80% 70%) inset,0 2px 5px rgba(0,0,0,.45);text-shadow:0 1px 1px rgba(0,0,0,.5);overflow-wrap:anywhere;display:none}.rtBande.on{display:block!important}
 .rtFace img,.rtFaceP img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
-.rtBoite.s-nes{--w:.86;--h:1.22}.rtBoite.s-snes{--w:1.28;--h:.92}
-.s-nes .rtOmbre{background-image:url(img/r3d/contact_nes.webp)}.s-nes .rtLum{background-image:url(img/r3d/lum_nes.webp)}.s-snes .rtOmbre{background-image:url(img/r3d/contact_snes.webp)}.s-snes .rtLum{background-image:url(img/r3d/lum_snes.webp)}
+.s-nes b,.s-md b,.s-sms b{font-size:calc(var(--b)*.115)!important}
+.rtBoite.s-nes,.rtBoite.s-md,.rtBoite.s-sms{--w:.86;--h:1.22}.rtBoite.s-snes{--w:1.28;--h:.92}
+.s-nes .rtOmbre,.s-md .rtOmbre,.s-sms .rtOmbre{background-image:url(img/r3d/contact_nes.webp)}.s-nes .rtLum,.s-md .rtLum,.s-sms .rtLum{background-image:url(img/r3d/lum_nes.webp)}.s-snes .rtOmbre{background-image:url(img/r3d/contact_snes.webp)}.s-snes .rtLum{background-image:url(img/r3d/lum_snes.webp)}
+.s-md{--c1:#4b4d5c;--c2:#15161c;--c3:#fff;--t:#0c0d11}.s-sms{--c1:#4f93f0;--c2:#0d3f92;--c3:#fff;--t:#0a2c66}
 .s-nes{--c1:#e8485a;--c2:#8f0f1e;--c3:#fff0dc;--t:#5e0a14}.s-snes{--c1:#d6d3e6;--c2:#8d89a8;--c3:#231f3d;--t:#5b5776}
 .s-gb{--c1:#ffd75e;--c2:#f0a81e;--c3:#3a2600;--t:#b8740c}.s-gbc{--c1:#35d8cc;--c2:#0c938b;--c3:#02211f;--t:#08746d}.s-gba{--c1:#a68aff;--c2:#6340d6;--c3:#fff;--t:#4527b0}
 /* à la une */
-.rtUne{position:relative;z-index:1;--b:clamp(136px,41vw,190px)}.rtUne:has(.s-snes){--b:clamp(112px,34vw,170px)}.rtUne:has(.s-nes){--b:clamp(124px,37vw,176px)}
+.rtUne{position:relative;z-index:1;--b:clamp(136px,41vw,190px)}.rtUne:has(.s-snes){--b:clamp(112px,34vw,170px)}.rtUne:has(.s-nes,.s-md,.s-sms){--b:clamp(124px,37vw,176px)}
 .rtUne .rtFile{overflow:visible;gap:26px;padding-top:calc(var(--b)*.1)}
 .rtUneT{flex:1;min-width:0;align-self:center;display:flex;flex-direction:column;gap:5px;max-width:290px;text-shadow:0 2px 5px #000b}
 .rtUneT b{font-weight:900;font-size:21px;line-height:1.1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.rtUneT span{font-weight:700;font-size:13px;color:#dfe6ff}
@@ -513,18 +515,21 @@ button.rtLaiton::after{content:"";position:absolute;inset:-12px -14px}button.rtL
 /* lancement : la cartouche s'enfonce dans la console */
 #rtIns{position:absolute;inset:0;z-index:20;overflow:hidden;--u:min(1.06px,calc(100vw/340))}#rtIns[hidden]{display:none}
 @media (min-width:600px){#rtIns{--u:1.5px}}
-#rtIns.gb{background:radial-gradient(circle at 50% 28%,#ffe9a6,#e39a14 55%,#8a4c04)}#rtIns.gbc{background:radial-gradient(circle at 50% 28%,#9ff5ec,#139f95 55%,#04504b)}#rtIns.nes{background:radial-gradient(circle at 50% 28%,#ffb3a8,#b80f1f 55%,#35060c)}#rtIns.snes{background:radial-gradient(circle at 50% 28%,#fff,#a9a6bd 55%,#3a3852)}#rtIns.gba{background:radial-gradient(circle at 50% 28%,#b9a4ff,#5b33dd 55%,#1f1058)}
+#rtIns.gb{background:radial-gradient(circle at 50% 28%,#ffe9a6,#e39a14 55%,#8a4c04)}#rtIns.gbc{background:radial-gradient(circle at 50% 28%,#9ff5ec,#139f95 55%,#04504b)}#rtIns.md{background:radial-gradient(circle at 50% 28%,#8a8d9f,#26272f 55%,#07070a)}#rtIns.sms{background:radial-gradient(circle at 50% 28%,#a9cdff,#1c57b0 55%,#04153a)}#rtIns.nes{background:radial-gradient(circle at 50% 28%,#ffb3a8,#b80f1f 55%,#35060c)}#rtIns.snes{background:radial-gradient(circle at 50% 28%,#fff,#a9a6bd 55%,#3a3852)}#rtIns.gba{background:radial-gradient(circle at 50% 28%,#b9a4ff,#5b33dd 55%,#1f1058)}
 .rtCadre{position:absolute;left:0;right:0;top:0;bottom:calc(44% - var(--u)*62);overflow:hidden;z-index:2}
 .rtCart{position:absolute;left:calc(50% - var(--u)*135);bottom:0;width:calc(var(--u)*270);height:calc(var(--u)*320);animation:rtGlisse .85s cubic-bezier(.5,0,.35,1) forwards;filter:drop-shadow(0 calc(var(--u)*14) calc(var(--u)*12) #0007)}
 .rtCart::after{content:"";position:absolute;inset:0;background:url(img/r3d/cart.webp) 0 0/100% 100%}
 .rtEtiq{position:absolute;left:10.4%;width:79.2%;top:18.200%;height:67.500%;overflow:hidden;--b:calc(var(--u)*214)}.rtFaceP{position:absolute;inset:0}
+.md .rtCart::after{background-image:url(img/r3d/cart_md.webp)}.sms .rtCart::after{background-image:url(img/r3d/cart_sms.webp)}
 .nes .rtCart::after{background-image:url(img/r3d/cart_nes.webp)}.snes .rtCart::after{background-image:url(img/r3d/cart_snes.webp)}
+.md .rtEtiq{left:11.30%;width:77.41%;top:30.16%;height:48.44%}.sms .rtEtiq{left:16.85%;width:66.30%;top:27.03%;height:55.94%}
 .nes .rtEtiq{left:19%;width:62%;top:17.700%;height:73.500%}.snes .rtEtiq{left:6%;width:88%;top:26.500%;height:54.500%}
 @keyframes rtGlisse{0%{transform:translateY(-62%) rotate(-4deg);opacity:0}22%{transform:translateY(-14%);opacity:1}42%{transform:translateY(-14%)}84%{transform:translateY(58%)}91%{transform:translateY(55%)}100%{transform:translateY(56%)}}
 .rtFente{position:absolute;left:calc(50% - var(--u)*270);width:calc(var(--u)*540);top:56%;bottom:-40px;background:linear-gradient(180deg,transparent calc(var(--u)*110),var(--f2) 0,var(--f2) calc(var(--u)*221),var(--f3) 95%);border-radius:0 0 0 0;animation:rtChoc .85s forwards}
 .rtFente::before{content:"";position:absolute;left:0;top:0;width:100%;height:calc(var(--u)*220);background:0 0/100% 100%}
-.gb .rtFente{--f2:#c79023;--f3:#7a4a04}.gbc .rtFente{--f2:#238076;--f3:#04453f}.nes .rtFente::before{background-image:url(img/r3d/fente_nes.webp)}.snes .rtFente::before{background-image:url(img/r3d/fente_snes.webp)}
-.nes .rtFente{--f2:#902529;--f3:#35060c}.snes .rtFente{--f2:#878494;--f3:#3a3852}.gba .rtFente{--f2:#4d35ab;--f3:#24127a}
+.gb .rtFente{--f2:#c79023;--f3:#7a4a04}.gbc .rtFente{--f2:#238076;--f3:#04453f}.md .rtFente::before{background-image:url(img/r3d/fente_md.webp)}.sms .rtFente::before{background-image:url(img/r3d/fente_sms.webp)}
+.nes .rtFente::before{background-image:url(img/r3d/fente_nes.webp)}.snes .rtFente::before{background-image:url(img/r3d/fente_snes.webp)}
+.md .rtFente{--f2:#232324;--f3:#07070a}.sms .rtFente{--f2:#254382;--f3:#04153a}.nes .rtFente{--f2:#902529;--f3:#35060c}.snes .rtFente{--f2:#878494;--f3:#3a3852}.gba .rtFente{--f2:#4d35ab;--f3:#24127a}
 .gb .rtFente::before{background-image:url(img/r3d/fente_gb.webp)}.gbc .rtFente::before{background-image:url(img/r3d/fente_gbc.webp)}.gba .rtFente::before{background-image:url(img/r3d/fente_gba.webp)}
 @keyframes rtChoc{0%,83%{transform:none}89%{transform:translateY(8px)}100%{transform:none}}
 /* ---- profil et trophées ---- */
@@ -1345,7 +1350,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
     </div>
     <button class="defi rtHome" id="rtHome" data-go="vRetro" hidden>
       <img src="img/retro.webp" alt="">
-      <span class="dfTx"><b>Rétro</b><span id="rtHomeTx">Game Boy, NES et Super Nintendo</span></span>
+      <span class="dfTx"><b>Rétro</b><span id="rtHomeTx">Game Boy, Nintendo et Sega</span></span>
       <svg class="rtGo" viewBox="0 0 24 24"><use href="#arrow"/></svg>
     </button>
     <div class="sec" id="hRecSec" hidden><h2>Joués récemment</h2><div class="recent" id="hRecent"></div></div>
@@ -2491,7 +2496,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 <script src="croises.js"></script>
 <script>
 'use strict';
-const APP_VERSION='2.14.1';
+const APP_VERSION='2.15.0';
 document.getElementById('ver').textContent='Koalarcade v'+APP_VERSION;
 document.getElementById('mVer').textContent='Version installée : v'+APP_VERSION;
 
@@ -9224,10 +9229,10 @@ setTimeout(()=>cloud.sync(false),1500);
 
 /* ---------- rétro : émulateurs, seulement dans l'appli Android (window.KoalaRetro) ---------- */
 (function(){
-  const APK_MIN='1.5.0',APK_URL='https://github.com/thomasdar-lgtm/koalarcade/releases/latest/download/Koalarcade.apk';
+  const APK_MIN='1.6.0',APK_URL='https://github.com/thomasdar-lgtm/koalarcade/releases/latest/download/Koalarcade.apk';
   const K=window.KoalaRetro||null;
   $('rtHome').hidden=!K&&!/Android/i.test(navigator.userAgent);
-  const SYS={gba:'Advance',gbc:'Color',gb:'Game Boy',snes:'Super Nintendo',nes:'NES'},LARG={nes:.86,snes:1.28},calme=matchMedia('(prefers-reduced-motion: reduce)');
+  const SYS={gba:'Advance',gbc:'Color',gb:'Game Boy',snes:'Super Nintendo',nes:'NES',md:'Mega Drive',sms:'Master System'},LARG={nes:.86,snes:1.28,md:.86,sms:.86},calme=matchMedia('(prefers-reduced-motion: reduce)');
   const arts=new Map(),pochettes=new Map(),teintes=new Map(),asked=new Set(),norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   let etat=null,rayon=null,cherche=false,q='',avance='',lance=0;
   const old=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)<(y[i]||0);return false};
@@ -9287,11 +9292,11 @@ setTimeout(()=>cloud.sync(false),1500);
     etat.jeux.forEach(j=>{if(pochettes.has(j.k)&&pochettes.get(j.k)!==j.n){arts.delete(j.k);asked.delete(j.k);teintes.delete(j.k)}pochettes.set(j.k,j.n)}); // pochette remplacée : on oublie l'ancienne
     if(old(K.version(),APK_MIN)){$('rtMaj').hidden=false;$('rtMajB').onclick=apk}
     if(etat.perdu){info('Dossier introuvable','Android ne donne plus accès au dossier de tes jeux. Choisis-le à nouveau, tes sauvegardes sont toujours là.','Choisir le dossier',()=>K.choisir());return}
-    if(!etat.dossier){info('Où sont tes jeux ?','Range tes jeux Game Boy, Color, Advance, NES et Super Nintendo dans un dossier du téléphone ou de ton Drive, puis choisis-le ici.\n\nSur le téléphone, Android refuse le dossier « Téléchargements » lui-même : crée un sous-dossier, par exemple « Jeux ».','Choisir le dossier',()=>K.choisir());return}
+    if(!etat.dossier){info('Où sont tes jeux ?','Range tes jeux Game Boy, Color, Advance, NES, Super Nintendo, Mega Drive et Master System dans un dossier du téléphone ou de ton Drive, puis choisis-le ici.\n\nSur le téléphone, Android refuse le dossier « Téléchargements » lui-même : crée un sous-dossier, par exemple « Jeux ».','Choisir le dossier',()=>K.choisir());return}
     $('rtDir').hidden=false;$('rtRef').hidden=etat.analyse;
     if(etat.analyse){$('rtScan').hidden=false;$('rtScan').textContent=avance||'Recherche des jeux…'}
     if(etat.jeux.length){$('rtLoupe').hidden=false;$('rtBar').hidden=!cherche;liste()}
-    else if(!etat.analyse)info(etat.erreur?'Lecture impossible':'Aucun jeu trouvé',etat.erreur?'Le dossier « '+etat.dossier+' » n’a pas pu être lu.'+(etat.enLigne?' Vérifie ta connexion, puis réessaie avec le bouton d’actualisation.':'')+(etat.cause?'\n\nDétail : '+etat.cause:''):'Rien dans « '+etat.dossier+' ». Les fichiers .gb, .gbc, .gba, .nes, .sfc, .smc et .zip sont reconnus, sous-dossiers compris.'+(etat.vd?'\n\nVu : '+etat.vd+(etat.vd>1?' dossiers, ':' dossier, ')+etat.vf+(etat.vf>1?' fichiers.':' fichier.'):''),'Choisir un autre dossier',()=>K.choisir());
+    else if(!etat.analyse)info(etat.erreur?'Lecture impossible':'Aucun jeu trouvé',etat.erreur?'Le dossier « '+etat.dossier+' » n’a pas pu être lu.'+(etat.enLigne?' Vérifie ta connexion, puis réessaie avec le bouton d’actualisation.':'')+(etat.cause?'\n\nDétail : '+etat.cause:''):'Rien dans « '+etat.dossier+' ». Les fichiers .gb, .gbc, .gba, .nes, .sfc, .smc, .md, .gen, .smd, .sms et .zip sont reconnus, sous-dossiers compris.'+(etat.vd?'\n\nVu : '+etat.vd+(etat.vd>1?' dossiers, ':' dossier, ')+etat.vf+(etat.vf>1?' fichiers.':' fichier.'):''),'Choisir un autre dossier',()=>K.choisir());
   }
   window.retroChange=()=>{avance='';if(document.visibilityState==='visible')fini();if(current==='vRetro')draw()};
   window.retroAvance=(i,n)=>{avance=i?'Lecture des jeux : '+i+' sur '+n:'Recherche des jeux… '+n+(n>1?' dossiers lus':' dossier lu');$('rtScan').textContent=avance};

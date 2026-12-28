@@ -32,6 +32,10 @@ ec('Super Mario Bros. 3 - 77\\files\\1\\77_1.nes',b'NES\x1a'+bytes(12)+rom('smb3
 ec('snes\\Super_Jeu_Inventé (Europe) [!].smc',bytes(512)+rom('sj',32768))
 ec('Docs\\readme.md',b'# bonjour')
 ec('Sonique - 12\\files\\3\\12_3.md',rom('sonic',seg=True))
+M=[x[1:].rstrip('\n') for f in('md','sms') for x in open(f'android/app/src/main/assets/retro/{f}.txt',encoding='utf-8') if x[0]=='C']
+co=lambda n:[x[:8] for x in M if x[8:]==n][0]
+ec('Soleil VF - 13\\files\\4\\13_4.gen',forge(rom('soleil',seg=True),co('Soleil (France)')))
+ec('Vrac\\alex.sms',forge(rom('alex'),[x[:8] for x in M if x[8:].startswith('Alex Kidd in Miracle World (USA, Europe')][0]))
 ec('Course 64 - 99\\files\\3\\99_3.z64',rom('n64'))
 zp('Dragon Conte - 501\\files\\9\\501_9.zip',f={'dc.cue':b'FILE "dc (Track 1).bin" BINARY\r\n  TRACK 01 MODE2/2352\r\nFILE "dc (Track 2).bin" BINARY\r\n','dc (Track 1).bin':rom('p1'),'dc (Track 2).bin':rom('p2')})
 ec('Incomplet - 502\\x.cue',b'FILE "absent.bin" BINARY\r\n')
@@ -59,7 +63,7 @@ def lancer(bat='Koalatri.bat',D=D):
     r=subprocess.run(['cmd','/c',os.path.abspath('outils/koalatri/'+bat),S,D],capture_output=True,timeout=300,stdin=subprocess.DEVNULL);print(r.stdout.decode('utf-8','replace'),r.stderr.decode('utf-8','replace'));return r
 lancer();un=etat(D);print('\n'.join(sorted(un)));print(open(D+'\\Rapport Koalatri.txt',encoding='utf-8-sig').read())
 import json
-att=['Game Boy\\Pokémon - Version Bleue.gb','Game Boy Color\\Pokémon Bleu Abysse.gbc','Game Boy Advance\\Pokémon - Version Emeraude.gba','NES\\Super Mario Bros. 3.nes','Super Nintendo\\Super Jeu Inventé.smc','Mega Drive\\Sonique.md','Nintendo 64\\Course 64.z64','PlayStation\\Dragon Conte\\dc.cue','PlayStation\\Dragon Conte\\dc (Track 1).bin','PlayStation\\Dragon Conte\\dc (Track 2).bin','Game Boy\\Même Nom.gb','Game Boy\\Jeu Fan v1.2.gb','Game Boy Advance\\Mario & Luigi - Superstar Saga.gba','Game Boy Advance\\Pokémon Emeraude FULL.gba','Game Boy Advance\\Pokémon Emeraude FULL 2.gba','Game Boy Advance\\Pokémon Émeraude +.gba','Game Boy Advance\\Pokémon CHROME.gba','Game Boy Advance\\Pokémon Éclat Pourpre.gba','Game Boy Advance\\Pokémon - Version Rubis.gba','Game Boy\\Loin.gb']+(['Game Boy\\Archive 7z.gb'] if os.path.exists(sept) else [])
+att=['Game Boy\\Pokémon - Version Bleue.gb','Game Boy Color\\Pokémon Bleu Abysse.gbc','Game Boy Advance\\Pokémon - Version Emeraude.gba','NES\\Super Mario Bros. 3.nes','Super Nintendo\\Super Jeu Inventé.smc','Mega Drive\\Sonique.md','Mega Drive\\Soleil.md','Master System\\Alex Kidd in Miracle World.sms','Nintendo 64\\Course 64.z64','PlayStation\\Dragon Conte\\dc.cue','PlayStation\\Dragon Conte\\dc (Track 1).bin','PlayStation\\Dragon Conte\\dc (Track 2).bin','Game Boy\\Même Nom.gb','Game Boy\\Jeu Fan v1.2.gb','Game Boy Advance\\Mario & Luigi - Superstar Saga.gba','Game Boy Advance\\Pokémon Emeraude FULL.gba','Game Boy Advance\\Pokémon Emeraude FULL 2.gba','Game Boy Advance\\Pokémon Émeraude +.gba','Game Boy Advance\\Pokémon CHROME.gba','Game Boy Advance\\Pokémon Éclat Pourpre.gba','Game Boy Advance\\Pokémon - Version Rubis.gba','Game Boy\\Loin.gb']+(['Game Boy\\Archive 7z.gb'] if os.path.exists(sept) else [])
 ko=[]
 def v(n,c):print('OK  ' if c else 'RATE',n);c or ko.append(n)
 for a in att:v(a,a in un)

@@ -85,6 +85,9 @@ class Ludotheque(private val c: Context) {
         }
     }
 
+    /** « .md » est aussi un format de texte et « .bin » sert à tout : on écarte ce qui n'a pas la taille d'un jeu Mega Drive. */
+    private fun megaDrive(f: F, enLigne: Boolean) = f.taille in (32L shl 10)..(16L shl 20) && (!enLigne || !f.nom.endsWith(".bin", true))
+
     /** Ce qui a été vu à la dernière recherche, pour l'expliquer quand rien n'est trouvé. */
     @Volatile var vusDossiers = 0; private set
     @Volatile var vusFichiers = 0; private set
@@ -110,7 +113,7 @@ class Ludotheque(private val c: Context) {
             dossiers.forEach { if (Titres.normaliser(it.nom) != "doublons") aVoir += it.id }
             vusFichiers += ici.size - dossiers.size
             ici.filterTo(trouves) { f -> f.type != DocumentsContract.Document.MIME_TYPE_DIR &&
-                ((Console.parFichier(f.nom) != null && f.taille <= 64L shl 20) || (f.nom.endsWith(".zip", true) && f.taille <= 40L shl 20)) }
+                ((Console.parFichier(f.nom).let { k -> k != null && (k != Console.MD || megaDrive(f, enLigne)) } && f.taille <= 64L shl 20) || (f.nom.endsWith(".zip", true) && f.taille <= 40L shl 20)) }
         }
         val connus = jeux.associateBy { it.doc }
         // Recherche de pochettes améliorée depuis la dernière fois : on reprend tous les jeux, une seule fois.
@@ -143,6 +146,8 @@ class Ludotheque(private val c: Context) {
                     val cle = "%08X".format(crc.value)
                     val entete = console == Console.NES || (console == Console.SNES && total % 1024 == 512L)
                     val octets = debut.toByteArray().let { if (console == Console.SNES && entete) it.copyOfRange(512, it.size) else it }
+                    // Un vrai jeu Mega Drive porte « SEGA » dans son en-tête (sauf copies .smd, entrelacées).
+                    if (console == Console.MD && !nom.endsWith(".smd", true) && "SEGA" !in String(octets, 0x100.coerceAtMost(octets.size), 16.coerceAtMost((octets.size - 0x100).coerceAtLeast(0)), Charsets.ISO_8859_1)) return@lireJeu null
                     val r = titres.getOrPut(console) { Titres.charger(c, console) }.chercher(cle, nom, Titres.interne(console, octets), if (entete) "%08X".format(nu.value) else cle)
                     Jeu(f.id, f.nom, f.taille, f.date, console, cle, r.titre, r.jaquette, r.variante)
                 }
@@ -168,7 +173,7 @@ class Ludotheque(private val c: Context) {
         return null
     }
 
-    companion object { private const val REGLES = 8 }
+    companion object { private const val REGLES = 9 }
 
     /** Jaquette en local, téléchargée une seule fois. Null si le jeu n'en a pas ou sans connexion. */
     private fun telecharger(cle: String): ByteArray? {

@@ -40,8 +40,12 @@ class Manette(
         add(Bouton(KeyEvent.KEYCODE_BUTTON_A, "A", true))
         add(Bouton(KeyEvent.KEYCODE_BUTTON_B, "B", true))
         if (console.losange) { add(Bouton(KeyEvent.KEYCODE_BUTTON_X, "X", true)); add(Bouton(KeyEvent.KEYCODE_BUTTON_Y, "Y", true)) }
+        if (console.six) { // A et B du moteur sont les boutons C et B de la Mega Drive
+            add(Bouton(KeyEvent.KEYCODE_BUTTON_Y, "A", true)); add(Bouton(KeyEvent.KEYCODE_BUTTON_L1, "X", true))
+            add(Bouton(KeyEvent.KEYCODE_BUTTON_X, "Y", true)); add(Bouton(KeyEvent.KEYCODE_BUTTON_R1, "Z", true))
+        }
         if (console.gachettes) { add(Bouton(KeyEvent.KEYCODE_BUTTON_L1, "L", false)); add(Bouton(KeyEvent.KEYCODE_BUTTON_R1, "R", false)) }
-        add(Bouton(KeyEvent.KEYCODE_BUTTON_SELECT, "Select", false))
+        if (console.select) add(Bouton(KeyEvent.KEYCODE_BUTTON_SELECT, "Select", false))
         add(Bouton(KeyEvent.KEYCODE_BUTTON_START, "Start", false))
         add(Bouton(MENU, "", true))
         add(Bouton(RAPIDE, "", true))
@@ -99,6 +103,8 @@ class Manette(
                 val e = 46 * s * k
                 poser(KeyEvent.KEYCODE_BUTTON_A, xa + e, yc, 58f, 58f, k); poser(KeyEvent.KEYCODE_BUTTON_Y, xa - e, yc, 58f, 58f, k)
                 poser(KeyEvent.KEYCODE_BUTTON_X, xa, yc - e, 58f, 58f, k); poser(KeyEvent.KEYCODE_BUTTON_B, xa, yc + e, 58f, 58f, k)
+            } else if (console.six) {
+                for (q in SIX) poser(q.code, xa + q.x * s * k, yc - q.y * s * k, 2 * q.r, 2 * q.r, k)
             } else {
                 poser(KeyEvent.KEYCODE_BUTTON_A, xa + 38 * s * k, yc - 25 * s * k, 72f, 72f, k)
                 poser(KeyEvent.KEYCODE_BUTTON_B, xa - 38 * s * k, yc + 25 * s * k, 72f, 72f, k)
@@ -117,10 +123,10 @@ class Manette(
             poser(MENU, l / 2f - 28 * s, yh, 46f, 42f)
             poser(RAPIDE, l / 2f + 28 * s, yh, 46f, 42f)
             val yc = zh + (z * 0.5f).coerceIn(146 * s, 250 * s)
-            commandes(x0 + 98 * s, x1 - (if (console.losange) 96 else 89) * s, yc)
+            commandes(x0 + 98 * s, x1 - (if (console.losange) 96 else if (console.six) 92 else 89) * s, yc)
             val yb = min(yc + 128 * s, zb - 30 * s)
             poser(KeyEvent.KEYCODE_BUTTON_SELECT, l / 2f - 50 * s, yb, 88f, 34f)
-            poser(KeyEvent.KEYCODE_BUTTON_START, l / 2f + 50 * s, yb, 88f, 34f)
+            poser(KeyEvent.KEYCODE_BUTTON_START, l / 2f + (if (console.select) 50 * s else 0f), yb, 88f, 34f)
         } else {
             val cote = 152 * s
             val lm = x1 - x0 - 2 * cote - 14 * s; val hm = h - 40 * s
@@ -130,8 +136,10 @@ class Manette(
             // Sur un grand écran, les commandes restent sous les pouces, vers le bas.
             commandes(x0 + 80 * s, x1 - 80 * s, maxOf(h * 0.55f, min(h * 0.62f, h - 190 * s)))
             val yc = croix.centerY()
-            poser(KeyEvent.KEYCODE_BUTTON_L1, x0 + 72 * s, 36 * s, 88f, 42f, 0.92f)
-            poser(KeyEvent.KEYCODE_BUTTON_R1, x1 - 72 * s, 36 * s, 88f, 42f, 0.92f)
+            if (console.gachettes) {
+                poser(KeyEvent.KEYCODE_BUTTON_L1, x0 + 72 * s, 36 * s, 88f, 42f, 0.92f)
+                poser(KeyEvent.KEYCODE_BUTTON_R1, x1 - 72 * s, 36 * s, 88f, 42f, 0.92f)
+            }
             val dec = if (console.gachettes) 86 * s else 42 * s
             poser(MENU, x0 + 50 * s, dec, 46f, 42f, 0.88f)
             poser(RAPIDE, x1 - 50 * s, dec, 46f, 42f, 0.88f)
@@ -164,7 +172,7 @@ class Manette(
             }
         }
         // Pouce posé entre deux boutons voisins : les deux à la fois (courir et sauter, par exemple).
-        for ((i, j) in VOISINS) {
+        for ((i, j) in if (console.six) VOISINS.take(2) else VOISINS) {
             val a = boutons.firstOrNull { it.code == i }?.zone ?: continue; val b = boutons.firstOrNull { it.code == j }?.zone ?: continue
             if (hypot(x - (a.centerX() + b.centerX()) / 2, y - (a.centerY() + b.centerY()) / 2) < 9 * dp) return setOf(i, j)
         }
@@ -242,6 +250,12 @@ class Manette(
                 rond.rewind(); rond.addCircle(q.zone.centerX(), q.zone.centerY() - 2 * s * k, q.zone.width() / 2 + 6 * s * k, Path.Direction.CW)
                 cv.save(); cv.clipPath(rond); piece(cv, "abxy_1", centreAB.x, centreAB.y, k); cv.restore()
             }
+        } else if (console.six) {
+            piece(cv, "six_0", centreAB.x, centreAB.y, k)
+            for (q in boutons) if (q.rond && q.code in appuyes) {
+                rond.rewind(); rond.addCircle(q.zone.centerX(), q.zone.centerY() - 2 * s * k, q.zone.width() / 2 + 4 * s * k, Path.Direction.CW)
+                cv.save(); cv.clipPath(rond); piece(cv, "six_1", centreAB.x, centreAB.y, k); cv.restore()
+            }
         } else {
             val a = boutons[0].code in appuyes; val b = boutons[1].code in appuyes
             piece(cv, "ab_" + if (a && b) "ab" else if (a) "a" else if (b) "b" else "0", centreAB.x, centreAB.y, k)
@@ -306,6 +320,11 @@ class Manette(
             KeyEvent.KEYCODE_BUTTON_B to KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_BUTTON_A to KeyEvent.KEYCODE_BUTTON_B,
             KeyEvent.KEYCODE_BUTTON_X to KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_BUTTON_A to KeyEvent.KEYCODE_BUTTON_X,
         )
+        private class Six(val code: Int, val x: Float, val y: Float, val r: Float)
+        private val SIX = listOf(
+            Six(KeyEvent.KEYCODE_BUTTON_Y, -46f, -29f, 24f), Six(KeyEvent.KEYCODE_BUTTON_B, 0f, -17f, 24f), Six(KeyEvent.KEYCODE_BUTTON_A, 46f, -5f, 24f),
+            Six(KeyEvent.KEYCODE_BUTTON_L1, -52f, 17f, 16f), Six(KeyEvent.KEYCODE_BUTTON_X, -10f, 29f, 16f), Six(KeyEvent.KEYCODE_BUTTON_R1, 32f, 41f, 16f),
+        )
         private val NOMS = mapOf(
             MENU to "menu", RAPIDE to "rapide", KeyEvent.KEYCODE_BUTTON_L1 to "l", KeyEvent.KEYCODE_BUTTON_R1 to "r",
             KeyEvent.KEYCODE_BUTTON_SELECT to "select", KeyEvent.KEYCODE_BUTTON_START to "start",
@@ -325,6 +344,8 @@ class Coque(val nom: String, clair: Long, corps: Long, bas: Long, sombre: Long, 
             Console.GBA -> Coque("Koala Advance", 0xFFB9A4FF, 0xFF9A7BFF, 0xFF6F4BE0, 0xFF4D2CB8, 0xFF1F1058, 0xFFD9CCFF, 0xFFF23F4E, 0xFF8E1220, 0xFFFFFFFF)
             Console.NES -> Coque("Koala 8", 0xFFFF9A8F, 0xFFD42A3A, 0xFF9E1422, 0xFF8A1422, 0xFF35060C, 0xFFFFC9C2, 0xFFF3E4C6, 0xFFB09A72, 0xFF5E0A14)
             Console.SNES -> Coque("Koala 16", 0xFFE9E7F5, 0xFFB9B6CC, 0xFF8F8CA6, 0xFF55526E, 0xFF23213A, 0xFFFFFFFF, 0xFFE0243A, 0xFF7E0F1C, 0xFFFFFFFF)
+            Console.MD -> Coque("Koala Méga", 0xFF6A6C7A, 0xFF33343F, 0xFF1C1D25, 0xFF3A3B48, 0xFF08080D, 0xFFB9BCCB, 0xFFE0243A, 0xFF7E0F1C, 0xFFFFFFFF)
+            Console.SMS -> Coque("Koala Master", 0xFF8FC0FF, 0xFF2C72D8, 0xFF1A4FA6, 0xFF123C86, 0xFF041536, 0xFFC5DDFF, 0xFFE3182B, 0xFF7E0F1C, 0xFFFFFFFF)
         }
     }
 }
@@ -335,7 +356,7 @@ class Pieces(private val c: Context, private val id: String) {
     operator fun get(nom: String) = images[nom]
 
     fun charger(fini: () -> Unit) = Thread {
-        val noms = c.assets.list("retro/$id")!!.sortedBy { if (it.startsWith("coque") || it.startsWith("vitre") || it.startsWith("croix_n") || it.startsWith("ab_0") || it.startsWith("abxy") || it.endsWith("_0.webp")) 0 else 1 }
+        val noms = c.assets.list("retro/$id")!!.sortedBy { if (it.startsWith("coque") || it.startsWith("vitre") || it.startsWith("croix_n") || it.startsWith("ab_0") || it.startsWith("abxy") || it.startsWith("six") || it.endsWith("_0.webp")) 0 else 1 }
         noms.forEachIndexed { i, n ->
             c.assets.open("retro/$id/$n").use { f -> BitmapFactory.decodeStream(f)?.let { it.prepareToDraw(); images[n.removeSuffix(".webp")] = it } }
             if (i % 8 == 7) fini()

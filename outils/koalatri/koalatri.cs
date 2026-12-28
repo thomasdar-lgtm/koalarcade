@@ -127,13 +127,14 @@ public class Koalatri
         {
             case ".gb": case ".gbc": case ".gba": case ".nes": case ".sms": s = x.Substring(1); break;
             case ".sfc": case ".smc": s = "snes"; break;
-            case ".gen": case ".smd": case ".md": case ".bin": s = "md"; break;
+            case ".gen": case ".smd": case ".md": case ".bin": s = "md"; break; // .gen et .bin sont rangés en .md
             case ".z64": case ".n64": case ".v64": s = "n64"; break;
             default: if (Autres.Contains(x)) autres.Add(Court(f)); return;
         }
         // .md est aussi l'extension de fichiers texte et .bin sert à tout : on vérifie que c'est bien un jeu Mega Drive.
         if (s == "md" && x != ".smd") { if (new FileInfo(f).Length > 16 << 20 || !Sega(f)) { if (x == ".bin") autres.Add(Court(f)); return; } }
         if (new FileInfo(f).Length == 0) { problemes.Add(Court(f) + " : fichier vide"); return; }
+        if (x == ".gen" || x == ".bin") x = ".md";
         var data = File.ReadAllBytes(f);
         var crc = Crc(data, 0); var nu = crc;
         if (s == "nes" && data.Length > 16) nu = Crc(data, 16);

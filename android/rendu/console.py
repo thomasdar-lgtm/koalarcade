@@ -5,6 +5,10 @@ C={'gb':dict(nom='Koala Classic',corps='#ffb800',sombre='#7a3a02',action='#d4142
    'gba':dict(nom='Koala Advance',corps='#5b33dd',sombre='#331a92',action='#d8142a',lettre='#ffffff',metal='#e8e0ff',fl='#b9a4ff')}
 C['nes']=dict(nom='Koala 8',corps='#b80f1f',sombre='#4a060f',action='#f3e4c6',lettre='#8a0f1a',metal='#fff',fl='#ffc9bd')
 C['snes']=dict(nom='Koala 16',corps='#a9a6bd',sombre='#3a3852',action='#d8142a',lettre='#ffffff',metal='#fff',fl='#cfcde6')
+C['md']=dict(nom='Koala Méga',corps='#0f1014',sombre='#5e0d18',action='#33343f',lettre='#ffffff',metal='#fff',fl='#e8475a')
+C['sms']=dict(nom='Koala Master',corps='#0d4da8',sombre='#06245a',action='#e3182b',lettre='#ffffff',metal='#fff',fl='#8fc0ff')
+# Mega Drive : A B C en bas, X Y Z plus petits au-dessus, en biais (unités d'écran, y vers le haut)
+SIX=dict(a=(-46,-29,24),b=(0,-17,24),c=(46,-5,24),x=(-52,17,16),y=(-10,29,16),z=(32,41,16))
 ABXY=dict(a=(46,0,'#d01226'),b=(0,-46,'#ffae00'),x=(0,46,'#1a55d0'),y=(-46,0,'#0b9244'))
 args=sys.argv[1:];ID=args[0];px=float(args[1]);seuls=args[2].split(',') if len(args)>2 else None
 c=C[ID];OUT=f'out/{ID}';os.makedirs(OUT,exist_ok=True)
@@ -13,7 +17,7 @@ def debut(samples=40,film=False):
     global corps,noir,action,lettre,sombre,verre,metal,caout,rep,fond
     reset(samples,film);sun(e=2.3)
     corps=mat('corps',c['corps'],.4,coat=.25,coatr=.22);noir=mat('noir','#17142a',.4,coat=.25,coatr=.18);action=mat('act',c['action'],.2,coat=.9,coatr=.04)
-    lettre=mat('let',c['lettre'],.4);sombre=mat('som',c['sombre'],.32,coat=.4,coatr=.12);verre=mat('ver','#07060d',.12,coat=1,coatr=.03,spec=.6);metal=mat('met',{'gb':'#ffd98a','gbc':'#a9f5ec','gba':'#cfc2ff','nes':'#ffd9cf','snes':'#e6e4f5'}[ID],.3,coat=.6);caout=mat('cao','#201c36',.6);rep=mat('rep',c['fl'],.4);fond=mat('fond','#05040a',.9)
+    lettre=mat('let',c['lettre'],.4);sombre=mat('som',c['sombre'],.32,coat=.4,coatr=.12);verre=mat('ver','#07060d',.12,coat=1,coatr=.03,spec=.6);metal=mat('met',{'gb':'#ffd98a','gbc':'#a9f5ec','gba':'#cfc2ff','nes':'#ffd9cf','snes':'#e6e4f5','md':'#ff8a96','sms':'#cfe2ff'}[ID],.3,coat=.6);caout=mat('cao','#201c36',.6);rep=mat('rep',c['fl'],.4);fond=mat('fond','#05040a',.9)
 def veut(n): return not seuls or any(n.startswith(s) for s in seuls)
 def rendre(n,w,h,**k):
     t=time.time();cadrer(w,h,px=px,f=os.path.abspath(f'{OUT}/{n}.png'),**k);print('RENDU',n,round(time.time()-t,1),flush=True)
@@ -56,14 +60,14 @@ if any(veut('croix_'+e) for e in ETATS):
         G.rotation_euler=(-y*math.radians(5.5)/(1.3 if x and y else 1),x*math.radians(5.5)/(1.3 if x and y else 1),0);G.location.z=-2.5 if x or y else 0
         rendre('croix_'+e,196,190)
 # ---- A et B
-if ID!='snes' and any(veut('ab_'+e) for e in('0','a','b','ab')):
+if ID not in('snes','md') and any(veut('ab_'+e) for e in('0','a','b','ab')):
     debut();ax,ay=38,25/K;rot=math.atan2(ay,ax);L=2*math.hypot(ax,ay);R=43
     sol(corps,[capsule(L,R,rot)(0)]);creux_doux(capsule(L,R,rot),11,corps,3.5,30)
     B={}
     for l,sx in(('a',1),('b',-1)):
         G=bpy.data.objects.new(l,None);link(G);G.location=(sx*ax,sx*ay,0);B[l]=G
         b=loft(l,cercle(36),[(0,-14)]+dome(36,4,7,bombe=-3.4,z=18)[1:],action);b.parent=G
-        t=texte(l.upper(),33,lettre,.35,.12,(0,0,15.2));t.parent=G
+        t=texte(l.upper() if ID!='sms' else {'a':'2','b':'1'}[l],33,lettre,.35,.12,(0,0,15.2));t.parent=G
         # manchon sombre autour du bouton
         a=loft('an',cercle(39),[(0,-10),(0,-6.5),(1,-5.8),(2.2,-5.8),(2.9,-8),(2.95,-12)],noir,close=False);a.location=(sx*ax,sx*ay,0)
     for e in('0','a','b','ab'):
@@ -80,6 +84,16 @@ if ID=='snes' and (veut('abxy')):
             texte(l.upper(),26,mat('l'+l,'#ffffff' if l!='b' else '#4a2c00',.4),.35,.1,(x,y,15.7+dz))
             a=loft('an',cercle(32),[(0,-10),(0,-6.5),(1,-5.8),(2.2,-5.8),(2.9,-8),(2.95,-12)],noir,close=False);a.location=(x,y,0)
         rendre('abxy_'+e,196,190)
+# ---- six boutons : même principe
+if ID=='md' and veut('six'):
+    for e in '01':
+        debut();ct=capsule(46,60,math.radians(14.6));sol(corps,[[(x-3,y+6) for x,y in ct(0)]]);q=creux_doux(ct,11,corps,3.5,34);bpy.data.objects['cr'].location=(-3,6,0)
+        for l,(x,y,r) in SIX.items():
+            y/=K;gr=l in'abc';m=mat('b'+l,'#c8142a' if gr else '#4a4c5a',.2,coat=.9,coatr=.04);dz=-8 if e=='1' else 0;z=17 if gr else 13
+            b=loft(l,cercle(r),[(0,-14)]+dome(r,4,5.5 if gr else 4,bombe=-2.4 if gr else -1.5,z=z)[1:],m);b.location=(x,y,dz)
+            texte(l.upper(),23 if gr else 16,mat('l'+l,'#ffffff',.4),.35,.1,(x,y,z-(1.9 if gr else 1.1)+dz))
+            a=loft('an',cercle(r+2.6),[(0,-10),(0,-6.5),(.9,-5.8),(1.8,-5.8),(2.4,-8),(2.45,-12)],noir,close=False);a.location=(x,y,0)
+        rendre('six_'+e,184,170)
 # ---- touches rectangulaires
 def touche(nom,w,h,r,etats,dessin,m=None,capot=5,larg=20,haut=20):
     for e in etats:
@@ -100,8 +114,9 @@ def avance(e,z):
     return R
 touche('menu',46,42,13,'01',barres);touche('rapide',46,42,13,'012',avance)
 bl=lambda t,s:lambda e,z:[texte(t,s,mat('ic','#ffffff',.35),.5,.12,(0,0,z+.2))]
-touche('l',88,42,16,'01',bl('L',23));touche('r',88,42,16,'01',bl('R',23))
-touche('select',88,34,17,'01',lambda e,z:[texte('Select',17,mat('ic','#cfc8ee',.4),.4,.08,(0,0,z+.1))],lambda:caout,6);touche('start',88,34,17,'01',lambda e,z:[texte('Start',17,mat('ic','#cfc8ee',.4),.4,.08,(0,0,z+.1))],lambda:caout,6)
+if ID!='md' and ID!='sms':touche('l',88,42,16,'01',bl('L',23));touche('r',88,42,16,'01',bl('R',23))
+if ID!='sms':touche('select',88,34,17,'01',lambda e,z:[texte('Mode' if ID=='md' else 'Select',17,mat('ic','#cfc8ee',.4),.4,.08,(0,0,z+.1))],lambda:caout,6)
+touche('start',88,34,17,'01',lambda e,z:[texte('Pause' if ID=='sms' else 'Start',17,mat('ic','#cfc8ee',.4),.4,.08,(0,0,z+.1))],lambda:caout,6)
 # ---- haut-parleur
 if veut('grille'):
     debut();T=[]
