@@ -61,7 +61,7 @@ print(adb('logcat', '-d', '-s', 'KoalaRetro'))
 x = ecran(); verif('jeux listés', all(trouve(m, x) for m in ('Libbet', 'arm', 'Rouge Feu', 'Saphir', 'Bleu')))
 
 if not trouve('Libbet', x):
-    open(f'{OUT}/log.txt', 'w').write(adb('logcat', '-d')[-200000:]); print('BILAN liste vide'); sys.exit(1)
+    open(f'{OUT}/log.txt', 'w').write(adb('logcat', '-d', t=120)[-3000000:]); j = adb('logcat', '-d', '-b', 'crash'); print('CRASH', j[-6000:]); print(sh('dumpsys activity exit-info com.koala.arcade')[:3000]); print('BILAN liste vide'); sys.exit(1)
 
 # Game Boy
 tape('Libbet'); photo('cartouche'); verif('Game Boy démarre', bool(log('PRET (\\w+) reprise=false'))); time.sleep(5); photo('gb-portrait'); verif('jeu au premier plan', actif())
