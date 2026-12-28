@@ -108,6 +108,9 @@ class JeuActivity : Activity(), LifecycleOwner {
     private var raison: String? = null // pourquoi le jeu n'a pas pu être préparé, quand on le sait
 
     private fun copier(): String? {
+        if (console.trois && !Build.SUPPORTED_ABIS[0].startsWith("x86") && (getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager).deviceConfigurationInfo.reqGlEsVersion < 0x30002) {
+            raison = "Cet appareil ne peut pas faire tourner la 3DS (il lui manque OpenGL ES 3.2)"; return null
+        }
         val uri = intent.data ?: return null
         val nom = intent.getStringExtra("fichier") ?: return null
         if (Fichiers.enLigne(uri) || console.trois) return telecharger(uri, nom)

@@ -254,7 +254,7 @@ class Manette(
         if (e.actionMasked == MotionEvent.ACTION_DOWN || e.actionMasked == MotionEvent.ACTION_POINTER_DOWN) {
             val i = e.actionIndex; val x = e.getX(i); val y = e.getY(i)
             if (doigtStick < 0 && hypot(x - puits.centerX(), y - puits.centerY()) < puits.width() / 2 + 8 * dp) { doigtStick = e.getPointerId(i); if (vibrer) coup() }
-            else if (doigtEcran < 0 && ecran.contains(x, y)) doigtEcran = e.getPointerId(i)
+            else if (doigtEcran < 0 && tactile(x, y)) doigtEcran = e.getPointerId(i)
         }
         val parti = if (leve >= 0) e.getPointerId(leve) else -1
         if (doigtStick >= 0) {
@@ -271,6 +271,14 @@ class Manette(
             if (fini || i < 0 || doigtEcran == parti) { doigtEcran = -1; stylet(-1f, -1f) }
             else stylet(((e.getX(i) - ecran.left) / ecran.width()).coerceIn(0f, 1f), ((e.getY(i) - ecran.top) / ecran.height()).coerceIn(0f, 1f))
         }
+    }
+
+    /** Seul l'écran du bas est tactile ; ailleurs, le moteur croirait à un appui au dernier endroit touché. */
+    private fun tactile(x: Float, y: Float): Boolean {
+        val u = (x - ecran.left) / ecran.width(); val v = (y - ecran.top) / ecran.height()
+        return if (!paysage) u in 0.1f..0.9f && v in 0.5f..1f
+        else if (ratioCouche > 2.5f) u in 400f / 720..1f && v in 0f..1f
+        else u in 25f / 33..1f && v in 13f / 22..21f / 22
     }
 
     private fun pousser(x: Float, y: Float) { if (pousse.x != x || pousse.y != y) { pousse.set(x, y); stick(x, y); touches.invalidate() } }
