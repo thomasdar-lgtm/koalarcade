@@ -90,7 +90,7 @@ class Codes(private val console: Console, private val fichier: (String) -> Input
         }
 
         private const val H = "[0-9A-F]"
-        private val GB = Regex("$H{8}|$H{3}-$H{3}(-$H{3})?")
+        private val GB = Regex("(0[01]|8[01]|9[01])$H{6}|$H{3}-$H{3}(-$H{3})?")
         private val NES = Regex("$H{4}(\\?$H{2})?:$H{2}|[APZLGITYEOXUKSVN]{6}|[APZLGITYEOXUKSVN]{8}")
         private val SNES = Regex("$H{8}|$H{4}-$H{4}|$H{6}:$H{2}")
         /** Met un code saisi à la main dans la forme que le moteur comprend ; null s'il n'est pas reconnaissable. */
