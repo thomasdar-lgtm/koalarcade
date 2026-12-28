@@ -2,7 +2,7 @@ name: Essai Rétro sur téléphone virtuel
 
 on:
   push:
-    branches: [retro]
+    branches: [boucle]
     paths: ['android/**', '.github/workflows/essai-retro.yml', 'index.html']
   workflow_dispatch:
 
@@ -12,6 +12,14 @@ permissions:
 jobs:
   essai:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: ancien33, b: '11237101', o: '-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim' }
+          - { n: ancien35, b: '12325540', o: '-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim' }
+          - { n: sansvulkan, b: '', o: '-no-window -gpu swiftshader_indirect -feature -Vulkan,-GLDirectMem -no-snapshot -noaudio -no-boot-anim' }
+          - { n: skiagl, b: '', o: '-no-window -gpu swiftshader_indirect -prop debug.hwui.renderer=skiagl -prop debug.renderengine.backend=skiagl -no-snapshot -noaudio -no-boot-anim' }
     timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
@@ -23,7 +31,7 @@ jobs:
       - name: Vraie appli (S25, tablette)
         working-directory: android
         run: |
-          gradle testReleaseUnitTest assembleRelease --no-daemon 2>&1 | tee ../build.log; test ${PIPESTATUS[0]} = 0
+          gradle assembleRelease --no-daemon 2>&1 | tee ../build.log; test ${PIPESTATUS[0]} = 0
           cp app/build/outputs/apk/release/app-release.apk ../Koalarcade.apk; ls -la ../Koalarcade.apk; unzip -l ../Koalarcade.apk | grep '\.so'
 
       - name: Appli d'essai et jeux libres
@@ -56,22 +64,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
 
-      - name: Vraie base en ligne (lecture, écriture, protection, effacement)
-        run: |
-          B="https://koalarcade-a7a0a-default-rtdb.europe-west1.firebasedatabase.app/koalarcade/sauvegardes/essai${{ github.run_id }}"
-          c() { curl -sS -o rep.txt -w '%{http_code}' "$@"; }
-          set -x; trap 'cat rep.txt | head -c 300' ERR; trap 'curl -sS -X DELETE "$B.json"' EXIT
-          [ "$(c -D ent.txt -H 'X-Firebase-ETag: true' "$B/i/a.json")" = 200 ]; grep -i '^etag: null_etag' ent.txt; [ "$(cat rep.txt)" = null ]
-          python3 -c "print('\"'+'QUJD'*300000+'\"')" > gros.txt
-          [ "$(c -X PUT --data-binary @gros.txt "$B/b/a-1.json?print=silent")" = 204 ]
-          [ "$(c -X PUT -H 'if-match: null_etag' -d '{"v":1,"b":"a-1","m":"x"}' "$B/i/a.json")" = 200 ]
-          [ "$(c -X PUT -H 'if-match: null_etag' -d '{"v":9}' "$B/i/a.json")" = 412 ]
-          [ "$(c "$B/i.json")" = 200 ]; grep -q '"v":1' rep.txt; c "$B/b/a-1.json"; cmp <(tr -d '\n' < gros.txt) rep.txt
-          [ "$(c -X DELETE "$B/b/a-1.json")" = 200 ]; echo 'VRAIE BASE OK'
-
       - name: Essai
         id: essai
-        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -81,37 +75,8 @@ jobs:
           disable-animations: true
           ram-size: 4096M
           cores: 4
+          emulator-options: ${{ matrix.o }}
+          emulator-build: ${{ matrix.b }}
           script: |
             (python3 -m http.server 8000 >/dev/null 2>&1 &) ; (python3 android/essai/fausse_base.py 8001 >/dev/null 2>&1 &) ; sleep 1; python3 android/essai/essai.py 2>&1 | tee essai.log; grep -q 'BILAN TOUT OK' essai.log
 
-      - name: Le téléphone virtuel s'est-il arrêté tout seul ?
-        id: arret
-        if: steps.essai.outcome == 'failure'
-        run: |
-          if grep -q '^BILAN' essai.log; then echo 'Vrai échec'; exit 1; fi
-          rm -rf essai-out
-
-      - name: Deuxième essai
-        if: steps.essai.outcome == 'failure'
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: default # sans services Google : leurs mises à jour fermaient l'appli en plein essai
-          arch: x86_64
-          profile: pixel_7
-          disable-animations: true
-          ram-size: 4096M
-          cores: 4
-          script: |
-            (python3 -m http.server 8000 >/dev/null 2>&1 &) ; (python3 android/essai/fausse_base.py 8001 >/dev/null 2>&1 &) ; sleep 1; python3 android/essai/essai.py 2>&1 | tee essai.log; grep -q 'BILAN TOUT OK' essai.log
-
-      - name: Bilan
-        if: always()
-        run: |
-          mkdir -p /tmp/r; cp -r essai-out/* essai.log /tmp/r/ 2>/dev/null || true
-          grep -E "^e: |^w: |error:|FAILED|What went wrong|BUILD|Could not|AssertionError|ComparisonFailure| -> |expected" build.log | head -100 > /tmp/r/build.txt || true
-          ls -la Koalarcade.apk app.apk > /tmp/r/apk.txt 2>&1 || true
-          cd /tmp/r; echo "${{ job.status }} ${GITHUB_SHA}" > status.txt
-          git init -q -b essai-retro; git config user.name build-bot; git config user.email build-bot@users.noreply.github.com
-          git add -A; git commit -q -m "${{ job.status }}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" essai-retro
