@@ -21,7 +21,7 @@ jobs:
       - run: |
           SM=${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager; yes | $SM "ndk;29.0.14206865" "cmake;3.30.3" > /dev/null
           N=${ANDROID_SDK_ROOT}/ndk/29.0.14206865; C=${ANDROID_SDK_ROOT}/cmake/3.30.3/bin/cmake
-          $C -DENABLE_LIBRETRO=ON -DENABLE_TESTS=OFF -DENABLE_LTO=OFF -DANDROID_PLATFORM=android-21 -DCMAKE_TOOLCHAIN_FILE=$N/build/cmake/android.toolchain.cmake -DANDROID_STL=c++_static -DANDROID_ABI=x86_64 . -B b
+          $C -DENABLE_LIBRETRO=ON -DENABLE_TESTS=OFF -DENABLE_LTO=OFF -DENABLE_SOFTWARE_RENDERER=ON -DANDROID_PLATFORM=android-21 -DCMAKE_TOOLCHAIN_FILE=$N/build/cmake/android.toolchain.cmake -DANDROID_STL=c++_static -DANDROID_ABI=x86_64 . -B b
           $C --build b --target azahar_libretro --config Release -j $(nproc)
           S=$(find b -name 'azahar_libretro*.so' | head -1); $N/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip -s $S; ls -la $S; cp $S libazahar_libretro_android.so
       - uses: actions/upload-artifact@v4
