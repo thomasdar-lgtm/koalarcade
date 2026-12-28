@@ -50,6 +50,9 @@ for f in os.listdir('roms'):
     r = subprocess.run(['adb', 'push', f'roms/{f}', '/sdcard/Jeux/' + ('Advance/' if f.endswith('.gba') else '') + f], capture_output=True, text=True); print(r.stdout, r.stderr)
 print(sh('ls -laR /sdcard/Jeux'))
 print(adb('install', '-r', 'app.apk', t=300))
+# Au premier démarrage, les services Google se mettent à jour et ferment les applis ouvertes : on s'en passe
+for q in ('com.google.android.gms', 'com.android.vending', 'com.google.android.apps.messaging'): print(sh('pm disable-user --user 0 ' + q).strip())
+time.sleep(20)
 sh('am start -W -n com.koala.arcade/.MainActivity'); time.sleep(12); photo('accueil')
 verif('entrée Rétro', tape('^Rétro|Tes jeux Game Boy') is not None); time.sleep(2); photo('retro-vide')
 tape('^Choisir le dossier$'); time.sleep(5); photo('selecteur')
