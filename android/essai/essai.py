@@ -54,7 +54,9 @@ sh('am start -W -n com.koala.arcade/.MainActivity'); time.sleep(12); photo('accu
 verif('entrée Rétro', tape('^Rétro|Tes jeux Game Boy') is not None); time.sleep(2); photo('retro-vide')
 tape('^Choisir le dossier$'); time.sleep(5); photo('selecteur')
 if not trouve('USE THIS FOLDER', ecran()) or trouve('^Jeux', ecran()): tape('^Jeux')
-time.sleep(2); tape('USE THIS FOLDER'); time.sleep(2); tape('^ALLOW$'); time.sleep(12); photo('liste')
+time.sleep(2)
+if tape('USE THIS FOLDER') is None: print('PANNE : le sélecteur du téléphone virtuel ne s\'est pas ouvert'); sys.exit(3)
+time.sleep(2); tape('^ALLOW$'); time.sleep(12); photo('liste')
 print(adb('logcat', '-d', '-s', 'KoalaRetro'))
 x = ecran(); verif('jeux listés', all(trouve(m, x) for m in ('Libbet', 'arm', 'Rouge Feu', 'Saphir', 'Bleu')))
 

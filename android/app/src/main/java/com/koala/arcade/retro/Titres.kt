@@ -49,6 +49,7 @@ class Titres(lignes: Sequence<String>, private val voisin: Titres? = null, priva
         parTitre[cle]?.filter { "(France" in it }?.minByOrNull { it.length }?.let { return it }
         // Même titre écrit sans les mêmes espaces : « DuckTales 2 » et « Duck Tales 2 ».
         serre[cle.replace(" ", "")]?.let { return it }
+        TRADUITS[cle]?.let { fr -> parTitre[fr]?.filter { "(France" in it }?.minByOrNull { it.length }?.let { return it } }
         val mots = cle.split(' ')
         if ("pokemon" !in mots || mots.any { it in DERIVES }) return null
         for ((fr, autres) in POKEMON) if (mots.any { m -> m in autres }) parTitre["pokemon version $fr"]?.filter { "(France" in it }?.minByOrNull { it.length }?.let { return it }
@@ -134,6 +135,8 @@ class Titres(lignes: Sequence<String>, private val voisin: Titres? = null, priva
             "bleue" to setOf("bleue", "bleu", "blue", "blaue", "azul", "blu"),
             "jaune edition speciale pikachu" to setOf("jaune", "yellow", "gelbe", "amarilla", "gialla"),
         )
+        /** Jeux qui ont changé de titre en France. */
+        private val TRADUITS = mapOf("landstalker" to "landstalker le tresor du roi nole", "landstalker treasures of king nole" to "landstalker le tresor du roi nole", "story of thor" to "legende de thor la", "beyond oasis" to "legende de thor la")
         private val DERIVES = setOf("pinball", "mystery", "dungeon", "donjon", "rescue", "secours", "puzzle", "trading", "card", "cartes", "tcg")
         private val ROMAINS = mapOf("2" to "ii", "3" to "iii", "4" to "iv", "5" to "v", "6" to "vi", "ii" to "2", "iii" to "3")
         private val COLLES = Regex("""(\p{Ll})(\p{Lu})""")
