@@ -149,6 +149,49 @@ if lancer('codes', 'KoalaCodes'):
     ouvreCodes(); x = ecran(); verif('codes : éteints mais gardés', bool(trouve('Ajoutés par toi', x)) and not trouve('^Allumés$', x)); sh('input keyevent KEYCODE_BACK'); time.sleep(1); sh('input keyevent KEYCODE_BACK'); time.sleep(1)
 quitter()
 
+# Nintendo 3DS : couleur en haut selon le bouton, carré blanc en bas sous le doigt, bleu vif si la sauvegarde a survécu
+def ecran3ds():
+    g = re.findall(r'BOUTONS (.*)', adb('logcat', '-d', '-s', 'KoalaRetro'))[-1]
+    B = {int(c): (int(x), int(y)) for c, x, y in re.findall(r'(?:^| )(-?\d+)=(\d+),(\d+)', g)}
+    for d in ('droite', 'gauche'): B[d] = tuple(map(int, re.search(d + r'=(\d+),(\d+)', g).groups()))
+    return B, tuple(map(int, re.search(r'stick=(\d+),(\d+)', g).groups())), int(re.search(r'rayon=(\d+)', g).group(1)), tuple(map(int, re.search(r'ecran=(\d+),(\d+),(\d+),(\d+)', g).groups()))
+def pixels(*pts):
+    from PIL import Image; import io
+    i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', b=True))).convert('RGB'); return [i.getpixel(p) for p in pts]
+def pres(a, b): return all(abs(x - y) < 28 for x, y in zip(a, b))
+def tenu(x, y, x2, y2, ms=5000):
+    import threading
+    th = threading.Thread(target=lambda: sh(f'input swipe {x} {y} {x2} {y2} {ms}')); th.start(); return th
+def essai3ds(nom, haut, bas):
+    """haut et bas : où se trouvent les deux écrans dans l'image (gauche, haut, droite, bas, de 0 à 1)"""
+    B, st, ray, (g, t, d, b) = ecran3ds(); W, H = d - g, b - t
+    P = lambda z, u, v: (int(g + W * (z[0] + (z[2] - z[0]) * u)), int(t + H * (z[1] + (z[3] - z[1]) * v)))
+    mh = P(haut, .5, .5); mb = P(bas, .2, .2); c, cb = pixels(mh, mb); print(nom, 'repos', c, cb); verif(nom + ' repos', pres(c, (40, 40, 40)))
+    for k, l, voulu in ((96, 'A', (0, 220, 0)), (97, 'B', (220, 0, 0)), (99, 'X', (0, 0, 220)), (100, 'Y', (220, 220, 0)), (102, 'L', (220, 0, 220)), (103, 'R', (0, 220, 220)), (108, 'Start', (240, 240, 240)), (109, 'Select', (240, 130, 0)), ('droite', 'croix droite', (90, 90, 0)), ('gauche', 'croix gauche', (0, 0, 90))):
+        th = tenu(*B[k], *B[k]); time.sleep(2.2); c = pixels(mh)[0]; photo(f'{nom}-{l}'.replace(' ', '-')) if l in ('A', 'croix droite') else None; th.join(); time.sleep(.6); print(nom, l, c); verif(f'{nom} {l}', pres(c, voulu))
+    for l, dx, dy, voulu in (('droite', 1, 0, (160, 80, 0)), ('gauche', -1, 0, (0, 80, 160)), ('haut', 0, -1, (160, 0, 80)), ('bas', 0, 1, (80, 160, 80))):
+        th = tenu(*st, int(st[0] + dx * ray * 2), int(st[1] + dy * ray * 2), 4000); time.sleep(3.6); c = pixels(mh)[0]; photo(f'{nom}-stick-{l}'); th.join(); time.sleep(.6); print(nom, 'stick', l, c); verif(f'{nom} stick {l}', pres(c, voulu))
+    for u, v in ((.25, .3), (.8, .75)):
+        q = P(bas, u, v); autre = P(bas, 1 - u, 1 - v); th = tenu(*q, *q); time.sleep(2.2); c, a = pixels(q, autre); photo(f'{nom}-stylet'); th.join(); time.sleep(.6); print(nom, 'stylet', c, a); verif(f'{nom} stylet {u}', min(c) > 200 and a[0] < 60)
+DEBOUT = ((0, 0, 1, .5), (.1, .5, .9, 1))
+if lancer('3ds', 'KoalaTroisDS'):
+    essai3ds('3ds', *DEBOUT); B, st, ray, (g, t, d, b) = ecran3ds(); fond = lambda: pixels((g + (d - g) // 4, t + (b - t) * 9 // 10))[0]
+    print('3ds bas', fond()); verif('3ds premier lancement', fond()[2] < 60)
+    sh('wm user-rotation lock 1'); time.sleep(6); photo('3ds-paysage')
+    # grand écran à 2,5 : 1000 x 600 et 320 x 240 dans une image de 2 pour 1
+    essai3ds('3ds-couche', (0, 1 / 22, 25 / 33, 21 / 22), (25 / 33, 13 / 22, 1, 21 / 22)); sh('wm user-rotation lock 0'); time.sleep(5); photo('3ds-redresse')
+    sh('input keyevent KEYCODE_BACK'); time.sleep(1); photo('3ds-menu'); adb('logcat', '-c'); tape('^Sauver$'); time.sleep(8); photo('3ds-sauve'); verif('3ds : toujours vivant après sauver', actif()); print(adb('logcat', '-d', '-s', 'KoalaRetro')[-600:])
+    sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Charger$'); time.sleep(6); verif('3ds : toujours vivant après charger', actif())
+    sh('input keyevent KEYCODE_HOME'); time.sleep(3); sh('am start -n com.koala.arcade/.MainActivity'); time.sleep(4); c = pixels(((g + d) // 2, t + (b - t) // 4))[0]; print('3ds retour', c); verif('3ds : revient de l\'arrière-plan', actif() and pres(c, (40, 40, 40))); photo('3ds-retour')
+    sh('input keyevent KEYCODE_BACK'); time.sleep(1); adb('logcat', '-c'); tape('^Quitter$'); g2 = log(r'SAUVE (\w+ taille=\d+)', 30); print('3DS', g2); verif('3ds : état gardé en quittant', bool(g2)); time.sleep(4)
+    adb('logcat', '-c'); tape('KoalaTroisDS'); verif('3ds : reprise', bool(log(r'PRET (\w+) reprise=true', 60))); time.sleep(3); photo('3ds-reprise'); verif('3ds : image après reprise', pres(pixels(((g + d) // 2, t + (b - t) // 4))[0], (40, 40, 40)))
+    sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Recommencer le jeu$'); time.sleep(1); tape('Touche encore'); time.sleep(8); print('3ds recommencé', fond()); photo('3ds-recommence'); verif('3ds : la sauvegarde du jeu a survécu', fond()[2] > 85)
+quitter(); time.sleep(3)
+tape('^Chercher un jeu$'); time.sleep(1); sh('input text verrouille'); time.sleep(2); sh('input keyevent KEYCODE_ESCAPE'); time.sleep(1); adb('logcat', '-c'); x = ecran()
+for nd in re.findall(r'<node [^>]*class="android.widget.Button"[^>]*>', x):
+    if 'verrouille' in nd: q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); sh(f'input tap {(q[0]+q[2])//2} {(q[1]+q[3])//2}'); break
+verif('3ds : jeu chiffré expliqué', bool(log(r'ECHEC (Ce jeu 3DS est encore chiffré.*)', 20))); time.sleep(3); tape('^Chercher un jeu$'); time.sleep(1)
+
 if lancer('color', 'ucity'): a = jeu(); bouton(108); time.sleep(3); verif('color répond', change(a, jeu()) > 30); photo('color-start')
 quitter()
 if lancer('nes', 'Thwaite'): paysage('nes'); a = jeu(); bouton(108); time.sleep(3); verif('nes répond', change(a, jeu()) > 30); photo('nes-start')

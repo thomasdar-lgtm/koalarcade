@@ -17,8 +17,8 @@ android {
         applicationId = "com.koala.arcade"
         minSdk = 26
         targetSdk = 34
-        versionCode = 14
-        versionName = "1.8.0"
+        versionCode = 15
+        versionName = "1.9.0"
         ndk { abiFilters += abi }
         buildConfigField("String", "ACCUEIL", "\"$accueil\"")
         buildConfigField("String", "SYNCHRO", "\"$synchro\"")

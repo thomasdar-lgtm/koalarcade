@@ -14,10 +14,14 @@ enum class Console(val id: String, val moteur: String, val largeur: Int, val hau
     NES("nes", "libfceumm_libretro_android.so", 4, 3, false, "Nintendo_-_Nintendo_Entertainment_System"),
     SNES("snes", "libsnes9x_libretro_android.so", 4, 3, true, "Nintendo_-_Super_Nintendo_Entertainment_System"),
     MD("md", "libgenesis_plus_gx_libretro_android.so", 64, 49, false, "Sega_-_Mega_Drive_-_Genesis"),
-    SMS("sms", "libgenesis_plus_gx_libretro_android.so", 32, 21, false, "Sega_-_Master_System_-_Mark_III");
+    SMS("sms", "libgenesis_plus_gx_libretro_android.so", 32, 21, false, "Sega_-_Master_System_-_Mark_III"),
+    N3DS("3ds", "libazahar_libretro_android.so", 5, 6, true, "Nintendo_-_Nintendo_3DS");
+
+    /** Nintendo 3DS : deux écrans dont un tactile, un stick, des jeux très lourds et un moteur qui range lui-même ses sauvegardes. */
+    val trois get() = this == N3DS
 
     /** Quatre boutons en losange (A, B, X, Y) au lieu de deux. */
-    val losange get() = this == SNES
+    val losange get() = this == SNES || this == N3DS
 
     /** Six boutons : A B C en bas (Y, B et A pour le moteur), X Y Z au-dessus (L, X et R). */
     val six get() = this == MD
@@ -27,14 +31,28 @@ enum class Console(val id: String, val moteur: String, val largeur: Int, val hau
 
     companion object {
         fun parId(id: String?) = entries.firstOrNull { it.id == id }
-        fun parFichier(nom: String) = when (val e = nom.substringAfterLast('.', "").lowercase()) { "sfc", "smc" -> SNES; "nes" -> NES; "gen", "smd", "bin" -> MD; "snes" -> null; else -> parId(e) }
+        fun parFichier(nom: String) = when (val e = nom.substringAfterLast('.', "").lowercase()) { "sfc", "smc" -> SNES; "nes" -> NES; "gen", "smd", "bin" -> MD; "cci", "cxi", "zcci", "zcxi", "3dsx", "z3dsx" -> N3DS; "snes" -> null; else -> parId(e) }
     }
 }
 
 /** Emplacements des sauvegardes. Les états instantanés restent hors de la sauvegarde Google (trop lourds). */
 object Fichiers {
+    /** Début des clés des jeux 3DS : leurs états, trop lourds, ne partent pas dans les sauvegardes partagées. */
+    const val CLE_3DS = "T"
+    /** Mémoire de la 3DS (sauvegardes des jeux, données système). */
+    fun console3ds(c: Context) = dossier(c.noBackupFilesDir, "retro/3ds")
+
+    /** Un jeu 3DS encore chiffré ne peut pas démarrer. Il suffit de lire le début du fichier. */
+    fun chiffre(d: ByteArray): Boolean {
+        fun mot(a: Int) = if (a + 4 > d.size || a < 0) "" else String(d, a, 4, Charsets.ISO_8859_1)
+        fun nombre(a: Int) = (0..3).sumOf { (d[a + it].toLong() and 0xFF) shl (8 * it) }
+        val debut = if (mot(0x100) == "NCSD") nombre(0x120) * 0x200 else 0L
+        if (debut + 0x200 > d.size || mot((debut + 0x100).toInt()) != "NCCH") return false
+        return d[(debut + 0x18F).toInt()].toInt() and 4 == 0
+    }
+
     fun pile(c: Context, cle: String) = File(dossier(c.filesDir, "retro/saves"), "$cle.srm")
-    fun etat(c: Context, cle: String, n: Int) = File(dossier(c.noBackupFilesDir, "retro/states"), if (n == 0) "$cle.auto" else "$cle.$n")
+    fun etat(c: Context, cle: String, n: Int) = File(dossier(c.noBackupFilesDir, if (cle.startsWith(CLE_3DS)) "retro/states3ds" else "retro/states"), if (n == 0) "$cle.auto" else "$cle.$n")
 
     /** Tout ce qui fait une partie : sauvegarde du jeu, reprise automatique et trois emplacements. */
     fun partie(c: Context, cle: String) = mapOf("pile" to pile(c, cle), "auto" to etat(c, cle, 0), "1" to etat(c, cle, 1), "2" to etat(c, cle, 2), "3" to etat(c, cle, 3))

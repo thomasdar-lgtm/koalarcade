@@ -26,7 +26,7 @@ class Titres(lignes: Sequence<String>, private val voisin: Titres? = null, priva
 
     /** [interne] : nom inscrit dans le jeu lui-même, dernier recours quand ni l'empreinte ni le nom du fichier ne parlent. */
     fun chercher(crc: String, fichier: String, interne: String = "", crcNu: String = crc): Resultat {
-        val base = fichier.substringBeforeLast('.').replace(COLLES, "$1 $2")
+        val base = (if (console == "3ds") traduire3ds(fichier.substringBeforeLast('.')) else fichier.substringBeforeLast('.')).replace(COLLES, "$1 $2")
         val officiel = parEmpreinte[crc] ?: parEmpreinte[crcNu] ?: voisin?.parEmpreinte?.get(crc)
         val nom = officiel ?: base.replace('_', ' ')
         val trouvee = francaise(nom) ?: (if (officiel != null) francaise(base) else null)
@@ -140,6 +140,16 @@ class Titres(lignes: Sequence<String>, private val voisin: Titres? = null, priva
         private val DERIVES = setOf("pinball", "mystery", "dungeon", "donjon", "rescue", "secours", "puzzle", "trading", "card", "cartes", "tcg")
         private val ROMAINS = mapOf("2" to "ii", "3" to "iii", "4" to "iv", "5" to "v", "6" to "vi", "ii" to "2", "iii" to "3")
         private val COLLES = Regex("""(\p{Ll})(\p{Lu})""")
+        /** Les Pokémon de la 3DS n'ont leur pochette qu'au nom anglais, qui couvre toutes les langues d'Europe. */
+        private val POKEMON_3DS = listOf("rubis omega" to "Omega Ruby", "omega rubis" to "Omega Ruby", "saphir alpha" to "Alpha Sapphire", "alpha saphir" to "Alpha Sapphire", "ultra soleil" to "Ultra Sun", "ultra lune" to "Ultra Moon", "soleil" to "Sun", "lune" to "Moon")
+        fun traduire3ds(nom: String): String {
+            val n = normaliser(nom.replace('_', ' '))
+            if ("pokemon" !in n.split(' ')) return nom
+            val reste = " " + n.split(' ').filter { it !in BRUIT && it != "pokemon" && it != "version" && it != "3ds" }.joinToString(" ") + " "
+            POKEMON_3DS.firstOrNull { " ${it.first} " in reste }?.let { return "Pokemon ${it.second} (Europe)" }
+            return if (reste == " x " || reste == " y ") "Pokemon" + reste.trimEnd().uppercase() + " (Europe)" else nom
+        }
+
         private val BRUIT = setOf("fr", "vf", "france", "french", "francais", "rom", "roms", "gb", "gbc", "gba", "gameboy", "color", "advance", "nintendo", "nes", "snes", "sega", "genesis", "megadrive", "md", "sms", "eur", "europe", "usa", "us", "eu")
         private val VIDES = setOf("the", "and", "et")
 

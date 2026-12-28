@@ -20,8 +20,8 @@ for suf in('','_nes','_snes'):
     g=np.exp(-((d-c0*.383)/.07)**2)*.13+np.exp(-((d-c0*.494)/.03)**2)*.09;face=(al>.9)&(xx>bord)
     q=(g*255*face);u=q>z[...,3];z[u,:3]=255;z[...,3]=np.where(u,q,z[...,3]);ec(Image.fromarray(z.astype('uint8')),'lum'+suf,90,alpha_quality=95)
 l=S('laiton');l=l.crop(l.point(lambda v:v).getchannel('A').point(lambda v:255 if v>40 else 0).getbbox());ec(l,'laiton',92);print('laiton',l.size);[ec(S(n),n,88) for n in('cart','cart_nes','cart_snes','cart_md','cart_sms')]
-for i in('gb','gbc','gba','nes','snes','md','sms'):ec(S('fente_'+i),'fente_'+i,88)
+for i in('gb','gbc','gba','nes','snes','md','sms','3ds'):ec(S('fente_'+i),'fente_'+i,88)
 print({n:os.path.getsize(O+n)//1024 for n in sorted(os.listdir(O))})
 
-for i in('gb','gbc','gba','nes','snes','md','sms'):
+for i in('gb','gbc','gba','nes','snes','md','sms','3ds'):
     q=np.asarray(S('fente_'+i));print(i,'#%02x%02x%02x'%tuple(q[-6,q.shape[1]//3:q.shape[1]*2//3,:3].mean(0).astype(int)))
