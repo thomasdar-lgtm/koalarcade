@@ -9,8 +9,9 @@ def photo(nom):
     global n; n += 1
     open(f'{OUT}/{n:02d}-{nom}.png', 'wb').write(adb('exec-out', 'screencap', '-p', b=True))
 def ecran():
-    for _ in range(4):
-        sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml'); x = sh('cat /sdcard/u.xml')
+    # hors de /sdcard : le sélecteur de dossier y affiche un aperçu du fichier, ce qui fait planter uiautomator ; --compressed évite ce même défaut
+    for i in range(6):
+        sh('rm -f /data/local/tmp/u.xml; uiautomator dump ' + ('--compressed ' if i % 2 else '') + '/data/local/tmp/u.xml'); x = sh('cat /data/local/tmp/u.xml')
         if '<node' in x: return x
         time.sleep(1)
     return ''
