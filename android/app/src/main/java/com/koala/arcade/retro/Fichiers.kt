@@ -38,7 +38,7 @@ object Fichiers {
 
     /** Tout ce qui fait une partie : sauvegarde du jeu, reprise automatique et trois emplacements. */
     fun partie(c: Context, cle: String) = mapOf("pile" to pile(c, cle), "auto" to etat(c, cle, 0), "1" to etat(c, cle, 1), "2" to etat(c, cle, 2), "3" to etat(c, cle, 3))
-    fun parties(c: Context): Set<String> = (pile(c, "x").parentFile!!.list().orEmpty() + etat(c, "x", 0).parentFile!!.list().orEmpty())
+    fun parties(c: Context): Set<String> = listOf(pile(c, "x"), etat(c, "x", 0)).flatMap { it.parentFile?.list()?.toList() ?: emptyList() }
         .filter { !it.endsWith(".tmp") }.map { it.substringBefore('.') }.toSet()
 
     fun pochettes(c: Context) = dossier(c.noBackupFilesDir, "retro/covers")
