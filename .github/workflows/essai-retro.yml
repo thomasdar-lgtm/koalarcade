@@ -31,7 +31,7 @@ jobs:
           CORES=https://raw.githubusercontent.com/Swordfish90/LemuroidCores/88369275e5dd705603cbe3df29cb659fe966ebb2
           D=android/app/src/main/jniLibs/x86_64; mkdir -p $D roms
           for m in mgba gambatte fceumm snes9x genesis_plus_gx; do curl --retry 6 --retry-all-errors --retry-delay 5 -fsSL -o $D/lib${m}_libretro_android.so $CORES/lemuroid_core_$m/src/main/jniLibs/x86_64/lib${m}_libretro_android.so; done
-          (cd android && gradle assembleRelease -Pabi=x86_64 -Paccueil=http://localhost:8000/ --no-daemon 2>&1 | tail -5)
+          (cd android && gradle assembleRelease -Pabi=x86_64 -Paccueil=http://localhost:8000/ -Psynchro=http://localhost:8001 --no-daemon 2>&1 | tail -5)
           cp android/app/build/outputs/apk/release/app-release.apk app.apk
           curl --retry 6 --retry-all-errors --retry-delay 5 -H "Authorization: Bearer ${{ github.token }}" -fsSL https://api.github.com/repos/pinobatch/libbet/releases/latest | grep -oP 'browser_download_url": "\K[^"]+\.gb(?=")' | head -1 | xargs curl --retry 6 --retry-all-errors --retry-delay 5 -fsSL -o roms/Libbet.gb
           curl --retry 6 --retry-all-errors --retry-delay 5 -fsSL -o roms/arm.gba https://raw.githubusercontent.com/jsmolka/gba-tests/master/arm/arm.gba
@@ -56,6 +56,19 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
 
+      - name: Vraie base en ligne (lecture, écriture, protection, effacement)
+        run: |
+          B="https://koalarcade-a7a0a-default-rtdb.europe-west1.firebasedatabase.app/koalarcade/sauvegardes/essai${{ github.run_id }}"
+          c() { curl -sS -o rep.txt -w '%{http_code}' "$@"; }
+          set -x; trap 'curl -sS -X DELETE "$B.json"' EXIT
+          [ "$(c -D ent.txt -H 'X-Firebase-ETag: true' "$B/i/a.json")" = 200 ]; grep -i '^etag: null_etag' ent.txt; [ "$(cat rep.txt)" = null ]
+          python3 -c "print('\"'+'QUJD'*300000+'\"')" > gros.txt
+          [ "$(c -X PUT --data-binary @gros.txt "$B/b/a-1.json?print=silent")" = 204 ]
+          [ "$(c -X PUT -H 'if-match: null_etag' -d '{"v":1,"b":"a-1","m":"x"}' "$B/i/a.json?print=silent")" = 204 ]
+          [ "$(c -X PUT -H 'if-match: null_etag' -d '{"v":9}' "$B/i/a.json?print=silent")" = 412 ]
+          [ "$(c "$B/i.json")" = 200 ]; grep -q '"v":1' rep.txt; c "$B/b/a-1.json"; cmp <(tr -d '\n' < gros.txt) rep.txt
+          [ "$(c -X DELETE "$B/b/a-1.json")" = 200 ]; echo 'VRAIE BASE OK'
+
       - name: Essai
         id: essai
         continue-on-error: true
@@ -69,7 +82,7 @@ jobs:
           ram-size: 4096M
           cores: 4
           script: |
-            (python3 -m http.server 8000 >/dev/null 2>&1 &) ; sleep 1; python3 android/essai/essai.py 2>&1 | tee essai.log; grep -q 'BILAN TOUT OK' essai.log
+            (python3 -m http.server 8000 >/dev/null 2>&1 &) ; (python3 android/essai/fausse_base.py 8001 >/dev/null 2>&1 &) ; sleep 1; python3 android/essai/essai.py 2>&1 | tee essai.log; grep -q 'BILAN TOUT OK' essai.log
 
       - name: Le téléphone virtuel s'est-il arrêté tout seul ?
         id: arret
@@ -90,7 +103,7 @@ jobs:
           ram-size: 4096M
           cores: 4
           script: |
-            (python3 -m http.server 8000 >/dev/null 2>&1 &) ; sleep 1; python3 android/essai/essai.py 2>&1 | tee essai.log; grep -q 'BILAN TOUT OK' essai.log
+            (python3 -m http.server 8000 >/dev/null 2>&1 &) ; (python3 android/essai/fausse_base.py 8001 >/dev/null 2>&1 &) ; sleep 1; python3 android/essai/essai.py 2>&1 | tee essai.log; grep -q 'BILAN TOUT OK' essai.log
 
       - name: Bilan
         if: always()

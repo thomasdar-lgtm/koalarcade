@@ -30,5 +30,9 @@
             android:screenOrientation="fullUser"
             android:theme="@style/Theme.Koalarcade"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|uiMode|density" />
+        <service
+            android:name=".retro.SynchroService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 </manifest>

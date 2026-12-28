@@ -53,7 +53,7 @@ class Ludotheque(private val c: Context) {
     fun jeu(cle: String) = jeux.firstOrNull { it.cle == cle }
     fun uri(j: Jeu): Uri = DocumentsContract.buildDocumentUriUsingTree(dossier, j.doc)
     fun joueLe(cle: String) = prefs.getLong("joue_$cle", 0)
-    fun noter(cle: String) = prefs.edit().putLong("joue_$cle", System.currentTimeMillis()).apply()
+    fun noter(cle: String, quand: Long = System.currentTimeMillis()) = prefs.edit().putLong("joue_$cle", maxOf(quand, joueLe(cle))).apply()
 
     private fun lireIndex(): List<Jeu> = runCatching {
         val a = JSONArray(Fichiers.index(c).readText())

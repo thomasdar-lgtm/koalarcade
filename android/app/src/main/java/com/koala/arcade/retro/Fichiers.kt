@@ -35,6 +35,12 @@ enum class Console(val id: String, val moteur: String, val largeur: Int, val hau
 object Fichiers {
     fun pile(c: Context, cle: String) = File(dossier(c.filesDir, "retro/saves"), "$cle.srm")
     fun etat(c: Context, cle: String, n: Int) = File(dossier(c.noBackupFilesDir, "retro/states"), if (n == 0) "$cle.auto" else "$cle.$n")
+
+    /** Tout ce qui fait une partie : sauvegarde du jeu, reprise automatique et trois emplacements. */
+    fun partie(c: Context, cle: String) = mapOf("pile" to pile(c, cle), "auto" to etat(c, cle, 0), "1" to etat(c, cle, 1), "2" to etat(c, cle, 2), "3" to etat(c, cle, 3))
+    fun parties(c: Context): Set<String> = (pile(c, "x").parentFile!!.list().orEmpty() + etat(c, "x", 0).parentFile!!.list().orEmpty())
+        .filter { !it.endsWith(".tmp") }.map { it.substringBefore('.') }.toSet()
+
     fun pochettes(c: Context) = dossier(c.noBackupFilesDir, "retro/covers")
     /** Le nom de la pochette fait partie du fichier : une image ne peut jamais rester à la place d'une autre. */
     fun jaquette(c: Context, cle: String, nom: String) = File(pochettes(c), "$cle-%08x.webp".format(nom.hashCode()))

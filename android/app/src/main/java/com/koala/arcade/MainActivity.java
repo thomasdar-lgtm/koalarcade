@@ -73,7 +73,7 @@ public class MainActivity extends Activity {
     protected void onPause() { super.onPause(); web.onPause(); }
 
     @Override
-    protected void onResume() { super.onResume(); web.onResume(); retro.changer(); }
+    protected void onResume() { super.onResume(); web.onResume(); retro.retour(); }
 
     @SuppressWarnings("deprecation")
     @Override

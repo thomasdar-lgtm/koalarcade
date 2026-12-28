@@ -11,12 +11,14 @@ import com.koala.arcade.BuildConfig
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
 
 /** Lien entre la page « Rétro » de Koalarcade (window.KoalaRetro) et le téléphone. */
 class PontRetro(private val activite: Activity, private val web: WebView) {
     private val ludo = Ludotheque(activite)
     private val analyse = Executors.newSingleThreadExecutor()
     private val images = Executors.newFixedThreadPool(4)
+    private val envois get() = Nuage.file
     @Volatile private var enCours = false
     @Volatile private var erreur = false
     @Volatile private var cause = ""
@@ -68,7 +70,53 @@ class PontRetro(private val activite: Activity, private val web: WebView) {
 
     @JavascriptInterface
     fun jouer(cle: String) {
+        ludo.jeu(cle) ?: return
+        val s = Nuage.synchro(activite) ?: return ouvrir(cle)
+        // La partie la plus récente d'abord ; sans réponse au bout de quelques secondes, on joue avec celle d'ici.
+        val main = AtomicInteger(0) // 0 : on attend ; 1 : la partie reçue est prise ; 2 : le jeu est parti sans attendre
+        envois.execute {
+            val r = runCatching { s.recevoir(cle) { main.compareAndSet(0, 1) } }.onFailure { android.util.Log.w("KoalaRetro", "synchro au lancement : $it") }.getOrNull()
+            if (r == Synchro.Resultat.CONFLIT && main.compareAndSet(0, 1)) {
+                val la = runCatching { s.distantes().first { it.cle == cle } }.getOrNull()
+                if (la == null) ouvrir(cle)
+                else js("window.retroConflit&&retroConflit(${JSONObject().put("k", cle).put("d", la.appareil).put("t", la.date).put("ici", s.dateIci(cle))})")
+            } else if (main.getAndSet(3) != 2) { android.util.Log.i("KoalaRetro", "LANCEMENT $cle $r"); ouvrir(cle) }
+        }
+        web.postDelayed({ if (main.compareAndSet(0, 2)) ouvrir(cle) }, 5000)
+    }
+
+    /** Réponse à « quelle partie garder ? ». */
+    @JavascriptInterface
+    fun trancher(cle: String, garderIci: Boolean) = envois.execute {
+        val s = Nuage.synchro(activite) ?: return@execute ouvrir(cle)
+        val r = runCatching { s.trancher(cle, garderIci) }
+        android.util.Log.i("KoalaRetro", "TRANCHE $cle ici=$garderIci $r")
+        if (r.isSuccess) Nuage.regle(cle)
+        if (r.isSuccess || garderIci) ouvrir(cle)
+        else activite.runOnUiThread { Toast.makeText(activite, "Partie impossible à récupérer, vérifie la connexion", Toast.LENGTH_LONG).show(); changer() }
+    }
+
+    @JavascriptInterface
+    fun synchro(): String = JSONObject().put("actif", Nuage.actif(activite)).put("code", Synchro.joli(Nuage.code(activite))).put("cours", Nuage.enCours)
+        .put("fin", Nuage.fin(activite)).put("erreur", Nuage.erreur)
+        .put("conflits", JSONArray(Nuage.conflits.map { ludo.jeu(it)?.titre ?: "" }.filter { it != "" })).toString()
+
+    @JavascriptInterface fun synchroCreer() = envois.execute { Nuage.lier(activite, Synchro.nouveauCode()); synchroniser() }
+
+    /** Vrai si le code est bien formé. */
+    @JavascriptInterface
+    fun synchroRejoindre(code: String): Boolean {
+        val c = Synchro.lireCode(code) ?: return false
+        envois.execute { Nuage.lier(activite, c); synchroniser() }
+        return true
+    }
+    @JavascriptInterface fun synchroArreter() = envois.execute { Nuage.oublier(activite); changer() }
+    @JavascriptInterface fun synchroMaintenant() { if (Nuage.actif(activite) && !Nuage.enCours) envois.execute { synchroniser() } }
+    private fun synchroniser() { var n = 0; Nuage.tout(activite, true) { k, t -> ludo.noter(k, t); n++ }; if (n > 0) changer() }
+
+    private fun ouvrir(cle: String) {
         val j = ludo.jeu(cle) ?: return
+        Nuage.enJeu = cle
         ludo.noter(cle)
         activite.runOnUiThread {
             activite.startActivity(Intent(activite, JeuActivity::class.java).setData(ludo.uri(j))
@@ -86,8 +134,11 @@ class PontRetro(private val activite: Activity, private val web: WebView) {
         return true
     }
 
+    init { Nuage.change = { js("window.retroSynchro&&retroSynchro()") } }
+    /** Retour à l'appli : plus aucun jeu n'est ouvert. */
+    fun retour() { Nuage.enJeu = null; changer() }
     fun changer() = js("window.retroChange&&retroChange()")
-    fun fermer() { analyse.shutdownNow(); images.shutdownNow() }
+    fun fermer() { analyse.shutdownNow(); images.shutdownNow(); Nuage.change = null }
     private fun js(code: String) { web.post { if (!activite.isDestroyed) web.evaluateJavascript(code, null) } }
 
     companion object { const val DEMANDE = 4201 }

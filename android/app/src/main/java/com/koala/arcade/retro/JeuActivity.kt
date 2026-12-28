@@ -241,6 +241,7 @@ class JeuActivity : Activity(), LifecycleOwner {
             ecrirePile()
             v.serializeState().takeIf { it.isNotEmpty() }?.let { Fichiers.ecrire(Fichiers.etat(this, cle, 0), it) }
             Log.i(TAG, "SAUVE $cle")
+            Nuage.programmer(this)
         }.onFailure { Log.e(TAG, "sauvegarde", it) }
     }
 

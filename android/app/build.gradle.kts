@@ -7,6 +7,8 @@ plugins {
 val abi = (findProperty("abi") as String?) ?: "arm64-v8a"
 val accueil = (findProperty("accueil") as String?) ?: "https://thomasdar-lgtm.github.io/koalarcade/"
 
+val synchro = (findProperty("synchro") as String?) ?: "https://koalarcade-a7a0a-default-rtdb.europe-west1.firebasedatabase.app"
+
 android {
     namespace = "com.koala.arcade"
     compileSdk = 35
@@ -15,10 +17,11 @@ android {
         applicationId = "com.koala.arcade"
         minSdk = 26
         targetSdk = 34
-        versionCode = 12
-        versionName = "1.6.0"
+        versionCode = 13
+        versionName = "1.7.0"
         ndk { abiFilters += abi }
         buildConfigField("String", "ACCUEIL", "\"$accueil\"")
+        buildConfigField("String", "SYNCHRO", "\"$synchro\"")
         manifestPlaceholders["clair"] = accueil.startsWith("http:").toString()
     }
 
@@ -59,4 +62,5 @@ dependencies {
     implementation("com.github.Swordfish90:LibretroDroid:0.13.2")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }
