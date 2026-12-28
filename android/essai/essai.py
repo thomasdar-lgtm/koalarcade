@@ -45,6 +45,7 @@ sh('settings put global hide_error_dialogs 1'); sh('settings put secure immersiv
 for _ in range(30):
     if 'Download' in sh('ls /sdcard/'): break
     time.sleep(2)
+time.sleep(200) # les services Google redémarrent dans les premières minutes et emportent l'appli avec eux
 adb('reverse', 'tcp:8000', 'tcp:8000'); adb('reverse', 'tcp:8001', 'tcp:8001')
 sh('mkdir -p /sdcard/Jeux/Advance'); adb('logcat', '-c')
 for f in os.listdir('roms'):
