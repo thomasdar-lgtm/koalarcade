@@ -57,6 +57,7 @@ for tour in range(9):
     tape('^Rétro|Tes jeux'); time.sleep(2); tape('^Choisir le dossier$'); time.sleep(4)
     if trouve('^Jeux', ecran()): tape('^Jeux')
     time.sleep(2); tape('USE THIS FOLDER'); time.sleep(2); tape('^ALLOW$'); g = log('ANALYSE .*', 25); time.sleep(5); photo(f'tour{tour}')
+    print('MEM', re.findall(r'(TOTAL PSS:.*|Graphics:.*|GL mtrack.*)', sh('dumpsys meminfo com.koala.arcade'))[:4], sh('dumpsys SurfaceFlinger | grep -iE "total|allocated" | tail -4').strip()[-300:], flush=True)
     for k in range(4): sh('input swipe 900 700 200 700 250'); sh('input swipe 500 1900 500 900 250'); sh('input swipe 500 900 500 1900 250')
     ok = 'com.koala.arcade' in sh('dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity"'); print('TOUR', tour, 'OK' if ok and g else 'PERDU', flush=True)
 print('BILAN TOUT OK')

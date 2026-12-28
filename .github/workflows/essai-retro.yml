@@ -16,10 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { n: ancien33, b: '11237101', o: '-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim' }
-          - { n: ancien35, b: '12325540', o: '-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim' }
-          - { n: sansvulkan, b: '', o: '-no-window -gpu swiftshader_indirect -feature -Vulkan,-GLDirectMem -no-snapshot -noaudio -no-boot-anim' }
-          - { n: skiagl, b: '', o: '-no-window -gpu swiftshader_indirect -prop debug.hwui.renderer=skiagl -prop debug.renderengine.backend=skiagl -no-snapshot -noaudio -no-boot-anim' }
+          - { n: mesure, b: '11237101', o: '-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim' }
     timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
@@ -78,5 +75,5 @@ jobs:
           emulator-options: ${{ matrix.o }}
           emulator-build: ${{ matrix.b }}
           script: |
-            (python3 -m http.server 8000 >/dev/null 2>&1 &) ; (python3 android/essai/fausse_base.py 8001 >/dev/null 2>&1 &) ; sleep 1; python3 android/essai/essai.py 2>&1 | tee essai.log; grep -q 'BILAN TOUT OK' essai.log
+            (python3 -m http.server 8000 >/dev/null 2>&1 &) ; (python3 android/essai/fausse_base.py 8001 >/dev/null 2>&1 &) ; sleep 1; (while sleep 4; do date +%T; ps -eo rss,comm --sort=-rss | head -3 | tr '\n' '|'; free -m | sed -n 2p; done > mem.txt 2>&1 &) ; python3 android/essai/essai.py 2>&1 | tee essai.log; (sudo dmesg | tail -40 | grep -iE 'oom|killed|segfault|trap' ; tail -30 mem.txt) | tee fin.txt; grep -q 'BILAN TOUT OK' essai.log
 
