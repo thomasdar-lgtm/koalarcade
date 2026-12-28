@@ -118,6 +118,10 @@ def presente():
     # Android arrête parfois l'appli quand les services Google se mettent à jour pendant l'essai : on la rouvre, et on le dit.
     if 'com.koala.arcade' in sh('dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity"'): return
     print('APPLI FERMÉE, rouverte.', sh('dumpsys activity exit-info com.koala.arcade | grep -m4 -E "reason=|description="')); sh('am start -W -n com.koala.arcade/.MainActivity'); time.sleep(10); tape('^Rétro|Tes jeux'); time.sleep(4)
+def toucheJeu(m):
+    for nd in re.findall(r'<node [^>]*class="android.widget.Button"[^>]*>', ecran()):
+        if re.search(m, ' '.join(re.findall(r'(?:text|content-desc)="([^"]*)"', nd)), re.I):
+            q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); sh(f'input tap {(q[0]+q[2])//2} {(q[1]+q[3])//2}'); return True
 def lancer(nom, m):
     presente()
     tape('^Chercher un jeu$'); time.sleep(1); sh('input text ' + m); time.sleep(2); sh('input keyevent KEYCODE_ESCAPE')
@@ -126,7 +130,9 @@ def lancer(nom, m):
         t2 = ' '.join(re.findall(r'(?:text|content-desc)="([^"]*)"', nd))
         if re.search(m, t2, re.I):
             q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); sh(f'input tap {(q[0]+q[2])//2} {(q[1]+q[3])//2}'); break
-    ok = bool(log('PRET (\\w+) reprise=false')); verif(nom + ' démarre', ok); time.sleep(5); photo(nom + '-portrait'); return ok
+    ok = bool(log('PRET (\\w+) reprise=false')); verif(nom + ' démarre', ok)
+    if not ok: open(f'{OUT}/echec-{nom}.txt', 'w').write(adb('logcat', '-d', '-b', 'crash') + '\n=====\n' + adb('logcat', '-d')[-300000:])
+    time.sleep(5); photo(nom + '-portrait'); return ok
 def quitter(): sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Quitter$'); time.sleep(3); tape('^Chercher un jeu$'); time.sleep(1)
 def paysage(nom): sh('wm user-rotation lock 1'); time.sleep(4); photo(nom + '-paysage'); sh('wm user-rotation lock 0'); time.sleep(3)
 
@@ -146,7 +152,7 @@ if lancer('codes', 'KoalaCodes'):
     tape('^Ajouter et allumer$'); time.sleep(1); verif('codes : mauvaise forme refusée', bool(trouve('pas une forme connue', ecran())))
     for _ in range(7): sh('input keyevent KEYCODE_DEL')
     sh('input text 82025BC4%s423F'); time.sleep(1); tape('^Ajouter et allumer$'); time.sleep(2); photo('codes-deux'); sh('input keyevent KEYCODE_BACK'); time.sleep(1); sh('input keyevent KEYCODE_BACK'); time.sleep(3); print('manuel', teinte()); verif('codes : ajouté à la main', teinte() == 'rouge')
-    sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Quitter$'); time.sleep(4); adb('logcat', '-c'); tape('KoalaCodes'); verif('codes : gardés au lancement suivant', bool(log(r'CODES (3) attente=false'))); time.sleep(3); verif('codes : toujours actifs', teinte() == 'rouge')
+    sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Quitter$'); time.sleep(4); adb('logcat', '-c'); toucheJeu('KoalaCodes'); verif('codes : gardés au lancement suivant', bool(log(r'CODES (3) attente=false'))); time.sleep(3); verif('codes : toujours actifs', teinte() == 'rouge')
     sh('wm user-rotation lock 1'); time.sleep(4); ouvreCodes(); photo('codes-paysage'); sh('input keyevent KEYCODE_BACK'); time.sleep(1); sh('input keyevent KEYCODE_BACK'); sh('wm user-rotation lock 0'); time.sleep(3)
     ouvreCodes(); tape("^Reprendre la partie d'avant"); time.sleep(1); tape("^Reprendre la partie d'avant"); time.sleep(3); photo('codes-avant'); print('avant', teinte()); verif("codes : partie d'avant reprise", teinte() == 'bleu')
     ouvreCodes(); x = ecran(); verif('codes : éteints mais gardés', bool(trouve('Ajoutés par toi', x)) and not trouve('^Allumés$', x)); sh('input keyevent KEYCODE_BACK'); time.sleep(1); sh('input keyevent KEYCODE_BACK'); time.sleep(1)
@@ -187,7 +193,7 @@ if lancer('3ds', 'KoalaTroisDS'):
     sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Charger$'); time.sleep(6); verif('3ds : toujours vivant après charger', actif())
     sh('input keyevent KEYCODE_HOME'); time.sleep(3); sh('am start -n com.koala.arcade/.MainActivity'); time.sleep(4); c = pixels(((g + d) // 2, t + (b - t) // 4))[0]; print('3ds retour', c); verif('3ds : revient de l\'arrière-plan', actif() and pres(c, (40, 40, 40))); photo('3ds-retour')
     sh('input keyevent KEYCODE_BACK'); time.sleep(1); adb('logcat', '-c'); tape('^Quitter$'); g2 = log(r'SAUVE (\w+ taille=\d+)', 30); print('3DS', g2); verif('3ds : état gardé en quittant', bool(g2)); time.sleep(4)
-    adb('logcat', '-c'); tape('KoalaTroisDS'); verif('3ds : reprise', bool(log(r'PRET (\w+) reprise=true', 60))); time.sleep(3); photo('3ds-reprise'); verif('3ds : image après reprise', pres(pixels(((g + d) // 2, t + (b - t) // 4))[0], (40, 40, 40)))
+    adb('logcat', '-c'); toucheJeu('KoalaTroisDS'); verif('3ds : reprise', bool(log(r'PRET (\w+) reprise=true', 60))); time.sleep(3); photo('3ds-reprise'); verif('3ds : image après reprise', pres(pixels(((g + d) // 2, t + (b - t) // 4))[0], (40, 40, 40)))
     sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Recommencer le jeu$'); time.sleep(1); tape('Touche encore'); time.sleep(8); print('3ds recommencé', fond()); photo('3ds-recommence'); verif('3ds : la sauvegarde du jeu a survécu', fond()[2] > 85)
 quitter(); time.sleep(3)
 tape('^Chercher un jeu$'); time.sleep(1); sh('input text verrouille'); time.sleep(2); sh('input keyevent KEYCODE_ESCAPE'); time.sleep(1); adb('logcat', '-c'); x = ecran()
