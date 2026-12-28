@@ -1,0 +1,37 @@
+name: Moteur 3DS pour le téléphone virtuel
+on: { push: { branches: [moteur-3ds] } }
+permissions: { contents: write }
+jobs:
+  programme:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cp $DEVKITPRO/examples/3ds/templates/application/Makefile android/essai/3ds/Makefile
+          cd android/essai/3ds && make TARGET=KoalaTroisDS && ls -la
+      - uses: actions/upload-artifact@v4
+        with: { name: programme, path: android/essai/3ds/KoalaTroisDS.3dsx }
+  moteur:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: azahar-emu/azahar, ref: '2126.2', submodules: recursive }
+      - run: |
+          SM=${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager; yes | $SM "ndk;29.0.14206865" "cmake;3.30.3" > /dev/null
+          N=${ANDROID_SDK_ROOT}/ndk/29.0.14206865; C=${ANDROID_SDK_ROOT}/cmake/3.30.3/bin/cmake
+          $C -DENABLE_LIBRETRO=ON -DENABLE_TESTS=OFF -DENABLE_LTO=OFF -DANDROID_PLATFORM=android-21 -DCMAKE_TOOLCHAIN_FILE=$N/build/cmake/android.toolchain.cmake -DANDROID_STL=c++_static -DANDROID_ABI=x86_64 . -B b
+          $C --build b --target azahar_libretro --config Release -j $(nproc)
+          S=$(find b -name 'azahar_libretro*.so' | head -1); $N/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip -s $S; ls -la $S; cp $S libazahar_libretro_android.so
+      - uses: actions/upload-artifact@v4
+        with: { name: moteur, path: libazahar_libretro_android.so }
+  depose:
+    needs: [programme, moteur]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: d, merge-multiple: true }
+      - run: |
+          cd d && ls -la && git init -q -b moteur-3ds-fini && git config user.name essai && git config user.email essai@local && git add . && git commit -qm "Moteur 3DS x86_64 et programme d'essai"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" moteur-3ds-fini
