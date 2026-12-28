@@ -52,8 +52,8 @@ jobs:
           ls -la roms app.apk nuage.apk
 
       - name: Essai court ?
-        if: contains(github.event.head_commit.message, '[3ds]')
-        run: python3 android/essai/court.py 3ds; python3 -m py_compile android/essai/essai.py; wc -l android/essai/essai.py
+        if: contains(github.event.head_commit.message, '[3ds]') || contains(github.event.head_commit.message, '[nes]')
+        run: python3 android/essai/court.py ${{ contains(github.event.head_commit.message, '[nes]') && 'nes' || '3ds' }}; python3 -m py_compile android/essai/essai.py; wc -l android/essai/essai.py
 
       - name: KVM
         run: |

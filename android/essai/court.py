@@ -8,6 +8,11 @@ gardes = [morceaux[0], defs]
 for m in morceaux[1:]:
     if titre(m).startswith('# Color, NES'): gardes.append(m)
     elif sys.argv[1] == '3ds' and titre(m).startswith('# Nintendo 3DS'): gardes.append(m.split("if lancer('color'")[0])
+    elif sys.argv[1] == 'nes' and titre(m).startswith('# Nintendo 3DS'):
+        bloc = m[m.index("if lancer('nes'"):m.index("if lancer('snes'")]
+
+        b = [x for x in morceaux if titre(x).startswith('# Les boutons')][0]
+        gardes.append(b[:b.index('for _ in range(12)')]); gardes += [bloc, "sh('am force-stop com.koala.arcade'); sh('pm clear com.koala.arcade')\n"]
 fin = s[s.index("j = adb('logcat', '-d', '-b', 'crash'); verif('aucun plantage'"):]
 open('android/essai/essai.py', 'w').write(''.join(gardes) + '\n' + fin)
 # essai court : voir le message du commit

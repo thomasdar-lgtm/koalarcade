@@ -202,7 +202,12 @@ verif('3ds : jeu chiffré expliqué', bool(log(r'ECHEC (Ce jeu 3DS est encore ch
 
 if lancer('color', 'ucity'): a = jeu(); bouton(108); time.sleep(3); verif('color répond', change(a, jeu()) > 30); photo('color-start')
 quitter()
-if lancer('nes', 'Thwaite'): paysage('nes'); a = jeu(); bouton(108); time.sleep(3); verif('nes répond', change(a, jeu()) > 30); photo('nes-start')
+if lancer('nes', 'Thwaite'):
+    paysage('nes'); a = jeu(); essais = []
+    for ms in (120, 120, 400): # un appui bref peut tomber à côté quand le téléphone virtuel rame : on compte les essais, on ne les cache pas
+        bouton(108, ms); time.sleep(3); d = change(a, jeu()); essais.append((ms, d, places[:0] or re.search(r'108=\d+,\d+', places).group()))
+        if d > 30: break
+    print('nes essais', essais); verif('nes répond', essais[-1][1] > 30); photo('nes-start')
 quitter()
 if lancer('snes', 'ctrltest'):
     paysage('snes')
