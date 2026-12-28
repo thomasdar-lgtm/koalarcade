@@ -1,0 +1,2 @@
+w: file:///home/runner/work/koalarcade/koalarcade/android/app/src/main/java/com/koala/arcade/retro/JeuActivity.kt:83:49 'fun setDecorFitsSystemWindows(p0: Boolean): Unit' is deprecated. Deprecated in Java.
+BUILD SUCCESSFUL in 32s
