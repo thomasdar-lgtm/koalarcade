@@ -51,13 +51,15 @@ for f in os.listdir('roms'):
     r = subprocess.run(['adb', 'push', f'roms/{f}', '/sdcard/Jeux/' + ('Advance/' if f.endswith('.gba') else '') + f], capture_output=True, text=True); print(r.stdout, r.stderr)
 print(sh('ls -laR /sdcard/Jeux'))
 print(adb('install', '-r', 'app.apk', t=300))
+import os
+if os.environ.get('PETIT'): sh('wm size 720x1600; wm density 280'); time.sleep(3)
 
-for tour in range(9):
+for tour in range(10):
     sh('am force-stop com.koala.arcade; pm clear com.koala.arcade'); sh('am start -W -n com.koala.arcade/.MainActivity'); time.sleep(9); adb('logcat', '-c')
     tape('^Rétro|Tes jeux'); time.sleep(2); tape('^Choisir le dossier$'); time.sleep(4)
     if trouve('^Jeux', ecran()): tape('^Jeux')
     time.sleep(2); tape('USE THIS FOLDER'); time.sleep(2); tape('^ALLOW$'); g = log('ANALYSE .*', 25); time.sleep(5); photo(f'tour{tour}')
     print('MEM', re.findall(r'(TOTAL PSS:.*|Graphics:.*|GL mtrack.*)', sh('dumpsys meminfo com.koala.arcade'))[:4], sh('dumpsys SurfaceFlinger | grep -iE "total|allocated" | tail -4').strip()[-300:], flush=True)
-    for k in range(4): sh('input swipe 900 700 200 700 250'); sh('input swipe 500 1900 500 900 250'); sh('input swipe 500 900 500 1900 250')
+    for k in range(4): sh('input swipe 600 500 200 500 250'); sh('input swipe 400 1300 400 700 250'); sh('input swipe 400 700 400 1300 250')
     ok = 'com.koala.arcade' in sh('dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity"'); print('TOUR', tour, 'OK' if ok and g else 'PERDU', flush=True)
 print('BILAN TOUT OK')

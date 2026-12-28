@@ -16,8 +16,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { n: mesure, b: '11237101', o: '-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim' }
+          - { n: swangle, b: '', o: '-no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim', petit: '' }
+          - { n: software, b: '', o: '-no-window -gpu software -no-snapshot -noaudio -no-boot-anim', petit: '' }
+          - { n: lavapipe, b: '', o: '-no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim', petit: '' }
+          - { n: petit, b: '', o: '-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim', petit: '1' }
+          - { n: auto, b: '', o: '-no-window -gpu auto-no-window -no-snapshot -noaudio -no-boot-anim', petit: '' }
     timeout-minutes: 80
+    env: { PETIT: '${{ matrix.petit }}' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -66,7 +71,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: default # sans services Google : leurs mises à jour fermaient l'appli en plein essai
+          target: google_apis
           arch: x86_64
           profile: pixel_7
           disable-animations: true
