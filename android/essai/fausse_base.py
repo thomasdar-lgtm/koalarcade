@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 N = {}
 def etag(p): return hashlib.md5(N[p].encode()).hexdigest() if p in N else 'null_etag'
 class H(BaseHTTPRequestHandler):
-    protocol_version = 'HTTP/1.1'
+    protocol_version = 'HTTP/1.0' # ferme chaque connexion : couper le réseau coupe vraiment
     def log_message(self, *a): pass
     def rep(self, code, t, p):
         t = t.encode(); self.send_response(code); self.send_header('ETag', etag(p)); self.send_header('Content-Length', str(len(t))); self.end_headers(); self.wfile.write(t)

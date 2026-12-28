@@ -87,7 +87,10 @@ def jeu():
     i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', b=True))).convert('L'); return i.crop((0, 160, w, 160 + w * 9 // 10)).resize((160, 144))
 def change(a, b):
     from PIL import ImageChops; return sum(1 for v in ImageChops.difference(a, b).getdata() if v > 40)
-a = jeu(); bouton(108); time.sleep(4); b1 = jeu(); photo('gb-start'); verif('START tactile agit', change(a, b1) > 300)
+for _ in range(12): # le jeu ignore START pendant son fondu d'ouverture
+    a = jeu(); time.sleep(2)
+    if change(a, jeu()) < 5 and a.getextrema()[0] < 90: break
+bouton(108); time.sleep(5); b1 = jeu(); photo('gb-start'); verif('START tactile agit', change(a, b1) > 300)
 time.sleep(1); repos = change(b1, jeu()) # le jeu bouge-t-il tout seul ?
 bouton('droite', 200); time.sleep(2); b2 = jeu(); photo('gb-droite'); d1 = change(b1, b2)
 bouton('gauche', 200); time.sleep(2); d2 = change(b2, jeu()); print('croix', repos, d1, d2); verif('croix tactile agit', max(d1, d2) > max(8, repos * 3))
@@ -160,7 +163,7 @@ tape('^Annuler$'); time.sleep(1); tape('^J’ai déjà un code$'); time.sleep(2)
 g = log(r'SYNCHRO (recues=\d+ envoyees=\d+ conflits=\d+)', 60); print('SYNCHRO', g); verif('synchro : parties reçues', bool(re.match(r'recues=[3-9]\d* envoyees=0 conflits=0', g or ''))); time.sleep(3); photo('sync-relie'); tape('^Fermer$'); time.sleep(2)
 reprend('a'); verif('synchro : la partie reprend sur l\'autre appareil', bool(log(r'PRET (\w+) reprise=true', 40))); time.sleep(3); photo('sync-reprise'); quitter(); time.sleep(5)
 # Partie jouée ailleurs pendant qu'on jouait ici : on doit être interrogé
-adb('reverse', '--remove', 'tcp:8001'); reprend('b'); verif('synchro : jouable sans connexion', bool(log(r'PRET (\w+) reprise=true', 40))); time.sleep(3); quitter(); time.sleep(6); adb('logcat', '-c'); adb('reverse', 'tcp:8001', 'tcp:8001'); verif('synchro : envoi rattrapé au retour du réseau', bool(log(r'SYNCHRO recues=0 envoyees=1', 120)))
+adb('reverse', '--remove', 'tcp:8001'); reprend('b'); verif('synchro : jouable sans connexion', bool(log(r'PRET (\w+) reprise=true', 40))); time.sleep(3); adb('logcat', '-c'); n3 = base(); quitter(); time.sleep(6); verif('synchro : vraiment hors ligne', base() == n3 and 'synchro' in adb('logcat', '-d', '-s', 'KoalaRetro')); photo('sync-horsligne'); adb('logcat', '-c'); adb('reverse', 'tcp:8001', 'tcp:8001'); verif('synchro : envoi rattrapé au retour du réseau', bool(log(r'SYNCHRO recues=0 envoyees=1', 120)))
 # Mega Drive et Master System : la couleur de l'écran dit quel bouton le jeu a reçu
 def couleur():
     from PIL import Image; import io
