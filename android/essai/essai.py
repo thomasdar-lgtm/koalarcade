@@ -145,18 +145,18 @@ base = lambda: json.load(urllib.request.urlopen('http://127.0.0.1:8001/journal.j
 tape('^Sauvegardes partagées'); time.sleep(2); photo('sync-off'); adb('logcat', '-c'); tape('^Créer un code$'); g = log(r'SYNCHRO (recues=\d+ envoyees=\d+ conflits=\d+)', 60); print('SYNCHRO', g); time.sleep(3); photo('sync-code')
 code = re.search(r'text="([0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4})"', ecran()); code = code and code.group(1); verif('synchro : code affiché', bool(code))
 n1 = base(); verif('synchro : parties déjà là envoyées', bool(g) and g.startswith('recues=0 envoyees=') and 'envoyees=0' not in g and sum('/i/' in k for k in n1) >= 3); tape('^Fermer$'); time.sleep(1)
-if lancer('sync-nes', 'Thwaite') or True: time.sleep(3)
+def reprend(nom):
+    tape('^Chercher un jeu$'); time.sleep(1); sh('input text Thwaite'); time.sleep(2); sh('input keyevent KEYCODE_ESCAPE'); time.sleep(1); adb('logcat', '-c')
+    for nd in re.findall(r'<node [^>]*class="android.widget.Button"[^>]*>', ecran()):
+        if 'Thwaite' in nd: q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); sh(f'input tap {(q[0]+q[2])//2} {(q[1]+q[3])//2}'); break
+reprend('0'); verif('synchro : jeu lancé avec synchro active', bool(log(r'PRET (\w+) reprise=true', 40))); time.sleep(4)
 adb('logcat', '-c'); quitter(); verif('synchro : envoi en quittant', bool(log(r'SYNCHRO recues=0 envoyees=1', 40))); n2 = base(); verif('synchro : ancienne version remplacée', len(n2) == len(n1) and n2 != n1)
 def dossierJeux():
     tape('^Choisir le dossier$'); time.sleep(4); tape('^Jeux$') if trouve('^Jeux$', ecran()) else None; time.sleep(2); tape('USE THIS FOLDER'); time.sleep(2); tape('^ALLOW$'); log(r'ANALYSE (.*)', 60); time.sleep(5)
 sh('am force-stop com.koala.arcade; pm clear com.koala.arcade'); sh('am start -W -n com.koala.arcade/.MainActivity'); time.sleep(9); tape('^Rétro|Tes jeux'); time.sleep(3); dossierJeux()
 tape('^Sauvegardes partagées'); time.sleep(2); tape('^J’ai déjà un code$'); time.sleep(2); sh('input text ' + 'AAAABBBBCCCC'); time.sleep(1); sh('input keyevent KEYCODE_ESCAPE'); time.sleep(1); tape('^Relier cet appareil$'); time.sleep(2); photo('sync-faute'); verif('synchro : faute de frappe repérée', bool(trouve('contient une erreur', ecran())))
-tape('^Retour$'); time.sleep(1); tape('^J’ai déjà un code$'); time.sleep(2); sh('input text ' + (code or '').replace('-', '')); time.sleep(1); sh('input keyevent KEYCODE_ESCAPE'); time.sleep(1); adb('logcat', '-c'); tape('^Relier cet appareil$')
+tape('^Annuler$'); time.sleep(1); tape('^J’ai déjà un code$'); time.sleep(2); sh('input text ' + (code or '').replace('-', '')); time.sleep(1); sh('input keyevent KEYCODE_ESCAPE'); time.sleep(1); adb('logcat', '-c'); tape('^Relier cet appareil$')
 g = log(r'SYNCHRO (recues=\d+ envoyees=\d+ conflits=\d+)', 60); print('SYNCHRO', g); verif('synchro : parties reçues', bool(re.match(r'recues=[3-9]\d* envoyees=0 conflits=0', g or ''))); time.sleep(3); photo('sync-relie'); tape('^Fermer$'); time.sleep(2)
-def reprend(nom):
-    tape('^Chercher un jeu$'); time.sleep(1); sh('input text Thwaite'); time.sleep(2); sh('input keyevent KEYCODE_ESCAPE'); time.sleep(1); adb('logcat', '-c')
-    for nd in re.findall(r'<node [^>]*class="android.widget.Button"[^>]*>', ecran()):
-        if 'Thwaite' in nd: q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); sh(f'input tap {(q[0]+q[2])//2} {(q[1]+q[3])//2}'); break
 reprend('a'); verif('synchro : la partie reprend sur l\'autre appareil', bool(log(r'PRET (\w+) reprise=true', 40))); time.sleep(3); photo('sync-reprise'); quitter(); time.sleep(5)
 # Partie jouée ailleurs pendant qu'on jouait ici : on doit être interrogé
 adb('reverse', '--remove', 'tcp:8001'); reprend('b'); verif('synchro : jouable sans connexion', bool(log(r'PRET (\w+) reprise=true', 40))); time.sleep(3); quitter(); time.sleep(6); adb('logcat', '-c'); adb('reverse', 'tcp:8001', 'tcp:8001'); verif('synchro : envoi rattrapé au retour du réseau', bool(log(r'SYNCHRO recues=0 envoyees=1', 120)))

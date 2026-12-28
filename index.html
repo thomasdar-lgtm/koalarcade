@@ -9327,7 +9327,7 @@ setTimeout(()=>cloud.sync(false),1500);
     e.textContent=s.cours?'Synchronisation…':s.erreur?s.erreur+' : nouvel essai plus tard':s.conflits.length?'Partie à départager : '+s.conflits.join(', ')+'. Lance le jeu pour choisir.':s.fin?'À jour, '+quand(s.fin):'';if(!s.cours&&(s.erreur||s.conflits.length))e.className='ko';
   }
   function saisie(){
-    feuille('code','Saisis le code','Il est affiché sur ton autre appareil, dans Rétro, bouton nuage.',[['Relier cet appareil',()=>{if(K.synchroRejoindre($('rtFeuI').value)){$('rtFeuE').className='';$('rtFeuE').textContent='Liaison en cours…';$('rtFeuI').blur();vueFeu='etat'}else{$('rtFeuE').className='ko';$('rtFeuE').textContent='Ce code contient une erreur, vérifie-le.'}}],['Retour',reglage,1]]);
+    feuille('code','Saisis le code','Il est affiché sur ton autre appareil, dans Rétro, bouton nuage.',[['Relier cet appareil',()=>{if(K.synchroRejoindre($('rtFeuI').value)){$('rtFeuE').className='';$('rtFeuE').textContent='Liaison en cours…';$('rtFeuI').blur();vueFeu='etat'}else{$('rtFeuE').className='ko';$('rtFeuE').textContent='Ce code contient une erreur, vérifie-le.'}}],['Annuler',reglage,1]]);
     const i=$('rtFeuI');i.hidden=false;i.value='';i.focus();
   }
   $('rtFeuI').addEventListener('input',e=>{const i=e.target;if(i.selectionStart<i.value.length)return;i.value=i.value.toUpperCase().replace(/[^0-9A-Z]/g,'').slice(0,12).replace(/(.{4})(?=.)/g,'$1-')});
