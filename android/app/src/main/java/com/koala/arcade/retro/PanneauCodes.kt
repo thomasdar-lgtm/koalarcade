@@ -27,7 +27,7 @@ class PanneauCodes(private val a: JeuActivity, private val console: Console, pri
     private sealed class Rang {
         class Titre(val texte: String, val note: String = "") : Rang()
         class Bouton(val texte: String, val action: () -> Unit) : Rang()
-        class Code(val c: Codes.Actif, val vo: String) : Rang()
+        class Code(var c: Codes.Actif, val vo: String) : Rang()
     }
     private var rangs = emptyList<Rang>()
     private var filtre = ""
@@ -88,6 +88,13 @@ class PanneauCodes(private val a: JeuActivity, private val console: Console, pri
         colonne.addView(liste, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = a.px(4) })
         liste.adapter = adaptateur
         rafraichir()
+    }
+
+    /** Un interrupteur vient de changer : les lignes restent à leur place, sinon le doigt tomberait sur une autre au deuxième appui. */
+    fun suivre() {
+        val etat = a.codes.associate { it.code to it.actif }
+        for (r in rangs) if (r is Rang.Code) r.c = r.c.copy(actif = etat[r.c.code] == true)
+        adaptateur.notifyDataSetChanged()
     }
 
     /** Refait la liste depuis les codes retenus pour ce jeu. */

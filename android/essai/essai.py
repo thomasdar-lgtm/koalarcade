@@ -79,8 +79,10 @@ sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Quitter$'); time.sleep(
 adb('logcat', '-c'); tape('Libbet'); verif('reprise automatique', bool(log('PRET (\\w+) reprise=true'))); time.sleep(3); photo('gb-reprise')
 
 # Les boutons agissent-ils dans le jeu ?
+places = ''
 def bouton(c, ms=120):
-    g = re.findall(r'BOUTONS (.*)', adb('logcat', '-d', '-s', 'KoalaRetro'))[-1]; x, y = re.search(rf'(?:^| ){c}=(\d+),(\d+)', g).groups()
+    global places
+    places = (re.findall(r'BOUTONS (.*)', adb('logcat', '-d', '-s', 'KoalaRetro')) or [places])[-1]; g = places; x, y = re.search(rf'(?:^| ){c}=(\d+),(\d+)', g).groups()
     sh(f'input swipe {x} {y} {x} {y} {ms}')
 def jeu():
     from PIL import Image; import io
@@ -134,9 +136,9 @@ def ouvreCodes(): sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Codes
 if lancer('codes', 'KoalaCodes'):
     print('codes départ', teinte()); verif('codes : jeu en place', teinte() == 'bleu')
     ouvreCodes(); photo('codes-liste'); print('CODES', log(r'TROUVES (.*)')); x = ecran(); verif('codes : liste française', trouve('99 Master Balls', x) and trouve('Version France', x)); verif('codes : rien annoncé comme sûr', not trouve('Pour ta version', x))
-    adb('logcat', '-c'); tape('99 Master Balls'); time.sleep(2); photo('codes-attente'); verif('codes : attend le bon moment', 'attente=true' in (log(r'(CODES .*)') or ''))
+    time.sleep(1); tape('99 Master Balls'); time.sleep(2); photo('codes-attente'); tape('99 Hyper Balls'); time.sleep(1); tape('99 Master Balls'); time.sleep(1); verif('codes : attend le bon moment', 'attente=true' in (log(r'(CODES .*)') or ''))
     sh('input keyevent KEYCODE_BACK'); time.sleep(1); photo('codes-menu'); verif('codes : compte dans le menu', bool(trouve('Codes de triche : 1 allumé', ecran()))); sh('input keyevent KEYCODE_BACK'); time.sleep(3); verif('codes : rien écrit trop tôt', teinte() == 'bleu')
-    adb('logcat', '-c'); bouton(96, 300); time.sleep(6); photo('codes-vert'); print('après A', teinte()); verif('codes : démarre tout seul', teinte() == 'vert' and 'attente=false' in (log(r'(CODES .*)') or ''))
+    bouton(96, 300); time.sleep(6); photo('codes-vert'); print('après A', teinte()); verif('codes : démarre tout seul', teinte() == 'vert' and 'attente=false' in (log(r'(CODES .*)') or ''))
     ouvreCodes(); tape('^Ajouter un code$'); time.sleep(2); photo('codes-ajout'); sh('input text Argent'); time.sleep(1); tape('^Le code$'); time.sleep(1); sh('input text bonjour'); time.sleep(1); photo('codes-clavier'); sh('input keyevent KEYCODE_ESCAPE') if False else None
     tape('^Ajouter et allumer$'); time.sleep(1); verif('codes : mauvaise forme refusée', bool(trouve('pas une forme connue', ecran())))
     for _ in range(7): sh('input keyevent KEYCODE_DEL')

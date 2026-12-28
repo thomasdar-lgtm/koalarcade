@@ -293,16 +293,20 @@ class JeuActivity : Activity(), LifecycleOwner {
         codes = l
         Codes.noter(this, cle, l)
         poserCodes()
-        panneau?.rafraichir()
+        panneau?.suivre()
     }
 
     fun basculer(c: Codes.Actif) {
         if (!pret) return
-        val reste = codes.filter { it.code != c.code }
+        // Deux codes qui remplissent la même case se disputeraient : le dernier choisi l'emporte.
+        val case = c.nom.substringBefore(" : ").takeIf { x -> !c.actif && !c.main && x != c.nom && CASES.any { x.startsWith(it) } }
+        val reste = codes.filter { it.code != c.code && (case == null || it.main || it.nom.substringBefore(" : ") != case) }
+        val attendait = codesEnAttente
         changerCodes(if (!c.actif) reste + c.copy(actif = true) else if (c.main) reste + c.copy(actif = false) else reste)
+        if (codesEnAttente && !attendait) dire("Entre dans une maison ou sors-en : le code démarrera tout seul")
     }
 
-    fun eteindreCodes() = changerCodes(codes.mapNotNull { if (it.main) it.copy(actif = false) else null })
+    fun eteindreCodes() { changerCodes(codes.mapNotNull { if (it.main) it.copy(actif = false) else null }); panneau?.rafraichir() }
     fun ajouterCode(nom: String, code: String, ancien: Codes.Actif?) = changerCodes(codes.filter { it.code != code && it.code != ancien?.code } + Codes.Actif(nom, code, ancien?.actif ?: true, true))
     fun supprimerCode(c: Codes.Actif) = changerCodes(codes.filter { it.code != c.code })
 
@@ -541,6 +545,7 @@ class JeuActivity : Activity(), LifecycleOwner {
 
     companion object {
         private const val TAG = "KoalaRetro"
+        private val CASES = listOf("1er objet", "1re Ball", "Magasin", "Prochain Pokémon")
         private const val NINTENDO = 0x057e
         const val GRIS = 0xFFD5DCFF.toInt()
     }
