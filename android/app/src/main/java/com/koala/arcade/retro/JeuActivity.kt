@@ -241,7 +241,7 @@ class JeuActivity : Activity(), LifecycleOwner {
     private fun quitter() {
         if (!console.trois || !pret) return finish()
         enJeu("Sauvegarde…") { v ->
-            val ok = withContext(Dispatchers.IO) { runCatching { v.serializeState().takeIf { it.isNotEmpty() }?.let { Fichiers.ecrire(Fichiers.etat(this, cle, 0), it); it.size } }.getOrNull() }
+            val ok = withContext(Dispatchers.IO) { runCatching { v.serializeState().takeIf { it.isNotEmpty() }?.let { Fichiers.ecrire(Fichiers.etat(this@JeuActivity, cle, 0), it); it.size } }.getOrNull() }
             Log.i(TAG, "SAUVE $cle taille=$ok")
             finish()
         }
@@ -337,7 +337,7 @@ class JeuActivity : Activity(), LifecycleOwner {
 
     private fun sauver(n: Int) {
         if (console.trois) { if (pret) enJeu("Sauvegarde…") { v ->
-            val ok = withContext(Dispatchers.IO) { runCatching { v.serializeState().takeIf { it.isNotEmpty() }?.also { Fichiers.ecrire(Fichiers.etat(this, cle, n), it) } != null }.getOrDefault(false) }
+            val ok = withContext(Dispatchers.IO) { runCatching { v.serializeState().takeIf { it.isNotEmpty() }?.also { Fichiers.ecrire(Fichiers.etat(this@JeuActivity, cle, n), it) } != null }.getOrDefault(false) }
             dire(if (ok) "Partie sauvegardée ($n)" else "Sauvegarde impossible")
         }; return }
         val data = if (pret) jeu?.serializeState() else null
