@@ -337,7 +337,7 @@ tape('USE THIS FOLDER'); time.sleep(2); tape('^ALLOW$'); g = log(r'ANALYSE (\d+ 
 (open(f'{OUT}/drive-log.txt', 'w').write(adb('logcat', '-d')[-600000:])); time.sleep(6); photo('drive-liste'); sh('input swipe 900 500 300 500 400'); time.sleep(4); photo('drive-fans')
 verif('drive : jeux trouvés', g == '8 fichiers, 8 jeux, 8 dossiers')
 fd = adb('logcat', '-d', '-s', 'FauxDrive'); verif('drive : réponse vide puis pleine', 'pret=false' in fd and 'pret=true' in fd); verif('drive : autres dossiers ignorés', 'LISTE drive/Roms/Jeux' in fd and 'LISTE drive/Roms/nand' not in fd and 'LISTE drive/Roms/Doublons' not in fd)
-verif('drive : rien téléchargé pour la liste', 'OUVRE' not in fd)
+verif('drive : aucun jeu téléchargé pour la liste', not re.search(r'OUVRE (?!.*/Pochettes/)', fd))
 sh('input swipe 540 700 540 1900 300'); sh('input swipe 540 700 540 1900 300'); time.sleep(2); x = ecran(); sh('input swipe 1050 1700 1050 1000 700'); time.sleep(2); x += ecran(); verif('drive : titres', all(trouve(m, x) for m in ('Version Bleue', 'uCity', 'FULL 2')))
 if lancer('drive-nes', 'Thwaite'): verif('drive : jeu téléchargé', bool(log(r'TELECHARGE (\w+) 24592', 5)))
 quitter()
@@ -361,7 +361,7 @@ def couleur(nom, cible):
         if re.search(nom, ' '.join(re.findall(r'(?:text|content-desc)="([^"]*)"', nd))):
             q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', b=True))).convert('RGB').crop((max(0, q[0]), q[1], min(w, q[2]), q[3])); d = list(i.getdata())
             return round(sum(all(abs(a - b) < 60 for a, b in zip(p, cible)) for p in d) / len(d), 2)
-sh('input swipe 540 700 540 1900 300'); sh('input swipe 540 700 540 1900 300'); time.sleep(3); photo('drive-pochettes'); a, b, d = couleur('^Pokémon Émeraude FULL$', (0, 230, 0)), couleur('^Pokémon - Version Emeraude|^Pokémon.*Version Émeraude', (230, 0, 0)), couleur('^Thwaite$', (0, 0, 230)); print('IMAGES', a, b, d)
+sh('input swipe 540 700 540 1900 300'); sh('input swipe 540 700 540 1900 300'); time.sleep(3); photo('drive-pochettes'); a, b, d = couleur('^Pokémon Émeraude FULL', (0, 230, 0)), couleur('^Pokémon - Version Emeraude|^Pokémon.*Version Émeraude', (230, 0, 0)), couleur('^Thwaite', (0, 0, 230)); print('IMAGES', a, b, d)
 verif('pochettes : image du jeu de fan', bool(a and a > .4)); verif('pochettes : jeu sans pochette officielle', bool(d and d > .4)); verif('pochettes : la pochette officielle reste', not b)
 actualise(1, 8, 10); actualise(2, 10, 11)
 time.sleep(30); adb('logcat', '-c'); time.sleep(20); verif('drive : plus rien ne tourne ensuite', 'ANALYSE' not in adb('logcat', '-d', '-s', 'KoalaRetro')); print(adb('logcat', '-d', '-s', 'FauxDrive')[-1500:])
