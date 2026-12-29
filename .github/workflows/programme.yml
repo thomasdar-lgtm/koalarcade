@@ -1,0 +1,17 @@
+name: Programme d'essai DS
+on: { push: { branches: [programme-ds] } }
+permissions: { contents: write }
+jobs:
+  programme:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          E=$DEVKITPRO/examples/nds; ls $E/templates; cp $E/templates/arm9/Makefile android/essai/ds/Makefile
+          cd android/essai/ds && make TARGET=KoalaDS; ls -la
+          export PATH=$DEVKITPRO/tools/bin:$PATH; which ndstool; find $DEVKITPRO -name '*arm7*.elf' | head
+          A7=$(find $DEVKITPRO -name '*arm7*.elf' | grep -v dsi | head -1)
+          # Comme une vraie cartouche : programme rangé à 0x4000 et code de jeu connu, pour que le moteur lui donne une mémoire de sauvegarde
+          ndstool -c KoalaCartouche.nds -9 KoalaDS.elf -7 $A7 -h 0x4000 -g ADAF 01 KOALADS; ndstool -i KoalaCartouche.nds; ls -la *.nds
+          mkdir /tmp/d && cp *.nds /tmp/d/ && cd /tmp/d && git init -q -b programme-ds-fini && git config user.name essai && git config user.email essai@local && git add . && git commit -qm "Programme DS d'essai" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" programme-ds-fini
