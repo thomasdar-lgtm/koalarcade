@@ -1224,6 +1224,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 .slSk button{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 -3px 0 #0004,0 0 0 2px #ffffff22}
 .slSk button.on{box-shadow:0 0 0 3px #fff,0 0 14px #fff8}
 .slHelp{font-size:12px}
+#slLv{flex:none;width:min(280px,80vw)}
 /* ---- en ligne ---- */
 .netst{width:min(94vw,430px);text-align:center;font-weight:700;font-size:13px;color:var(--mut);margin-top:-6px}
 .netst.on{color:var(--mint)}
@@ -2499,6 +2500,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
     <div class="snkWrap slWrap">
       <canvas id="slCv"></canvas>
       <div class="ov" id="slOv"><h3 id="slOt">Serpents</h3><p id="slOp">Mange les billes pour grandir. Si ta tête touche un autre serpent, tu deviens des billes&nbsp;!<br>Fais-les foncer dans ton corps pour les manger.</p>
+        <div class="seg slLv" id="slLv"><button data-l="0">Facile</button><button data-l="1">Normal</button><button data-l="2">Difficile</button></div>
         <div class="slSk" id="slSk"></div>
         <button class="btn" id="slGo">Jouer</button>
         <p class="slHelp">Pouce gauche : diriger · bouton TURBO : accélérer (fait maigrir)</p></div>
@@ -2542,7 +2544,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 <script src="croises.js"></script>
 <script>
 'use strict';
-const APP_VERSION='2.22.1';
+const APP_VERSION='2.22.2';
 document.getElementById('ver').textContent='Koalarcade v'+APP_VERSION;
 document.getElementById('mVer').textContent='Version installée : v'+APP_VERSION;
 
@@ -9005,7 +9007,7 @@ WS|Samoa|Apia|as`.split('\n').map(l=>{const[i,n,c,z]=l.split('|');return{i,n,c,z
 /* ---------- SERPENTS ---------- */
 (function(){
   const cv=$('slCv'),ctx=cv.getContext('2d'),ov=$('slOv');
-  const WR=2000,FOOD_N=2200,BOTS=22,TAU=Math.PI*2;
+  const WR=2000,FOOD_N=2200,TAU=Math.PI*2;
   const SKINS=[['#ff4d5e','#ffd23f'],['#3ee6ff','#1f5fd6'],['#2fe39a','#138a4a'],['#b26bff','#ff6fb5'],['#ff8a3d','#ffe07a'],['#c6cde6','#6a7394'],['#ff6fb5','#ffffff'],['#b8f34a','#2a8a5e'],['#ffd23f','#3a2210'],['#4a86ff','#ffffff'],['#19d3c5','#0b4a5a'],['#e0302b','#2a0a0e']];
   const NAMES=['Eucalyptus','Kiki','Wombat','Dingo','Marsupi','Ornitho','Plume','Ziggy','Bambou','Cacahuète','Noisette','Patate','Grizzli','Tornade','Brindille','Pistache','Caramel','Zébulon','Mangue','Biscotte','Réglisse','Câlinou','Ronron','Paprika','Moustache','Cookie','Vanille','Gribouille','Oursin','Poivron'];
   let vig=null,eatT=0,combo=0,comboT=0,boostSnd=0,rings=[],stars=[];for(let i=0;i<220;i++)stars.push([Math.random()*1200,Math.random()*1200,Math.random()*1.6+.3,Math.random()]);
@@ -9028,11 +9030,11 @@ WS|Samoa|Apia|as`.split('\n').map(l=>{const[i,n,c,z]=l.split('|');return{i,n,c,z
   const radius=m=>7+Math.min(19,Math.sqrt(m)*.62);
   const segCount=m=>Math.min(700,Math.floor(10+m*.55));
   function spawnPos(far){for(let k=0;k<40;k++){const a=Math.random()*TAU,d=Math.sqrt(Math.random())*(WR-300),x=Math.cos(a)*d,y=Math.sin(a)*d;if(!far||!me||!me.alive||Math.hypot(x-me.x,y-me.y)>700)return[x,y]}return[0,0]}
-  function makeSnake(bot,mass,sk,name){const[x,y]=bot?spawnPos(true):[0,0],a=Math.random()*TAU,s={x,y,ang:a,tAng:a,mass,bot,alive:true,boost:false,skin:SKINS[sk],name,pts:[],kills:0,ai:{t:0,mode:'wander',tx:0,ty:0,skill:.4+Math.random()*.6},blink:Math.random()*5,bdrop:0};
+  function makeSnake(bot,mass,sk,name){const[x,y]=bot?spawnPos(true):[0,0],a=Math.random()*TAU,sk0=L().sk,s={x,y,ang:a,tAng:a,mass,bot,alive:true,boost:false,skin:SKINS[sk],name,pts:[],kills:0,ai:{t:0,mode:'',skill:sk0[0]+Math.random()*(sk0[1]-sk0[0])},blink:Math.random()*5,bdrop:0};
     const r=radius(mass),d=r*.55;for(let i=0;i<segCount(mass);i++)s.pts.push({x:x-Math.cos(a)*d*i,y:y-Math.sin(a)*d*i});return s}
   function addFood(x,y,v,col,vx,vy){food.push({x,y,v,col:col||FCOL[Math.floor(Math.random()*FCOL.length)],r:v<=1?4:v<=2?5.5:4+Math.min(8,v*1.1),ph:Math.random()*TAU,vx:vx||0,vy:vy||0,life:v>2?50:1e9})}
   function seedFood(){while(food.length<FOOD_N){const a=Math.random()*TAU,d=Math.sqrt(Math.random())*(WR-20);addFood(Math.cos(a)*d,Math.sin(a)*d,Math.random()<.85?1:2)}}
-  function kill(s,by){if(!s.alive)return;s.alive=false;const step=Math.max(1,Math.floor(s.pts.length/Math.max(8,s.mass*.5)));let left=s.mass*.8;
+  function kill(s,by){if(!s.alive)return;s.alive=false;feasts.push({x:s.x,y:s.y,m:s.mass,t:time});const step=Math.max(1,Math.floor(s.pts.length/Math.max(8,s.mass*.5)));let left=s.mass*.8;
     for(let i=0;i<s.pts.length&&left>0;i+=step){const p=s.pts[i],v=Math.min(left,1+Math.random()*3+s.mass/150);left-=v;const c=(Math.floor(i/4)%2)?s.skin[1]:s.skin[0];addFood(p.x+(Math.random()-.5)*14,p.y+(Math.random()-.5)*14,v,c,(Math.random()-.5)*60,(Math.random()-.5)*60)}
     if(by){by.kills++;if(by===me){kills++;sfx.play('slKill');vibe(25);pop(s.pts[0].x,s.pts[0].y,'+'+Math.round(s.mass),s.skin[0])}}
     rings.push({x:s.x,y:s.y,t:0,c:s.skin[0],r:radius(s.mass)});
@@ -9045,17 +9047,32 @@ WS|Samoa|Apia|as`.split('\n').map(l=>{const[i,n,c,z]=l.split('|');return{i,n,c,z
   function buildGrid(){grid.clear();for(const s of snakes){if(!s.alive)continue;const r=radius(s.mass);for(let i=0;i<s.pts.length;i+=2){const p=s.pts[i],k=key(p.x,p.y);let c=grid.get(k);if(!c)grid.set(k,c=[]);c.push(s,p,r)}}}
   function hitAt(x,y,rad,self){const cx=Math.floor(x/CELL),cy=Math.floor(y/CELL);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const c=grid.get((cx+i+1000)*4096+cy+j+1000);if(!c)continue;for(let k=0;k<c.length;k+=3){const s=c[k];if(s===self)continue;const p=c[k+1],R=rad+c[k+2]*.9;if((p.x-x)**2+(p.y-y)**2<R*R)return s}}return null}
   // ===== IA =====
+  // niveaux : nombre de serpents, adresse, agressivité, encerclement, charognards, chasse au joueur
+  const LV=[{n:16,sk:[.15,.45],agg:.15,circ:0,scav:.25,hunt:0,m:180},{n:22,sk:[.4,.8],agg:.5,circ:.45,scav:.6,hunt:.3,m:300},{n:26,sk:[.7,1],agg:.85,circ:1,scav:.95,hunt:.7,m:420}];
+  let lvl=store.get('slLevel',1),feasts=[];
+  const L=()=>LV[lvl];
   function think(s,dt){const A=s.ai;A.t-=dt;const r=radius(s.mass);
-    // danger : rayons devant
-    const look=60+r*4;let danger=0,best=null;
-    for(const da of[0,-.5,.5,-1,1]){const a=s.ang+da;let hit=false;for(let d=r*2;d<=look;d+=r*1.6){const x=s.x+Math.cos(a)*d,y=s.y+Math.sin(a)*d;if(x*x+y*y>(WR-r*2)**2||hitAt(x,y,r*.8,s)){hit=true;if(da===0)danger=1-d/look+.3;break}}
-      if(!hit&&(!best||Math.abs(da)<Math.abs(best)))best=da}
-    if(danger>0&&Math.random()<s.ai.skill+.3){s.tAng=s.ang+(best==null?Math.PI*.8:best*1.4+Math.sign(best||1)*.3);s.boost=false;return}
-    if(A.t>0)return;A.t=.15+Math.random()*.2;
+    // 1. danger : rayons devant (prioritaire)
+    const look=60+r*4+(s.boost?60:0);let danger=0,best=null;
+    for(const da of[0,-.45,.45,-.9,.9,-1.5,1.5]){const a=s.ang+da;let hit=false;for(let d=r*2;d<=look;d+=r*1.5){const x=s.x+Math.cos(a)*d,y=s.y+Math.sin(a)*d;if(x*x+y*y>(WR-r*2)**2||hitAt(x,y,r*.8,s)){hit=true;if(da===0)danger=1-d/look+.3;break}}
+      if(!hit&&(best==null||Math.abs(da)<Math.abs(best)))best=da}
+    if(danger>0&&Math.random()<A.skill+.25){s.tAng=s.ang+(best==null?Math.PI*.8:best*1.3+Math.sign(best||1)*.25);s.boost=false;if(A.mode==='circle')A.mode='';return}
+    // 2. encerclement en cours : tourner autour de la proie en resserrant
+    if(A.mode==='circle'){const o=A.tg;A.ct-=dt;if(!o||!o.alive||A.ct<=0||Math.hypot(o.x-s.x,o.y-s.y)>520){A.mode=''}else{
+      const len=segCount(s.mass)*r*.55,R=Math.max(r*3,len/TAU*(.55+A.ct/A.c0*.45)),phi=Math.atan2(s.y-o.y,s.x-o.x)+A.dir*.55;
+      s.tAng=Math.atan2(o.y+Math.sin(phi)*R-s.y,o.x+Math.cos(phi)*R-s.x);s.boost=A.skill>.7&&A.ct<A.c0*.5&&s.mass>80;return}}
+    if(A.t>0)return;A.t=.12+Math.random()*.18;
     const d0=Math.hypot(s.x,s.y);if(d0>WR-260){s.tAng=Math.atan2(-s.y,-s.x)+(Math.random()-.5)*.6;s.boost=false;return}
-    // attaque : couper la route d'un plus petit
-    if(s.mass>40&&Math.random()<A.skill*.5){for(const o of snakes){if(o===s||!o.alive||o.mass>s.mass*.9)continue;const dx=o.x-s.x,dy=o.y-s.y,d=Math.hypot(dx,dy);if(d<300){const px=o.x+Math.cos(o.ang)*(70+radius(o.mass)*3),py=o.y+Math.sin(o.ang)*(70+radius(o.mass)*3);s.tAng=Math.atan2(py-s.y,px-s.x);s.boost=d<200&&s.mass>60&&Math.random()<A.skill;return}}}
-    // nourriture : meilleure valeur proche
+    // 3. charognard : foncer vers les restes d'un serpent mort
+    if(Math.random()<L().scav*A.skill){let bfz=null,bd=560;for(const f of feasts){const d=Math.hypot(f.x-s.x,f.y-s.y);if(d<bd&&f.m>8){bd=d;bfz=f}}
+      if(bfz){s.tAng=Math.atan2(bfz.y-s.y,bfz.x-s.x);s.boost=bd>120&&s.mass>25&&Math.random()<A.skill;return}}
+    // 4. proies : encercler un petit, ou lui couper la route
+    if(s.mass>35){let prey=null,pd=1e9;for(const o of snakes){if(o===s||!o.alive||o.mass>s.mass*.85)continue;const d=Math.hypot(o.x-s.x,o.y-s.y)*(o===me?1-L().hunt*.6:1);if(d<pd&&d<340){pd=d;prey=o}}
+      if(prey){if(s.mass>prey.mass*2.4&&Math.random()<L().circ*A.skill*.6){A.mode='circle';A.tg=prey;A.c0=A.ct=4+Math.random()*4;A.dir=Math.random()<.5?1:-1;return}
+        if(Math.random()<L().agg*A.skill){const k=70+radius(prey.mass)*3+(prey.boost?80:0),px=prey.x+Math.cos(prey.ang)*k,py=prey.y+Math.sin(prey.ang)*k;s.tAng=Math.atan2(py-s.y,px-s.x);s.boost=pd<220&&s.mass>60&&Math.random()<A.skill*L().agg;return}}}
+    // 5. fuir les têtes des gros serpents qui approchent
+    for(const o of snakes){if(o===s||!o.alive||o.mass<s.mass*1.5)continue;const dx=s.x-o.x,dy=s.y-o.y,d=Math.hypot(dx,dy);if(d<150+radius(o.mass)*3&&Math.random()<A.skill){s.tAng=Math.atan2(dy,dx);s.boost=d<120&&s.mass>30&&Math.random()<A.skill*.5;return}}
+    // 6. nourriture : meilleure valeur proche
     let bf=null,bv=0;for(const f of food){const dx=f.x-s.x,dy=f.y-s.y;if(Math.abs(dx)>380||Math.abs(dy)>380)continue;const v=f.v*f.v/(30+Math.hypot(dx,dy));if(v>bv){bv=v;bf=f}}
     if(bf){s.tAng=Math.atan2(bf.y-s.y,bf.x-s.x);s.boost=bf.v>3&&s.mass>30&&Math.random()<A.skill*.4}else{s.tAng+=(Math.random()-.5)*1.2;s.boost=false}}
   // ===== simulation =====
@@ -9081,10 +9098,10 @@ WS|Samoa|Apia|as`.split('\n').map(l=>{const[i,n,c,z]=l.split('|');return{i,n,c,z
         for(let i=food.length-1;i>=0;i--){const f=food[i],dx=s.x-f.x,dy=s.y-f.y;if(Math.abs(dx)>R||Math.abs(dy)>R)continue;const d=Math.hypot(dx,dy);
           if(d<r+f.r){s.mass+=f.v;food.splice(i,1);if(s===me){if(time-eatT>.045){eatT=time;combo=time-comboT<.6?combo+1:0;comboT=time;sfx.play(f.v>3?'slBig':'slEat',combo)}sparks(f.x,f.y,f.col,f.v>3?8:3);if(f.v>3)pop(f.x,f.y,'+'+Math.round(f.v*10),f.col)}}else if(d<R){f.x+=dx/d*Math.min(d,260*dt);f.y+=dy/d*Math.min(d,260*dt)}}}
       food=food.filter(f=>f.life>0);if(food.length>3600)food.splice(0,food.length-3600);seedFood();
-      snakes=snakes.filter(s=>s.alive||s===me);while(snakes.filter(s=>s.bot).length<BOTS)snakes.push(makeSnake(true,10+Math.random()*Math.random()*260,Math.floor(Math.random()*SKINS.length),NAMES[Math.floor(Math.random()*NAMES.length)]));
+      snakes=snakes.filter(s=>s.alive||s===me);while(snakes.filter(s=>s.bot).length<L().n)snakes.push(makeSnake(true,10+Math.random()*Math.random()*L().m,Math.floor(Math.random()*SKINS.length),NAMES[Math.floor(Math.random()*NAMES.length)]));
       if(me.alive){const rk=rank();bestRank=Math.min(bestRank,rk);if(me.mass>best){best=Math.round(me.mass)}}
       if(state==='dead'){deadT+=dt;if(deadT>1.4&&!ov.dataset.shown)over()}}
-    parts.forEach(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.95;p.vy*=.95});parts=parts.filter(p=>p.t<p.l);pops.forEach(p=>p.t+=dt);while(pops.length&&pops[0].t>1)pops.shift();rings.forEach(r=>r.t+=dt);rings=rings.filter(r=>r.t<.7);
+    parts.forEach(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.95;p.vy*=.95});parts=parts.filter(p=>p.t<p.l);pops.forEach(p=>p.t+=dt);while(pops.length&&pops[0].t>1)pops.shift();rings.forEach(r=>r.t+=dt);rings=rings.filter(r=>r.t<.7);feasts=feasts.filter(f=>time-f.t<6);
     if(shakeT>0)shakeT-=dt;
     // caméra
     const tgt=me&&(me.alive||state==='dead')?me:{x:0,y:0,mass:10};const z=Math.max(.42,Math.min(1.05,1.08-Math.sqrt(tgt.mass)/55))*Math.min(1,W/380+.15);
@@ -9159,20 +9176,22 @@ WS|Samoa|Apia|as`.split('\n').map(l=>{const[i,n,c,z]=l.split('|');return{i,n,c,z
   function size(){const r=cv.parentElement.getBoundingClientRect();W=Math.max(280,Math.round(r.width));H=Math.max(380,Math.round(window.innerHeight-r.top-14));dpr=Math.min(devicePixelRatio||1,2);
     cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';pat=null}
   function loop(t){const dt=Math.min(.04,Math.max(0,(t-last)/1000));last=t;if(keys.ArrowLeft&&me)me.tAng=me.ang-.5;if(keys.ArrowRight&&me)me.tAng=me.ang+.5;step(dt);draw();raf=requestAnimationFrame(loop)}
-  function start(){snakes=[];food=[];parts=[];kills=0;bestRank=99;me=makeSnake(false,10,skin,'Toi');snakes.push(me);for(let i=0;i<BOTS;i++)snakes.push(makeSnake(true,10+Math.random()*Math.random()*300,Math.floor(Math.random()*SKINS.length),NAMES[i%NAMES.length]));
+  function start(){snakes=[];food=[];parts=[];feasts=[];kills=0;bestRank=99;me=makeSnake(false,10,skin,'Toi');snakes.push(me);for(let i=0;i<L().n;i++)snakes.push(makeSnake(true,10+Math.random()*Math.random()*L().m,Math.floor(Math.random()*SKINS.length),NAMES[i%NAMES.length]));
     seedFood();cam.x=0;cam.y=0;state='play';ov.hidden=true;delete ov.dataset.shown;sfx.play('start')}
   function over(){ov.dataset.shown='1';const sc=Math.round(me.mass*10),rec=store.get('slBest',0);if(sc>rec)store.set('slBest',sc);
     $('slOt').textContent=sc>rec?'Nouveau record !':'Mangé !';$('slOp').innerHTML='Taille '+sc+(sc>rec?'':' · record '+rec)+'<br>Meilleur rang : '+(bestRank<99?bestRank:'–')+' · '+kills+' serpent'+(kills>1?'s':'')+' mangé'+(kills>1?'s':'');$('slB').textContent=Math.max(sc,rec);$('slGo').textContent='Rejouer';skins();ov.hidden=false}
   function skins(){$('slSk').innerHTML=SKINS.map((k,i)=>'<button data-i="'+i+'" class="'+(i===skin?'on':'')+'" style="background:linear-gradient(90deg,'+k[0]+' 0 50%,'+k[1]+' 50%)" aria-label="couleur '+(i+1)+'"></button>').join('')}
+  function lvUI(){document.querySelectorAll('#slLv button').forEach(b=>b.classList.toggle('on',+b.dataset.l===lvl))}
+  $('slLv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lvl=+b.dataset.l;store.set('slLevel',lvl);lvUI();sfx.play('tick')});
   $('slSk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;skin=+b.dataset.i;store.set('slSkin',skin);skins();sfx.play('tick')});
   $('slGo').addEventListener('click',()=>{if(state==='pause'){state='play';ov.hidden=true}else start()});
   function pause(){joy.on=false;bid.clear();if(me)me.boost=false;if(state==='play'){state='pause';$('slOt').textContent='En pause';$('slOp').textContent='Taille '+Math.round(me.mass*10);$('slGo').textContent='Reprendre';skins();ov.hidden=false}}
-  enterHooks.vSl=()=>{$('slB').textContent=store.get('slBest',0);skins();size();if(!snakes.length){me=makeSnake(false,10,skin,'Toi');me.alive=false;for(let i=0;i<BOTS;i++)snakes.push(makeSnake(true,10+Math.random()*250,Math.floor(Math.random()*SKINS.length),NAMES[i%NAMES.length]));seedFood();state='idle'}
+  enterHooks.vSl=()=>{$('slB').textContent=store.get('slBest',0);skins();lvUI();size();if(!snakes.length){me=makeSnake(false,10,skin,'Toi');me.alive=false;for(let i=0;i<L().n;i++)snakes.push(makeSnake(true,10+Math.random()*L().m*.8,Math.floor(Math.random()*SKINS.length),NAMES[i%NAMES.length]));seedFood();state='idle'}
     if(raf===null){last=performance.now();raf=requestAnimationFrame(loop)}};
   leaveHooks.vSl=()=>{pause();if(raf!==null){cancelAnimationFrame(raf);raf=null}};
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&current==='vSl')pause()});
   addEventListener('resize',()=>{if(current==='vSl')size()});
-  if(location.hostname==='localhost')window.__sl={get:()=>({state,me,snakes,food,cam}),start,dir:a=>{me.tAng=a},boost:b=>{me.boost=b},kill:()=>kill(me,null)};
+  if(location.hostname==='localhost')window.__sl={lv:l=>{lvl=l},get:()=>({state,me,snakes,food,cam}),start,dir:a=>{me.tAng=a},boost:b=>{me.boost=b},kill:()=>kill(me,null)};
 })();
 
 /* ---------- DUEL REFLEXES ---------- */
