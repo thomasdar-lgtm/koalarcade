@@ -40,7 +40,15 @@ ec('Course 64 - 99\\files\\3\\99_3.z64',rom('n64'))
 zp('Dragon Conte - 501\\files\\9\\501_9.zip',f={'dc.cue':b'FILE "dc (Track 1).bin" BINARY\r\n  TRACK 01 MODE2/2352\r\nFILE "dc (Track 2).bin" BINARY\r\n','dc (Track 1).bin':rom('p1'),'dc (Track 2).bin':rom('p2')})
 ec('Incomplet - 502\\x.cue',b'FILE "absent.bin" BINARY\r\n')
 ec('casse\\abime.zip',b'PK pas un zip')
-ec('DS\\jeu.nds',rom('ds'))
+ec('PSP\\jeu.iso',rom('iso'))
+def ds(g,code,cible=None,chiffre=False,n=0x30000):
+    d=bytearray(rom(g,n));d[0xC:0x10]=code.encode();d[0x20:0x24]=struct.pack('<I',0x4000);d[0x4000:0x4008]=b'\x12\x34\x56\x78'*2 if chiffre else b'\xff\xde\xff\xe7'*2;return forge(bytes(d),cible) if cible else bytes(d)
+NDS=[x.rstrip('\n') for x in open('outils/koalatri/nds.txt',encoding='utf-8')]
+nc=lambda t:[x[:8] for x in NDS if x[8:].startswith(t)][0]
+platine=ds('platine','CPUF',nc('Pokemon - Version Platine (France)'));ec('DS\\3541 - Pokemon Version Platine (F).nds',platine)
+ec('DS\\Pokemon Platinum (U).nds',ds('platinum','CPUE'))
+zp('Pokémon HeartGold - 777\\files\\8\\777_8.zip',f={'777_8.nds':ds('hg','IPKF')});ec('DS\\Pokemon Or HeartGold.nds',ds('hgc','IPKF',chiffre=True))
+ec('DS\\Pokemon Platine Fan.nds',ds('fan','CPUF'));ec('DS\\2049 - Jeu Chiffre (Europe).nds',ds('ch','AAAP',chiffre=True));ec('DS\\coupe.nds',b'x'*300)
 ec('Même Nom - 21\\files\\1\\a.gb',rom('n1'));ec('Même Nom - 22\\files\\1\\b.gb',rom('n2'))
 def gba(g,l,cible=None):
     d=bytearray(rom(g));d[0xAF]=ord(l);return forge(bytes(d),cible) if cible else bytes(d)
@@ -64,6 +72,7 @@ def lancer(bat='Koalatri.bat',D=D):
 lancer();un=etat(D);print('\n'.join(sorted(un)));print(open(D+'\\Rapport Koalatri.txt',encoding='utf-8-sig').read())
 import json
 att=['Game Boy\\Pokémon - Version Bleue.gb','Game Boy Color\\Pokémon Bleu Abysse.gbc','Game Boy Advance\\Pokémon - Version Emeraude.gba','NES\\Super Mario Bros. 3.nes','Super Nintendo\\Super Jeu Inventé.smc','Mega Drive\\Sonique.md','Mega Drive\\Soleil.md','Master System\\Alex Kidd in Miracle World.sms','Nintendo 64\\Course 64.z64','PlayStation\\Dragon Conte\\dc.cue','PlayStation\\Dragon Conte\\dc (Track 1).bin','PlayStation\\Dragon Conte\\dc (Track 2).bin','Game Boy\\Même Nom.gb','Game Boy\\Jeu Fan v1.2.gb','Game Boy Advance\\Mario & Luigi - Superstar Saga.gba','Game Boy Advance\\Pokémon Emeraude FULL.gba','Game Boy Advance\\Pokémon Emeraude FULL 2.gba','Game Boy Advance\\Pokémon Émeraude +.gba','Game Boy Advance\\Pokémon CHROME.gba','Game Boy Advance\\Pokémon Éclat Pourpre.gba','Game Boy Advance\\Pokémon - Version Rubis.gba','Game Boy\\Loin.gb']+(['Game Boy\\Archive 7z.gb'] if os.path.exists(sept) else [])
+att+=['Nintendo DS\\Pokémon - Version Platine.nds','Nintendo DS\\Pokémon HeartGold.nds','Nintendo DS\\Pokémon Platine Fan.nds','Nintendo DS\\Jeu Chiffre.nds']
 ko=[]
 def v(n,c):print('OK  ' if c else 'RATE',n);c or ko.append(n)
 for a in att:v(a,a in un)
@@ -74,6 +83,8 @@ lancer();deux=etat(D);v('deuxième passage : rien de recopié',{k:x for k,x in u
 v('dossier temporaire nettoyé',not [x for x in os.listdir(os.environ['TEMP']) if x.startswith('koalatri-')])
 md=lambda b:hashlib.md5(b).hexdigest()
 v('garde la version européenne officielle',un.get('Game Boy Advance\\Mario & Luigi - Superstar Saga.gba')==md(ml_eu))
+v('DS : garde Platine française officielle',un.get('Nintendo DS\\Pokémon - Version Platine.nds')==md(platine))
+rap=open(D+'\\Rapport Koalatri.txt',encoding='utf-8-sig').read();v('DS : jeu chiffré signalé','Jeu Chiffre : copie encore chiffrée' in rap);v('DS : fichier coupé signalé','coupe.nds : fichier DS incomplet' in rap);v('PSP laissée de côté','jeu.iso' in rap)
 v('garde Rubis française',un.get('Game Boy Advance\\Pokémon - Version Rubis.gba')==md(rubis))
 v('garde la version la plus récente',un.get('Game Boy\\Jeu Fan v1.2.gb')==md(fan2))
 # Le cas de Thomas : dossier déjà rempli par l'ancien Koalatri, on relance le nouveau dessus.

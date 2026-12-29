@@ -11,8 +11,8 @@ public class Koalatri
 {
     static readonly Dictionary<string, string> Dossiers = new Dictionary<string, string> {
         { "gb", "Game Boy" }, { "gbc", "Game Boy Color" }, { "gba", "Game Boy Advance" }, { "nes", "NES" }, { "snes", "Super Nintendo" },
-        { "sms", "Master System" }, { "md", "Mega Drive" }, { "n64", "Nintendo 64" }, { "ps1", "PlayStation" } };
-    static readonly HashSet<string> Autres = new HashSet<string>(new[] { ".iso", ".chd", ".pbp", ".cso", ".nds", ".3ds", ".cia", ".gg", ".pce", ".ngp", ".ngc", ".ws", ".wsc", ".rvz", ".gcm", ".wbfs", ".img", ".mdf", ".ccd", ".gdi", ".cdi", ".xci", ".nsp", ".fds" });
+        { "sms", "Master System" }, { "md", "Mega Drive" }, { "n64", "Nintendo 64" }, { "ps1", "PlayStation" }, { "nds", "Nintendo DS" } };
+    static readonly HashSet<string> Autres = new HashSet<string>(new[] { ".iso", ".chd", ".pbp", ".cso", ".3ds", ".cia", ".gg", ".pce", ".ngp", ".ngc", ".ws", ".wsc", ".rvz", ".gcm", ".wbfs", ".img", ".mdf", ".ccd", ".gdi", ".cdi", ".xci", ".nsp", ".fds" });
     static readonly HashSet<string> Archives = new HashSet<string>(new[] { ".zip", ".7z", ".rar" });
     const string Interdits = "<>:\"/\\|?*";
 
@@ -23,7 +23,7 @@ public class Koalatri
     int copies, presents, doublons, fichiers, examines, passe;
 
     /// Une version d'un jeu ; entre plusieurs versions du même jeu, on ne garde que la meilleure.
-    class Version { public string Id, S, Nom, Region, X, Origine; public int Langue, Officiel, Sain; public long Numero; public DateTime Date; }
+    class Version { public string Id, S, Nom, Region, X, Origine, Rapide; public bool Chiffre; public int Langue, Officiel, Sain; public long Numero; public DateTime Date; }
     readonly Dictionary<string, Version> gardes = new Dictionary<string, Version>();                 // jeu -> version gardée
     readonly Dictionary<string, string> jeuDe = new Dictionary<string, string>();                    // version -> jeu
     readonly Dictionary<string, Version> versions = new Dictionary<string, Version>();
@@ -128,6 +128,7 @@ public class Koalatri
             case ".gb": case ".gbc": case ".gba": case ".nes": case ".sms": s = x.Substring(1); break;
             case ".sfc": case ".smc": s = "snes"; break;
             case ".gen": case ".smd": case ".md": case ".bin": s = "md"; break; // .gen et .bin sont rangés en .md
+            case ".nds": s = "nds"; break;
             case ".z64": case ".n64": case ".v64": s = "n64"; break;
             default: if (Autres.Contains(x)) autres.Add(Court(f)); return;
         }
@@ -147,6 +148,7 @@ public class Koalatri
             else if (data.Length > 0x143) s = (data[0x143] & 0x80) != 0 ? "gbc" : "gb";
             x = "." + s;
         }
+        if (s == "nds" && data.Length < 0x4200) { problemes.Add(Court(f) + " : fichier DS incomplet"); return; }
         string officiel = null;
         if (noms.ContainsKey(s) && !noms[s].TryGetValue(crc, out officiel)) noms[s].TryGetValue(nu, out officiel);
         var id = s + crc + data.Length;
@@ -155,22 +157,23 @@ public class Koalatri
         {
             var g = versions[id]; if (gardes[jeuDe[id]] != g) return;
             if (g.Officiel == 0 && noms.ContainsKey(s)) inconnus.Add(Dossiers[s] + " : " + g.Nom);
+            if (g.Chiffre) problemes.Add(Dossiers[s] + " : " + g.Nom + " : copie encore chiffrée, Koalarcade ne pourra pas la lancer");
             Poser(g, data, crc); return;
         }
         string titre, region = "";
         // Un jeu modifié par un fan ([h]) garde le nom qu'on lui a donné.
         bool connu = officiel != null && officiel.IndexOf("[h", StringComparison.Ordinal) < 0;
         if (connu) { titre = Titre(officiel); var m = Regex.Match(officiel, @"\(([^)]*)\)"); if (m.Success) region = m.Groups[1].Value; }
-        else titre = Deviner(f, chemin) ?? "Jeu inconnu " + crc;
+        else titre = (s == "nds" ? Numerote(f, chemin) : Deviner(f, chemin)) ?? "Jeu inconnu " + crc;
         var indices = (officiel ?? "") + " " + Path.GetFileName(f) + " " + string.Join(" ", chemin.Skip(Math.Max(0, chemin.Count - 4)));
         Proposer(new Version { Id = id, S = s, Nom = Propre(titre), Region = Propre(region), X = x, Origine = Origine(f, chemin), Officiel = connu ? 1 : 0,
-            Langue = Langue(s, data, connu ? officiel : indices), Sain = Regex.IsMatch(indices, @"\[b\d*\]|\((Beta|Proto|Demo|Sample|Pirate)", RegexOptions.IgnoreCase) ? 0 : 1,
+            Langue = Langue(s, data, connu ? officiel : indices), Sain = Regex.IsMatch(indices, @"\[b\d*\]|\((Beta|Proto|Demo|Sample|Pirate)", RegexOptions.IgnoreCase) || (s == "nds" && Chiffre(data)) ? 0 : 1, Chiffre = s == "nds" && Chiffre(data), Rapide = s == "nds" ? Rapide(new MemoryStream(data)) : null,
             Numero = Numero(chemin), Date = File.GetLastWriteTime(f) });
     }
 
     void Proposer(Version v)
     {
-        var jeu = v.S + "|" + Cle(v.Nom); versions[v.Id] = v; jeuDe[v.Id] = jeu;
+        var jeu = v.S + "|" + Cle(v.Nom, v.S == "nds" ? PokemonDS : Pokemon); versions[v.Id] = v; jeuDe[v.Id] = jeu;
         Version a; if (!gardes.TryGetValue(jeu, out a) || Mieux(v, a)) gardes[jeu] = v;
     }
 
@@ -191,6 +194,7 @@ public class Koalatri
         if (Regex.IsMatch(n, @"\(F\)|\(Fr\b|\(France|\bFr[,)]|\bVF\b|\bfran[cç]ais|\bfrench\b|\[T[+-]?Fr|\[tr fr", RegexOptions.IgnoreCase)) return 4;
         if (Regex.IsMatch(n, @"\[tr |\[T[+-]", RegexOptions.IgnoreCase)) return 1;
         if (s == "gba" && d.Length > 0xB0) { var c = (char)d[0xAF]; if (c == 'F') return 4; if (c == 'P' || c == 'X' || c == 'Y') return 3; if (c == 'E') return 2; if ("DSIJ".IndexOf(c) >= 0) return 1; }
+        if (s == "nds" && d.Length > 0x10) { var c = (char)d[0xF]; if (c == 'F') return 4; if ("PXYZVWUO".IndexOf(c) >= 0) return 3; if (c == 'E' || c == 'T') return 2; if ("DSIJKCHQRM".IndexOf(c) >= 0) return 1; }
         if (s == "snes") { int e = d.Length % 1024 == 512 ? 512 : 0; foreach (var a in new[] { 0x7FC0 + e, 0xFFC0 + e }) if (d.Length > a + 32 && ((d[a + 28] | d[a + 29] << 8) ^ (d[a + 30] | d[a + 31] << 8)) == 0xFFFF) { int p = d[a + 25]; return p == 6 ? 4 : p == 2 ? 3 : p == 1 ? 2 : 1; } }
         if (Regex.IsMatch(n, @"Europe|\(E\)|World", RegexOptions.IgnoreCase)) return 3;
         if (Regex.IsMatch(n, @"\(USA|\(U\)|United Kingdom|Australia", RegexOptions.IgnoreCase)) return 2;
@@ -213,8 +217,39 @@ public class Koalatri
         new[] { "rouge", "red", "rote", "roja", "rossa" }, new[] { "bleue", "bleu", "blue", "blaue", "azul", "blu" },
         new[] { "jaune", "yellow", "gelbe", "amarilla", "gialla", "jauneeditionspecialepikachu", "yellowspecialpikachuedition", "yellowspecialeditionpikachu" } };
 
+    /// La DS a ses propres versions : mêmes règles, autre liste.
+    static readonly string[][] PokemonDS = {
+        new[] { "diamant", "diamond", "diamante", "diamantedition" }, new[] { "perle", "pearl", "perla", "perl" }, new[] { "platine", "platinum", "platin", "platino" },
+        new[] { "orheartgold", "heartgold", "goldeneheartgold", "oroheartgold" }, new[] { "argentsoulsilver", "soulsilver", "silbernesoulsilver", "platasoulsilver", "argentosoulsilver" },
+        new[] { "noire", "noir", "black", "schwarze", "negra", "nera" }, new[] { "blanche", "blanc", "white", "weisse", "blanca", "bianca" },
+        new[] { "noire2", "noir2", "black2", "schwarze2", "negra2", "nera2" }, new[] { "blanche2", "blanc2", "white2", "weisse2", "blanca2", "bianca2" } };
+
+    /// Partie de cartouche que la console exige déchiffrée : même règle que dans Koalarcade.
+    static bool Chiffre(byte[] d)
+    {
+        if (d.Length < 0x4020) return false; long debut = BitConverter.ToUInt32(d, 0x20);
+        if (debut < 0x4000 || debut + 0x14 > d.Length || Encoding.ASCII.GetString(d, 0xC, 4) == "####") return false;
+        return BitConverter.ToUInt32(d, (int)debut) != 0xE7FFDEFF;
+    }
+
+    /// Empreinte rapide des gros fichiers : la taille et trois morceaux. Le dossier Drive n'a pas à être relu en entier à chaque fois.
+    static string Rapide(Stream s)
+    {
+        long n = s.Length; var b = new byte[3 * 65536]; int k = 0;
+        foreach (var p in new[] { 0L, Math.Max(0, n / 2 - 32768), Math.Max(0, n - 65536) }) { s.Position = p; int fin = k + 65536, r; while (k < fin && (r = s.Read(b, k, fin - k)) > 0) k += r; k = fin; }
+        return n + "-" + Crc(b, 0);
+    }
+    static string Rapide(string f) { using (var s = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)) return Rapide(s); }
+
+    /// Beaucoup de jeux DS circulent avec un numéro devant : « 1015 - Pokemon Diamant (F).nds ».
+    static string Numerote(string f, List<string> chemin)
+    {
+        var sans = new Regex(@"^\d{4} ?[-_] ?(?=\S)");
+        var t = Deviner(Path.Combine(Path.GetDirectoryName(f), sans.Replace(Path.GetFileName(f), "")), chemin.Select(c => sans.Replace(c, "")).ToList()); return t;
+    }
+
     /// Deux écritures du même titre donnent la même clé : accents, tirets, majuscules, « The », numéro de version, nom étranger des Pokémon.
-    static string Cle(string titre)
+    static string Cle(string titre, string[][] pokemon = null)
     {
         var b = new StringBuilder();
         foreach (var c in titre.Normalize(NormalizationForm.FormD)) if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark) b.Append(char.ToLowerInvariant(c));
@@ -223,7 +258,7 @@ public class Koalatri
         if (mots.Contains("pokemon"))
         {
             var reste = string.Concat(mots.Where(m => m != "pokemon" && m != "version" && m != "versione" && m != "edicion" && (m != "edition" || mots.Contains("pikachu"))));
-            foreach (var p in Pokemon) if (p.Contains(reste)) return "pokemon" + p[0];
+            foreach (var p in pokemon ?? Pokemon) if (p.Contains(reste)) return "pokemon" + p[0];
             if (reste != "") return "pokemon" + reste;
         }
         var cle = string.Concat(mots); return cle == "" ? titre.ToLowerInvariant() : cle;
@@ -241,7 +276,9 @@ public class Koalatri
                 if (f.EndsWith(".tmp")) continue;
                 Proteger(f, () =>
                 {
-                    var data = File.ReadAllBytes(f); var id = s + Crc(data, 0) + data.Length; Version v;
+                    Version v; string id;
+                    if (s == "nds") { var r = Rapide(f); v = versions.Values.FirstOrDefault(w => w.Rapide == r); if (v == null) return; id = v.Id; }
+                    else { var data = File.ReadAllBytes(f); id = s + Crc(data, 0) + data.Length; }
                     if (!versions.TryGetValue(id, out v)) return; // rien à voir avec les jeux d'origine : on n'y touche pas
                     var g = gardes[jeuDe[id]];
                     if (g != v)
@@ -267,10 +304,12 @@ public class Koalatri
             var c = Path.Combine(d, n);
             if (File.Exists(c))
             {
-                if (new FileInfo(c).Length == data.Length && Crc(File.ReadAllBytes(c), 0) == crc) { presents++; Noter(s, n); return; }
+                if (new FileInfo(c).Length == data.Length && (v.Rapide != null ? Rapide(c) == v.Rapide : Crc(File.ReadAllBytes(c), 0) == crc)) { presents++; Noter(s, n); return; }
                 continue;
             }
-            var t = c + ".tmp"; File.WriteAllBytes(t, data); File.Move(t, c);
+            long libre = long.MaxValue; try { libre = new DriveInfo(Path.GetPathRoot(dest)).AvailableFreeSpace; } catch { }
+            if (libre < data.Length + (100L << 20)) { problemes.Add(Dossiers[s] + " : " + n + " : pas copié, il n'y a plus assez de place dans le dossier d'arrivée"); return; }
+            var t = c + ".tmp"; try { File.WriteAllBytes(t, data); File.Move(t, c); } catch { try { File.Delete(t); } catch { } throw; }
             copies++; nouveaux.Add(Dossiers[s] + " : " + n); Noter(s, n); return;
         }
     }
