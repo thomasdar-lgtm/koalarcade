@@ -431,7 +431,7 @@ class JeuActivity : Activity(), LifecycleOwner {
             lifecycleScope.launch {
                 sections = withContext(Dispatchers.IO) {
                     runCatching {
-                        val f = if (Fichiers.enLigne(intent.data)) Fichiers.telecharge(this@JeuActivity, cle, console) else Fichiers.jeu(this@JeuActivity, "$cle.${console.id}")
+                        val f = if (Fichiers.enLigne(intent.data) || console.deux) Fichiers.telecharge(this@JeuActivity, cle, console) else Fichiers.jeu(this@JeuActivity, "$cle.${console.id}")
                         val (exact, marque) = Codes.identifier(this@JeuActivity, console, f)
                         val noms = listOfNotNull(intent.getStringExtra("fichier")?.substringBeforeLast('.'), intent.getStringExtra("titre"), intent.getStringExtra("jaquette"))
                         Codes.depuis(this@JeuActivity, console).pour(exact, noms, marque).also { l -> Log.i(TAG, "TROUVES ${l.sumOf { it.codes.size }} exact=$exact marque=$marque versions=${l.map { it.version + if (it.sure) "*" else "" }}") }

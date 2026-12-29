@@ -34,6 +34,7 @@ def tape(m, attente=20):
         if a and 'responding' in x: sh(f'input tap {a[0]} {a[1]}'); time.sleep(2); continue
         p = trouve(m, x)
         if p: sh(f'input tap {p[0]} {p[1]}'); return p
+        if m in ('^Quitter$', '^Recommencer le jeu$') and trouve('^Reprendre$|^Réglages$|^Avance rapide', x): sh('input swipe 540 1500 540 500 300') # bas du menu
         time.sleep(1)
     print('INTROUVABLE', m); photo('introuvable'); open(f'{OUT}/ecran.xml', 'w').write(ecran()); return None
 def verif(nom, ok):
@@ -221,7 +222,7 @@ if lancer('nds', 'KoalaCartouche'):
     # Codes de triche : la cartouche porte le code d'un vrai jeu (A2DP), la liste montre donc les siens ; ceux qu'on allume ici visent la case prévue du programme
     triche = lambda: (sh('input keyevent KEYCODE_BACK'), time.sleep(1), tape('^Codes de triche'), time.sleep(4)); ferme = lambda: (sh('input keyevent KEYCODE_BACK'), time.sleep(1), sh('input keyevent KEYCODE_BACK'), time.sleep(3))
     def ajoute(nom, code):
-        tape('^Ajouter un code$'); time.sleep(2); sh('input text ' + nom); time.sleep(1); tape('^Le code$'); time.sleep(1); sh('input text ' + code.replace(' ', '%s')); time.sleep(1); tape('^Ajouter et allumer$'); time.sleep(2)
+        tape('^Ajouter un code$'); time.sleep(2); sh('input text ' + nom); time.sleep(1); tape('^Le code$'); time.sleep(1); [(sh('input text ' + x + '%s'), time.sleep(.7)) for x in code.split(' ')]; time.sleep(1); tape('^Ajouter et allumer$'); time.sleep(2)
     adb('logcat', '-c'); triche(); print('CODES DS', log(r'TROUVES (.*)', 40)); photo('nds-codes'); x = ecran(); verif('nds codes : version reconnue', trouve('Sans doute ta version .Europe', x) and trouve('^Tout débloquer, 7? ?[0-9]+ codes, fermé', x)); verif('nds codes : rubriques fermées', not trouve('^Saut lunaire', x))
     tape('^Tout débloquer, '); time.sleep(2); photo('nds-codes-rubrique'); verif('nds codes : rubrique ouverte', bool(trouve('^Tout débloquer, .*ouvert', ecran()))); tape('^Tout débloquer, '); time.sleep(1)
     ajoute('Direct', '02003698 0000801F'); ferme(); print('nds code direct', milieu()); verif('nds codes : agit dans le jeu', pres(milieu(), (250, 0, 0)))
