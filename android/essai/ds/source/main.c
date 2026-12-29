@@ -9,7 +9,7 @@ int main(void) {
     lcdMainOnTop();
     u8 lu[4] = {0}, mot[4] = {'K', 'O', 'A', 'L'};
     sysSetCardOwner(BUS_OWNER_ARM9);
-    cardReadEeprom(0, lu, 4, 3);
+    cardReadEeprom(0, lu, 4, 2);
     int deja = lu[0] == 'K' && lu[1] == 'O' && lu[2] == 'A' && lu[3] == 'L', ecrit = deja;
     while (1) {
         swiWaitForVBlank(); scanKeys(); u32 k = keysHeld(); touchPosition t; touchRead(&t);
@@ -21,6 +21,6 @@ int main(void) {
         plein(bas, deja ? RGB15(0, 0, 14) : RGB15(0, 0, 4));
         if (k & KEY_TOUCH) for (int y = t.py - 13; y < t.py + 13; y++) for (int x = t.px - 13; x < t.px + 13; x++) if (x >= 0 && x < 256 && y >= 0 && y < 192) bas[y * 256 + x] = 0xFFFF;
         // Un jeu écrit sa sauvegarde quand on le demande : ici, sur A.
-        if (!ecrit && (k & KEY_A)) { cardWriteEeprom(0, mot, 4, 3); ecrit = 1; }
+        if (!ecrit && (k & KEY_A)) { cardWriteEeprom(0, mot, 4, 2); ecrit = 1; }
     }
 }
