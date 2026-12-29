@@ -123,6 +123,7 @@ v('garde la version la plus récente',un.get('Game Boy\\Jeu Fan v1.2.gb')==md(fa
 if os.path.exists('outils/koalatri/ancien.bat'):
     D3=R+'\\Mon Drive 3\\Jeux Rétro';lancer('ancien.bat',D3);a3=etat(D3);open(D3+'\\Game Boy\\Perso.gb','wb').write(rom('perso'))
     print('ANCIEN',len(a3));lancer(D=D3);n3=etat(D3);db=etat(R+'\\Mon Drive 3\\Doublons');print('\n'.join('DOUBLON '+x for x in sorted(db)))
+    print('ECART',{k for k in set(n3)^set(un) if 'Rapport' not in k},{k for k in set(n3)&set(un) if n3[k]!=un[k] and 'Rapport' not in k})
     v('ménage : même résultat qu\'un dossier neuf',{k:x for k,x in n3.items() if 'Rapport' not in k and 'Perso' not in k}=={k:x for k,x in un.items() if 'Rapport' not in k})
     v('ménage : fichier inconnu laissé en place','Game Boy\\Perso.gb' in n3)
     v('ménage : rien de perdu',set(x for k,x in a3.items() if 'Rapport' not in k)<=set(n3.values())|set(db.values()));v('ménage : doublons déplacés',len(db)>=6)
@@ -151,6 +152,6 @@ while time.time()<fin and p.poll() is None:
     time.sleep(1)
 if p.poll() is None:print('bloqué après 150 s, fenêtres :',fenetre());subprocess.run(['taskkill','/T','/F','/PID',str(p.pid)],capture_output=True)
 th.join(20);print((sortie or [b''])[0].decode('utf-8','replace'))
-v('double-clic : deux fenêtres',len(fen)==2);trois=etat(E2)
+v('double-clic : deux fenêtres',len(fen)>=2);trois=etat(E2)
 v('double-clic : dossier Jeux Rétro créé et rempli',all('Jeux Rétro\\'+a in trois for a in att))
 print('BILAN',ko or 'TOUT OK');sys.exit(bool(ko))

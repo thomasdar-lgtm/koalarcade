@@ -407,7 +407,7 @@ public class Koalatri
     void Cue(string f, List<string> chemin, HashSet<string> pris)
     {
         var parent = Path.GetDirectoryName(f); var texte = File.ReadAllText(f, Encoding.Default); var suite = new List<string>(); pris.Add(f);
-        foreach (Match m in Regex.Matches(texte, Ext(f) == ".gdi" ? "^\\s*\\d+\\s+\\d+\\s+\\d+\\s+\\d+\\s+(?:\"([^\"]+)\"|(\\S+))" : "^\\s*FILE\\s+(?:\"([^\"]+)\"|(\\S+))", RegexOptions.IgnoreCase | RegexOptions.Multiline))
+        foreach (Match m in Regex.Matches(texte, Ext(f) == ".gdi" ? "^[ \\t]*\\d+[ \\t]+\\d+[ \\t]+\\d+[ \\t]+\\d+[ \\t]+(?:\"([^\"]+)\"|(\\S+))" : "^\\s*FILE\\s+(?:\"([^\"]+)\"|(\\S+))", RegexOptions.IgnoreCase | RegexOptions.Multiline))
         {
             var n = Path.GetFileName(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value); var c = Path.Combine(parent, n);
             if (!File.Exists(c)) { problemes.Add(Court(f) + " : il manque le fichier « " + n + " »"); return; }
