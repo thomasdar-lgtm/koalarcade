@@ -39,7 +39,7 @@ class PontRetro(private val activite: Activity, private val web: WebView) {
         .put("enLigne", Fichiers.enLigne(ludo.dossier))
         .put("vd", ludo.vusDossiers).put("vf", ludo.vusFichiers)
         .put("jeux", JSONArray(if (!ludo.accessible) emptyList<JSONObject>() else ludo.jeux.map {
-            JSONObject().put("k", it.cle).put("t", it.titre).put("s", it.console.id).put("c", it.jaquette != null).put("n", it.jaquette ?: "").put("v", it.variante)
+            JSONObject().put("k", it.cle).put("t", it.titre).put("s", it.console.id).put("c", it.pochette != null).put("n", it.pochette ?: "").put("v", it.bandeau)
                 .put("p", ludo.joueLe(it.cle)).put("r", Fichiers.etat(activite, it.cle, 0).exists())
         })).toString()
 
@@ -78,9 +78,9 @@ class PontRetro(private val activite: Activity, private val web: WebView) {
 
     @JavascriptInterface
     fun jaquette(cle: String) = images.execute {
-        val nom = ludo.jeu(cle)?.jaquette
+        val nom = ludo.jeu(cle)?.pochette
         val data = runCatching { ludo.jaquette(cle) }.getOrNull() ?: return@execute
-        if (ludo.jeu(cle)?.jaquette != nom) return@execute // la pochette a changé entre-temps : la page redemandera la bonne
+        if (ludo.jeu(cle)?.pochette != nom) return@execute // la pochette a changé entre-temps : la page redemandera la bonne
         js("window.retroJaquette&&retroJaquette(${JSONObject.quote(cle)},'data:image/webp;base64,${Base64.encodeToString(data, Base64.NO_WRAP)}')")
     }
 

@@ -48,6 +48,7 @@ jobs:
           echo x > "$R/config/a.ini"; echo x > "$R/nand/a/b/c.bin"; echo x > "$R/sdmc/d.bin"; echo x > "$R/Jeux Rétro/Mega Drive/Sonique.md"
           cp roms/Libbet.gb "$R/Jeux Rétro/Game Boy/Pokémon - Version Bleue.gb"; cp roms/ucity.gbc "$R/Jeux Rétro/Game Boy Color/uCity.gbc"
           cp roms/arm.gba "$R/Jeux Rétro/Game Boy Advance/Pokémon - Version Emeraude.gba"; for n in "Pokémon Émeraude +" "Pokémon Émeraude FULL" "Pokémon Emeraude FULL 2"; do cp roms/arm.gba "$R/Jeux Rétro/Game Boy Advance/$n.gba"; done; cp roms/Thwaite.nes "$R/Jeux Rétro/NES/Thwaite.nes"; cp roms/Thwaite.nes "$R/Doublons/NES/En trop.nes"; cp roms/ctrltest.sfc "$R/Jeux Rétro/Super Nintendo/ctrltest.sfc"
+          mkdir -p "$R/Jeux Rétro/Pochettes/"{"Game Boy Advance",NES}; python3 -c "from PIL import Image; r='$R/Jeux Rétro/Pochettes/'; Image.new('RGB',(600,590),(0,230,0)).save(r+'Game Boy Advance/Pokémon Émeraude FULL.png'); Image.new('RGB',(600,590),(230,0,0)).save(r+'Game Boy Advance/Pokémon - Version Emeraude.jpg'); Image.new('RGB',(300,420),(0,0,230)).save(r+'NES/Thwaite.png')"
           (cd android && gradle :nuage:assembleDebug -Pnuage=1 --no-daemon 2>&1 | tail -15); cp android/nuage/build/outputs/apk/debug/nuage-debug.apk nuage.apk
           ls -la roms app.apk nuage.apk
 

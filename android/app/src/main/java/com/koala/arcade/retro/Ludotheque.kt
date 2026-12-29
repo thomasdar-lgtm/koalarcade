@@ -19,12 +19,18 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.zip.CRC32
 
-class Jeu(val doc: String, val fichier: String, val taille: Long, val date: Long, val console: Console, val cle: String, val titre: String, val jaquette: String?, val variante: Boolean = false) {
-    fun json() = JSONObject().put("d", doc).put("f", fichier).put("o", taille).put("m", date).put("s", console.id).put("k", cle).put("t", titre).put("c", jaquette ?: JSONObject.NULL).put("v", variante)
+class Jeu(val doc: String, val fichier: String, val taille: Long, val date: Long, val console: Console, val cle: String, val titre: String, val jaquette: String?, val variante: Boolean = false, val image: String? = null) {
+    /** Image rangée avec les jeux : pour un jeu de fan ou un jeu sans pochette officielle. */
+    val pochette: String? get() = if (image != null && (jaquette == null || variante)) image else jaquette
+    /** Bandeau au nom du jeu de fan, seulement par-dessus la pochette du jeu d'origine. */
+    val bandeau: Boolean get() = variante && pochette == jaquette
+    fun avec(i: String?) = if (i == image) this else Jeu(doc, fichier, taille, date, console, cle, titre, jaquette, variante, i)
+
+    fun json() = JSONObject().put("d", doc).put("f", fichier).put("o", taille).put("m", date).put("s", console.id).put("k", cle).put("t", titre).put("c", jaquette ?: JSONObject.NULL).put("v", variante).put("i", image ?: JSONObject.NULL)
 
     companion object {
         fun lire(o: JSONObject) = Console.parId(o.optString("s"))?.let {
-            Jeu(o.getString("d"), o.getString("f"), o.getLong("o"), o.getLong("m"), it, o.getString("k"), o.getString("t"), if (o.isNull("c")) null else o.getString("c"), o.optBoolean("v"))
+            Jeu(o.getString("d"), o.getString("f"), o.getLong("o"), o.getLong("m"), it, o.getString("k"), o.getString("t"), if (o.isNull("c")) null else o.getString("c"), o.optBoolean("v"), if (o.isNull("i")) null else o.getString("i"))
         }
     }
 }
@@ -146,6 +152,7 @@ class Ludotheque(private val c: Context) {
         val trouves = ArrayList<F>()
         val aVoir = ArrayDeque(listOf(DocumentsContract.getTreeDocumentId(racine)))
         val vus = HashSet<String>()
+        val images = HashMap<String, String>()
         vusDossiers = 0; vusFichiers = 0
         while (aVoir.isNotEmpty()) {
             val parent = aVoir.removeFirst()
@@ -163,7 +170,15 @@ class Ludotheque(private val c: Context) {
                 ici.filterTo(trouves) { it.type != DocumentsContract.Document.MIME_TYPE_DIR && Console.parFichier(it.nom)?.gros == true }
                 continue
             }
-            dossiers.forEach { if (Titres.normaliser(it.nom) != "doublons") aVoir += it.id }
+            // « Pochettes », un dossier par console : des images au nom des jeux, déposées par Koalatri ou à la main.
+            dossiers.filter { Titres.normaliser(it.nom) == "pochettes" }.forEach { p ->
+                contenu(racine, p.id, enLigne).filter { it.type == DocumentsContract.Document.MIME_TYPE_DIR }.forEach { d ->
+                    contenu(racine, d.id, enLigne).forEach { f ->
+                        if (f.nom.substringAfterLast('.', "").lowercase() in IMAGES && f.taille in 1..(15L shl 20)) images.putIfAbsent(cleImage(d.nom, f.nom), "$IMAGE${f.id}|${f.date}|${f.taille}")
+                    }
+                }
+            }
+            dossiers.forEach { if (Titres.normaliser(it.nom).let { n -> n != "doublons" && n != "pochettes" }) aVoir += it.id }
             vusFichiers += ici.size - dossiers.size
             ici.filterTo(trouves) { f -> f.type != DocumentsContract.Document.MIME_TYPE_DIR &&
                 ((Console.parFichier(f.nom).let { k -> k != null && (k != Console.MD || megaDrive(f, enLigne)) } && f.taille <= (when (Console.parFichier(f.nom)) { Console.N3DS -> 8L shl 30; Console.NDS -> 600L shl 20; Console.PSP -> 2L shl 30; else -> 64L shl 20 })) || (f.nom.endsWith(".zip", true) && f.taille <= 40L shl 20)) }
@@ -206,7 +221,7 @@ class Ludotheque(private val c: Context) {
                     Jeu(f.id, f.nom, f.taille, f.date, console, cle, r.titre, r.jaquette, r.variante)
                 }
             }.onFailure { Log.e("KoalaRetro", "lecture de ${f.nom}", it) }.getOrNull()
-            if (jeu != null) liste += jeu
+            if (jeu != null) liste += jeu.avec(images[cleImage(DOSSIERS[jeu.console] ?: "", jeu.fichier)] ?: images[cleImage(DOSSIERS[jeu.console] ?: "", f.nom)])
             if (i % 5 == 4) avance(i + 1, trouves.size)
         }
         Log.i("KoalaRetro", "ANALYSE ${trouves.size} fichiers, ${liste.size} jeux, ${vus.size} dossiers, en ligne=$enLigne")
@@ -214,7 +229,7 @@ class Ludotheque(private val c: Context) {
         Fichiers.ecrire(Fichiers.index(c), JSONArray(uniques.map { it.json() }).toString().toByteArray())
         jeux = uniques
         // Les images qui ne servent plus à aucun jeu.
-        val utiles = uniques.mapNotNull { j -> j.jaquette?.let { Fichiers.jaquette(c, j.cle, it).name } }.toSet()
+        val utiles = uniques.mapNotNull { j -> j.pochette?.let { Fichiers.jaquette(c, j.cle, it).name } }.toSet()
         if (uniques.isNotEmpty()) Fichiers.pochettes(c).listFiles()?.forEach { if (it.name !in utiles) it.delete() }
         prefs.edit().putInt("regles", REGLES).apply()
     }
@@ -227,14 +242,43 @@ class Ludotheque(private val c: Context) {
         return null
     }
 
-    companion object { private const val REGLES = 10 }
+    companion object { private const val REGLES = 10
+        private const val IMAGE = "image:"
+        private val IMAGES = setOf("jpg", "jpeg", "png", "webp", "gif", "bmp")
+        /** Noms des dossiers préparés par Koalatri. */
+        private val DOSSIERS = mapOf(Console.GB to "Game Boy", Console.GBC to "Game Boy Color", Console.GBA to "Game Boy Advance", Console.NES to "NES", Console.SNES to "Super Nintendo",
+            Console.SMS to "Master System", Console.MD to "Mega Drive", Console.NDS to "Nintendo DS", Console.N3DS to "Nintendo 3DS", Console.PSP to "PSP")
+        fun cleImage(dossier: String, fichier: String): String {
+            fun net(t: String) = java.text.Normalizer.normalize(t.trim(), java.text.Normalizer.Form.NFC).lowercase()
+            return net(dossier) + "|" + net(fichier.substringBeforeLast('.'))
+        }
+    }
+
+    /** Image ramenée à la taille d'une boîte. */
+    private fun reduire(data: ByteArray): ByteArray? {
+        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(data, 0, data.size, o)
+        o.inJustDecodeBounds = false
+        o.inSampleSize = maxOf(1, Integer.highestOneBit(maxOf(1, o.outWidth / 300)))
+        val image = BitmapFactory.decodeByteArray(data, 0, data.size, o) ?: return null
+        val l = minOf(300, image.width)
+        val petite = Bitmap.createScaledBitmap(image, l, maxOf(1, image.height * l / image.width), true)
+        val sortie = java.io.ByteArrayOutputStream()
+        @Suppress("DEPRECATION") petite.compress(Bitmap.CompressFormat.WEBP, 82, sortie)
+        return sortie.toByteArray()
+    }
 
     /** Jaquette en local, téléchargée une seule fois. Null si le jeu n'en a pas ou sans connexion. */
     private fun telecharger(cle: String): ByteArray? {
         val j = jeu(cle) ?: return null
-        var nom = j.jaquette ?: return null
+        var nom = j.pochette ?: return null
         val f = Fichiers.jaquette(c, cle, nom)
         if (f.exists()) return f.readBytes().takeIf { it.isNotEmpty() }
+        if (nom.startsWith(IMAGE)) {
+            val uri = DocumentsContract.buildDocumentUriUsingTree(dossier, nom.removePrefix(IMAGE).substringBeforeLast('|').substringBeforeLast('|'))
+            val data = c.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: throw IOException("image illisible")
+            return reduire(data)?.also { Fichiers.ecrire(f, it) }
+        }
         val depot = if ('|' in nom) Console.parId(nom.substringBefore('|')) ?: j.console else j.console
         nom = nom.substringAfter('|')
         val base = "https://raw.githubusercontent.com/libretro-thumbnails/${depot.jaquettes}/master/Named_Boxarts/"
@@ -247,17 +291,9 @@ class Ludotheque(private val c: Context) {
                 val data = h.inputStream.use { it.readBytes() }
                 // Certaines jaquettes sont un simple renvoi vers une autre : on le suit.
                 if (data.size < 400 && data.firstOrNull() != 0x89.toByte()) { nom = String(data).trim().substringAfterLast('/').removeSuffix(".png"); return@repeat }
-                val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                BitmapFactory.decodeByteArray(data, 0, data.size, o)
-                o.inJustDecodeBounds = false
-                o.inSampleSize = maxOf(1, Integer.highestOneBit(maxOf(1, o.outWidth / 300)))
-                val image = BitmapFactory.decodeByteArray(data, 0, data.size, o) ?: return null
-                val l = minOf(300, image.width)
-                val petite = Bitmap.createScaledBitmap(image, l, maxOf(1, image.height * l / image.width), true)
-                val sortie = java.io.ByteArrayOutputStream()
-                @Suppress("DEPRECATION") petite.compress(Bitmap.CompressFormat.WEBP, 82, sortie)
-                Fichiers.ecrire(f, sortie.toByteArray())
-                return sortie.toByteArray()
+                val petite = reduire(data) ?: return null
+                Fichiers.ecrire(f, petite)
+                return petite
             } finally { h.disconnect() }
         }
         return null

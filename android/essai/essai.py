@@ -353,8 +353,16 @@ def actualise(n, sans, avec):
         l = re.findall(r'ANALYSE \d+ fichiers, (\d+) jeux', adb('logcat', '-d', '-s', 'KoalaRetro'))
         if l and l[-1] == str(avec): break
         time.sleep(5)
-    print('ANALYSES', n, l); photo(f'drive-actualise-{n}-fin'); verif(f'drive : liste en mémoire d\'abord ({n})', bool(l) and l[0] == str(sans)); verif(f'drive : nouveaux jeux trouvés ({n})', bool(l) and l[-1] == str(avec)); return l
+    print('ANALYSES', n, l) ; photo(f'drive-actualise-{n}-fin'); verif(f'drive : liste en mémoire d\'abord ({n})', bool(l) and l[0] == str(sans)); verif(f'drive : nouveaux jeux trouvés ({n})', bool(l) and l[-1] == str(avec)); return l
 if not trouve('^Actualiser les jeux$', ecran()): sh('input keyevent KEYCODE_BACK'); time.sleep(2)
+def couleur(nom, cible):
+    from PIL import Image; import io
+    for nd in re.findall(r'<node [^>]*class="android.widget.Button"[^>]*>', ecran()):
+        if re.search(nom, ' '.join(re.findall(r'(?:text|content-desc)="([^"]*)"', nd))):
+            q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', b=True))).convert('RGB').crop((max(0, q[0]), q[1], min(w, q[2]), q[3])); d = list(i.getdata())
+            return round(sum(all(abs(a - b) < 60 for a, b in zip(p, cible)) for p in d) / len(d), 2)
+sh('input swipe 540 700 540 1900 300'); sh('input swipe 540 700 540 1900 300'); time.sleep(3); photo('drive-pochettes'); a, b, d = couleur('^Pokémon Émeraude FULL$', (0, 230, 0)), couleur('^Pokémon - Version Emeraude|^Pokémon.*Version Émeraude', (230, 0, 0)), couleur('^Thwaite$', (0, 0, 230)); print('IMAGES', a, b, d)
+verif('pochettes : image du jeu de fan', bool(a and a > .4)); verif('pochettes : jeu sans pochette officielle', bool(d and d > .4)); verif('pochettes : la pochette officielle reste', not b)
 actualise(1, 8, 10); actualise(2, 10, 11)
 time.sleep(30); adb('logcat', '-c'); time.sleep(20); verif('drive : plus rien ne tourne ensuite', 'ANALYSE' not in adb('logcat', '-d', '-s', 'KoalaRetro')); print(adb('logcat', '-d', '-s', 'FauxDrive')[-1500:])
 j = adb('logcat', '-d', '-b', 'crash'); verif('aucun plantage', 'com.koala.arcade' not in j)
