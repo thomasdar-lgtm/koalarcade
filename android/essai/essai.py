@@ -338,7 +338,7 @@ tape('USE THIS FOLDER'); time.sleep(2); tape('^ALLOW$'); g = log(r'ANALYSE (\d+ 
 verif('drive : jeux trouvés', g == '8 fichiers, 8 jeux, 8 dossiers')
 fd = adb('logcat', '-d', '-s', 'FauxDrive'); verif('drive : réponse vide puis pleine', 'pret=false' in fd and 'pret=true' in fd); verif('drive : autres dossiers ignorés', 'LISTE drive/Roms/Jeux' in fd and 'LISTE drive/Roms/nand' not in fd and 'LISTE drive/Roms/Doublons' not in fd)
 verif('drive : rien téléchargé pour la liste', 'OUVRE' not in fd)
-x = ecran(); verif('drive : titres', all(trouve(m, x) for m in ('Version Bleue', 'uCity', 'FULL 2')))
+sh('input swipe 540 700 540 1900 300'); sh('input swipe 540 700 540 1900 300'); time.sleep(2); x = ecran(); sh('input swipe 1050 1700 1050 1000 700'); time.sleep(2); x += ecran(); verif('drive : titres', all(trouve(m, x) for m in ('Version Bleue', 'uCity', 'FULL 2')))
 if lancer('drive-nes', 'Thwaite'): verif('drive : jeu téléchargé', bool(log(r'TELECHARGE (\w+) 24592', 5)))
 quitter()
 tape('^Chercher un jeu$'); time.sleep(1); sh('input text Thwaite'); time.sleep(2); sh('input keyevent KEYCODE_ESCAPE'); time.sleep(1); adb('logcat', '-c'); x = ecran()

@@ -21,6 +21,9 @@ class Titres(lignes: Sequence<String>, private val voisin: Titres? = null, priva
 
     private val serre: Map<String, String> = parTitre.entries.mapNotNull { (k, l) -> l.filter { "(France" in it }.minByOrNull { it.length }?.let { k.replace(" ", "") to it } }.toMap()
 
+    /** Titre sans aucune espace : « My Sims » et « MySims », « Mega Man » et « MegaMan ». */
+    private val colle: Map<String, String> = HashMap<String, String>().apply { parTitre.keys.forEach { k -> putIfAbsent(k.replace(" ", ""), k) } }
+
     /** [variante] : la pochette est celle d'un autre jeu (version de fan, suite…) ; il faut alors afficher le vrai nom. */
     data class Resultat(val titre: String, val jaquette: String?, val variante: Boolean = false)
 
@@ -67,6 +70,7 @@ class Titres(lignes: Sequence<String>, private val voisin: Titres? = null, priva
     private fun approchant(cle: String, nom: String): String? {
         if (cle.isEmpty()) return null
         parTitre[cle]?.let { return meilleur(it, nom) }
+        colle[cle.replace(" ", "")]?.let { return meilleur(parTitre[it]!!, nom) }
         // Nom incomplet ou un peu différent (« Zelda Links Awakening », « Pokemon Bleu ») : tous les mots doivent se retrouver dans le titre.
         val mots = cle.split(' ')
         if (mots.size < 2) return null
@@ -95,6 +99,7 @@ class Titres(lignes: Sequence<String>, private val voisin: Titres? = null, priva
 
     /** Le nom contient un mot que la pochette n'explique pas : « Pokémon Émeraude FULL 2 » n'est pas « Version Emeraude ». */
     private fun differe(nom: String, pochette: String): Boolean {
+        if (normaliser(nom).replace(" ", "") == normaliser(pochette).replace(" ", "")) return false
         val dedans = normaliser(pochette).split(' ').toSet()
         val admis = dedans + POKEMON.filter { (fr, _) -> fr.split(' ').any { it in dedans } }.flatMap { it.second } + setOf("pokemon", "pocket", "monsters", "version", "edition", "green")
         val lettres = dedans.joinToString("")

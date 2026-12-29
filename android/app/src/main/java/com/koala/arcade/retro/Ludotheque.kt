@@ -227,7 +227,7 @@ class Ludotheque(private val c: Context) {
         return null
     }
 
-    companion object { private const val REGLES = 9 }
+    companion object { private const val REGLES = 10 }
 
     /** Jaquette en local, téléchargée une seule fois. Null si le jeu n'en a pas ou sans connexion. */
     private fun telecharger(cle: String): ByteArray? {
