@@ -26,7 +26,7 @@ class Titres(lignes: Sequence<String>, private val voisin: Titres? = null, priva
 
     /** [interne] : nom inscrit dans le jeu lui-même, dernier recours quand ni l'empreinte ni le nom du fichier ne parlent. */
     fun chercher(crc: String, fichier: String, interne: String = "", crcNu: String = crc): Resultat {
-        val traduit = if (console == "3ds") traduire3ds(fichier.substringBeforeLast('.')) else null
+        val traduit = when (console) { "3ds" -> traduire3ds(fichier.substringBeforeLast('.')); "nds" -> traduireDS(fichier.substringBeforeLast('.')); else -> null }
         val base = (traduit?.first ?: fichier.substringBeforeLast('.')).replace(COLLES, "$1 $2")
         val officiel = parEmpreinte[crc] ?: parEmpreinte[crcNu] ?: voisin?.parEmpreinte?.get(crc)
         val nom = officiel ?: base.replace('_', ' ')
@@ -35,7 +35,7 @@ class Titres(lignes: Sequence<String>, private val voisin: Titres? = null, priva
             ?: voisin?.let { v -> (v.francaise(nom) ?: v.francaise(base) ?: interne.takeIf { it.length > 3 }?.let(v::francaise))?.let { "${v.console}|$it" } }
             // Un titre exact dans l'autre liste vaut mieux qu'un titre approchant dans celle-ci (« Super Mario Land » et « Super Mario Land - DX »).
             ?: voisin?.takeIf { normaliser(nom) !in parTitre && normaliser(nom) in it.parTitre }?.let { v -> v.jaquette(nom)?.let { "${v.console}|$it" } }
-            ?: jaquette(nom) ?: (if (officiel != null) jaquette(base) else null)
+            ?: traduit?.first?.takeIf { it in jaquettes } ?: jaquette(nom) ?: (if (officiel != null) jaquette(base) else null)
             ?: interne.takeIf { it.length > 3 }?.let { francaise(it) ?: jaquette(it) }
             ?: voisin?.let { v -> (v.jaquette(nom) ?: interne.takeIf { it.length > 3 }?.let(v::jaquette))?.let { "${v.console}|$it" } }
         // Un jeu officiel dont le titre change selon la langue prend aussi son titre français.
@@ -141,6 +141,26 @@ class Titres(lignes: Sequence<String>, private val voisin: Titres? = null, priva
         private val DERIVES = setOf("pinball", "mystery", "dungeon", "donjon", "rescue", "secours", "puzzle", "trading", "card", "cartes", "tcg")
         private val ROMAINS = mapOf("2" to "ii", "3" to "iii", "4" to "iv", "5" to "v", "6" to "vi", "ii" to "2", "iii" to "3")
         private val COLLES = Regex("""(\p{Ll})(\p{Lu})""")
+        /** Pokémon de la DS : mots attendus dans le nom, et pochette. Les plus précis d'abord. */
+        private val POKEMON_DS = listOf(
+            setOf("mystere|mystery", "temps|time") to "Pokemon Mystery Dungeon - Explorers of Time (Europe) (En,Fr,De,Es,It)", setOf("mystere|mystery", "ombre|ombres|darkness") to "Pokemon Mystery Dungeon - Explorers of Darkness (Europe) (En,Fr,De,Es,It)",
+            setOf("mystere|mystery", "ciel|sky") to "Pokemon Mystery Dungeon - Explorers of Sky (Europe) (En,Fr,De,Es,It)", setOf("mystere|mystery", "bleu|bleue|blue") to "Pokemon Mystery Dungeon - Blue Rescue Team (Europe) (En,Fr,De,Es,It)",
+            setOf("ranger", "almia") to "Pokemon Ranger - Shadows of Almia (Europe) (En,Fr,De,Es,It)", setOf("ranger", "sillages|guardian") to "Pokemon Ranger - Guardian Signs (Europe) (En,Fr,De,Es,It)",
+            setOf("heartgold") to "Pokemon - Version Or HeartGold (France)", setOf("soulsilver") to "Pokemon - Version Argent SoulSilver (France)",
+            setOf("platine|platinum") to "Pokemon - Version Platine (France)", setOf("diamant|diamond") to "Pokemon - Version Diamant (France) (Rev 5)", setOf("perle|pearl") to "Pokemon - Version Perle (France) (Rev 5)",
+            setOf("noir|noire|black", "2") to "Pokemon - Version Noire 2 (France) (NDSi Enhanced)", setOf("blanc|blanche|white", "2") to "Pokemon - Version Blanche 2 (France) (NDSi Enhanced)",
+            setOf("noir|noire|black") to "Pokemon - Version Noire (France) (NDSi Enhanced)", setOf("blanc|blanche|white") to "Pokemon - Version Blanche (France) (NDSi Enhanced)",
+        )
+        private val VIDES_DS = setOf("pokemon", "version", "ds", "nds", "nintendo", "or", "gold", "argent", "silver", "donjon", "mystere", "mystery", "dungeon", "explorateurs", "explorers", "equipe", "secours", "rescue", "team", "ranger", "nuit", "sur", "shadows", "of", "du", "de", "des", "l", "lumiere", "signs", "enhanced", "ndsi")
+        /** Pochette du Pokémon DS, et vrai s'il reste des mots qu'elle n'explique pas (version de fan). */
+        fun traduireDS(nom: String): Pair<String, Boolean>? {
+            val n = normaliser(nom.replace('_', ' ').replace(COLLES, "$1 $2").replace(Regex("^\\d{3,4}\\s*-\\s*"), "")).replace("heart gold", "heartgold").replace("soul silver", "soulsilver").split(' ')
+            if ("pokemon" !in n) return null
+            val (mots, pochette) = POKEMON_DS.firstOrNull { (m, _) -> m.all { x -> x.split('|').any { it in n } } } ?: return null
+            val dits = mots.flatMap { it.split('|') }
+            return pochette to n.any { it.isNotEmpty() && it !in dits && it !in VIDES_DS && it !in BRUIT }
+        }
+
         /** Les Pokémon de la 3DS n'ont leur pochette qu'au nom anglais, qui couvre toutes les langues d'Europe. */
         private val POKEMON_3DS = listOf("rubis omega" to "Omega Ruby", "omega rubis" to "Omega Ruby", "saphir alpha" to "Alpha Sapphire", "alpha saphir" to "Alpha Sapphire", "ultra soleil" to "Ultra Sun", "ultra lune" to "Ultra Moon", "soleil" to "Sun", "lune" to "Moon")
         /** Nom anglais, et vrai s'il reste des mots qui n'y sont pas (version de fan). Null si le nom n'a rien à traduire. */
