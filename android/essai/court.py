@@ -26,12 +26,12 @@ def pile(k):
     if not p: return print('GEL', k, 'pas de processus')
     a = set(sh('su 0 ls /data/anr').split()); sh(f'su 0 kill -3 {p[0]}'); time.sleep(1.5); n = [f for f in sh('su 0 ls /data/anr').split() if f not in a]
     for f in n:
-        t = sh(f'su 0 cat /data/anr/{f}'); m = re.search(r'"main" .*?(?=\\n\\n)', t, re.S); print('PILE', k, f, (m.group(0) if m else t[:300])[:2600])
+        t = sh(f'su 0 cat /data/anr/{f}'); m = re.search(r'"main" .*?(?=\\n\\n)', t, re.S); print('PILE', k, f, 'Choreographer' in (m.group(0) if m else '')); open(f'{OUT}/trace-{k}-{f}.txt', 'w').write(t)
 if lancer('psp', 'KoalaPSP'):
-    for k in range(10):
-        if k == 2: sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape("^Finesse de l'image"); time.sleep(1); sh('input keyevent KEYCODE_BACK'); time.sleep(2)
-        sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Quitter$'); time.sleep(6)
-        if k % 2: sh('su 0 sh -c "rm /data/data/com.koala.arcade/no_backup/retro/states3ds/U*"')
+    for k in range(12):
+        if 'JeuActivity' in sh('dumpsys activity activities | grep topResumedActivity'): sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Quitter$'); time.sleep(6)
+        else: presente(); time.sleep(2)
+        if k % 2 or k > 7: sh('su 0 sh -c "rm /data/data/com.koala.arcade/no_backup/retro/states3ds/U*"')
         adb('logcat', '-c'); t0 = time.time(); toucheJeu('KoalaPSP'); a = log(r'BOUTONS (96)', 20); t1 = time.time(); b = log(r'PRET (\\w+)', 2)
         if not b and not k % 2: b = log(r'PRET (\\w+)', 3)
         if not b: pile(k); b = log(r'PRET (\\w+)', 15)
