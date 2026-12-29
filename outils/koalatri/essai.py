@@ -70,6 +70,15 @@ sat=bytearray(iso('',[],'sat'));sat[:16]=b'SEGA SEGASATURN ';ec('Saturne - 620\\
 ec('Reve - 621\\files\\1\\r.gdi',b'2\r\n1 0 4 2352 "piste 1.bin" 0\r\n2 600 0 2352 piste2.raw 0\r\n');ec('Reve - 621\\files\\1\\piste 1.bin',rom('g1'));ec('Reve - 621\\files\\1\\piste2.raw',rom('g2'))
 def ds(g,code,cible=None,chiffre=False,n=0x30000):
     d=bytearray(rom(g,n));d[0xC:0x10]=code.encode();d[0x20:0x24]=struct.pack('<I',0x4000);d[0x4000:0x4008]=b'\x12\x34\x56\x78'*2 if chiffre else b'\xff\xde\xff\xe7'*2;return forge(bytes(d),cible) if cible else bytes(d)
+import zlib as _z
+def png(l,h,g):
+    c=hashlib.md5(g.encode()).digest();b=lambda t,d:struct.pack('>I',len(d))+t+d+struct.pack('>I',_z.crc32(t+d));r=os.urandom(l*3)
+    return b'\x89PNG\r\n\x1a\n'+b(b'IHDR',struct.pack('>IIBBBBB',l,h,8,2,0,0,0))+b(b'IDAT',_z.compress(b''.join(b'\0'+c+r[16:] for _ in range(h)),1))+b(b'IEND',b'')
+def jpg(l,h):return b'\xff\xd8\xff\xe0\0\x10JFIF\0\1\1\0\0\1\0\1\0\0'+b'\xff\xc0\0\x11\x08'+struct.pack('>HH',h,l)+b'\3\1\x22\0\2\x11\1\3\x11\1'+b'\xff\xda'+os.urandom(3000)+b'\xff\xd9'
+abysse=png(300,300,'abysse');ec('Pokémon Bleu Abysse - 88400\\images\\1.png',png(320,288,'capture'));ec('Pokémon Bleu Abysse - 88400\\images\\2.png',abysse)      # capture d'écran, puis pochette
+chrome=jpg(500,492);ec('Pokémon CHROME - 405\\cover',chrome);ec('Pokémon CHROME - 405\\back.jpg',jpg(500,493))                                      # sans extension, et dos de boîte
+eclat=png(200,180,'eclat');ec('Covers\\406.png',eclat);fan=png(210,200,'fan');ec('Covers\\Jeu Fan.png',fan);ec('Jeu Fan v1.0 - 600\\screenshot.png',png(400,400,'non'))
+sept_=png(220,200,'gg');zp('Poche - 619\\files\\1\\image.zip',f={'jaquette.png':sept_});ec('Covers\\Rien A Voir.png',png(200,200,'rien'))
 NDS=[x.rstrip('\n') for x in open('outils/koalatri/nds.txt',encoding='utf-8')]
 nc=lambda t:[x[:8] for x in NDS if x[8:].startswith(t)][0]
 platine=ds('platine','CPUF',nc('Pokemon - Version Platine (France)'));ec('DS\\3541 - Pokemon Version Platine (F).nds',platine)
@@ -101,11 +110,13 @@ import json
 att=['Game Boy\\Pokémon - Version Bleue.gb','Game Boy Color\\Pokémon Bleu Abysse.gbc','Game Boy Advance\\Pokémon - Version Emeraude.gba','NES\\Super Mario Bros. 3.nes','Super Nintendo\\Super Jeu Inventé.smc','Mega Drive\\Sonique.md','Mega Drive\\Soleil.md','Master System\\Alex Kidd in Miracle World.sms','Nintendo 64\\Course 64.z64','PlayStation\\Dragon Conte\\dc.cue','PlayStation\\Dragon Conte\\dc (Track 1).bin','PlayStation\\Dragon Conte\\dc (Track 2).bin','Game Boy\\Même Nom.gb','Game Boy\\Jeu Fan v1.2.gb','Game Boy Advance\\Mario & Luigi - Superstar Saga.gba','Game Boy Advance\\Pokémon Emeraude FULL.gba','Game Boy Advance\\Pokémon Emeraude FULL 2.gba','Game Boy Advance\\Pokémon Émeraude +.gba','Game Boy Advance\\Pokémon CHROME.gba','Game Boy Advance\\Pokémon Éclat Pourpre.gba','Game Boy Advance\\Pokémon - Version Rubis.gba','Game Boy\\Loin.gb']+(['Game Boy\\Archive 7z.gb'] if os.path.exists(sept) else [])
 att+=['Nintendo DS\\Pokémon - Version Platine.nds','Nintendo DS\\Pokémon HeartGold.nds','Nintendo DS\\Pokémon Platine Fan.nds','Nintendo DS\\Jeu Chiffre.nds']
 att+=['PSP\\Course Portable.iso','Nintendo 3DS\\Conte 3D.3ds','Nintendo 3DS\\Bloque 3D.3ds']
-attA=['PlayStation 2\\Grand Jeu.iso','PlayStation 2\\Saga (Disque 1).iso','PlayStation 2\\Saga (Disque 2).iso','PlayStation\\Vieux Jeu.iso','GameCube\\Cube Un.iso','GameCube\\Cube Deux.rvz','GameCube\\Duo.gcm','GameCube\\Duo (Disque 2).gcm','Wii\\Tennis.rvz','Wii\\Karts.wbfs','Dreamcast\\Bateau.chd','Disques CHD\\Mystere Total.chd','Game Gear\\Poche.gg','Nintendo 3DS (CIA)\\Conte.cia','Arcade\\puck2.zip','Arcade\\zorg.zip','Saturn\\Saturne\\s.cue','Saturn\\Saturne\\s.bin','Dreamcast\\Reve\\r.gdi','Dreamcast\\Reve\\piste 1.bin','Dreamcast\\Reve\\piste2.raw']
+attA=['Pochettes\\Game Gear\\Poche.png','PlayStation 2\\Grand Jeu.iso','PlayStation 2\\Saga (Disque 1).iso','PlayStation 2\\Saga (Disque 2).iso','PlayStation\\Vieux Jeu.iso','GameCube\\Cube Un.iso','GameCube\\Cube Deux.rvz','GameCube\\Duo.gcm','GameCube\\Duo (Disque 2).gcm','Wii\\Tennis.rvz','Wii\\Karts.wbfs','Dreamcast\\Bateau.chd','Disques CHD\\Mystere Total.chd','Game Gear\\Poche.gg','Nintendo 3DS (CIA)\\Conte.cia','Arcade\\puck2.zip','Arcade\\zorg.zip','Saturn\\Saturne\\s.cue','Saturn\\Saturne\\s.bin','Dreamcast\\Reve\\r.gdi','Dreamcast\\Reve\\piste 1.bin','Dreamcast\\Reve\\piste2.raw']
 ko=[]
 def v(n,c):print('OK  ' if c else 'RATE',n);c or ko.append(n)
 for a in att:v(a,a in un)
-v('rien en trop',set(un)-set(att)=={'Rapport Koalatri.txt'});print(set(un)-set(att))
+v('rien en trop',{x for x in set(un)-set(att) if not x.startswith('Pochettes')}=={'Rapport Koalatri.txt'});print(set(un)-set(att))
+P={k:x for k,x in un.items() if k.startswith('Pochettes')};H=lambda b:hashlib.md5(b).hexdigest()
+v('pochettes : les bonnes images, au nom des jeux',P=={'Pochettes\\Game Boy Color\\Pokémon Bleu Abysse.png':H(abysse),'Pochettes\\Game Boy Advance\\Pokémon CHROME.jpg':H(chrome),'Pochettes\\Game Boy Advance\\Pokémon Éclat Pourpre.png':H(eclat),'Pochettes\\Game Boy\\Jeu Fan v1.2.png':H(fan)});print('POCHETTES',sorted(P))
 DA=os.path.dirname(D)+'\\Autres consoles';autres=etat(DA);print('\n'.join('AUTRES '+x for x in sorted(autres)))
 for a in attA:v('autres : '+a,a in autres)
 v('autres : rien en trop',set(autres)==set(attA));print(set(autres)^set(attA))

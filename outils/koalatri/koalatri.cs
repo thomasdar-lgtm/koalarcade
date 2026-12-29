@@ -50,7 +50,7 @@ public class Koalatri
             k.passe = 1; k.Dossier(Path.GetFullPath(source), new List<string>(), 0);
             k.examines = k.fichiers; k.fichiers = 0; k.vus.Clear();
             k.Menage(); k.Place();
-            k.passe = 2; k.Dossier(Path.GetFullPath(source), new List<string>(), 0);
+            k.passe = 2; k.Dossier(Path.GetFullPath(source), new List<string>(), 0); k.Pochettes();
         }
         finally { try { Directory.Delete(k.temp, true); } catch { } }
         return k.Bilan();
@@ -145,7 +145,7 @@ public class Koalatri
             case ".gen": case ".smd": case ".md": case ".bin": s = "md"; break; // .gen et .bin sont rangés en .md
             case ".nds": s = "nds"; break;
             case ".z64": case ".n64": case ".v64": s = "n64"; break;
-            default: if (ParExtension.ContainsKey(x) || Images.Contains(x)) { Gros(f, x, chemin); return; } if (Autres.Contains(x)) autres.Add(Court(f)); return;
+            default: if (passe == 1 && Imageable(x)) { Image(f, chemin); return; } if (ParExtension.ContainsKey(x) || Images.Contains(x)) { Gros(f, x, chemin); return; } if (Autres.Contains(x)) autres.Add(Court(f)); return;
         }
         // .md est aussi l'extension de fichiers texte et .bin sert à tout : on vérifie que c'est bien un jeu Mega Drive.
         if (s == "md" && x != ".smd") { if (new FileInfo(f).Length > 16 << 20 || !Sega(f)) { if (x == ".bin") autres.Add(Court(f)); return; } }
@@ -435,12 +435,15 @@ public class Koalatri
         foreach (var r in ranges.Where(x => !cote.Contains(x.Key))) b.Append("     " + r.Key.PadRight(22) + r.Value.Count + n);
         if (ranges.Any(x => cote.Contains(x.Key))) b.Append("  Dans « Autres consoles »" + n);
         foreach (var r in ranges.Where(x => cote.Contains(x.Key))) b.Append("     " + r.Key.PadRight(22) + r.Value.Count + n);
+        b.Append("  Pochettes            : " + (vignettes.Count == 0 ? "aucune image dans ton dossier d'origine" : pochettes + " ajoutées, " + pochettesLa + " déjà là") + n);
         if (problemes.Count > 0) b.Append("  À vérifier           : " + problemes.Count + " (voir le rapport)" + n);
         if (autres.Count > 0) b.Append("  Non reconnus         : " + autres.Count + " fichiers laissés de côté" + n);
         var t = new StringBuilder("RAPPORT KOALATRI - " + DateTime.Now.ToString("dd/MM/yyyy HH:mm") + n + n + b);
         Action<string, IEnumerable<string>> liste = (titre, l) => { if (l.Any()) { t.Append(n + titre + n); foreach (var x in l) t.Append("  - " + x + n); } };
         liste("AJOUTÉS CETTE FOIS", nouveaux); liste("À VÉRIFIER", problemes);
         liste("AUTRES VERSIONS D'UN MÊME JEU, NON RANGÉES (toujours dans ton dossier d'origine)", ecartes.Select(v => Dossiers[v.S] + " : " + v.Origine + "   ->   gardé : " + gardes[jeuDe[v.Id]].Nom + " (" + gardes[jeuDe[v.Id]].Origine + ")"));
+        var seules = vignettes.Where(v => !v.Prise).ToList();
+        liste("IMAGES NON UTILISÉES (" + seules.Count + ", les 60 premières)", seules.Take(60).Select(v => v.Origine + "   " + v.L + " x " + v.H));
         liste("JEUX ABSENTS DE LA LISTE OFFICIELLE (nommés d'après leur dossier ou leur fichier)", inconnus);
         liste("FICHIERS NON RECONNUS, LAISSÉS DANS TON DOSSIER D'ORIGINE", autres);
         File.WriteAllText(Path.Combine(dest, "Rapport Koalatri.txt"), t.ToString(), new UTF8Encoding(true));
