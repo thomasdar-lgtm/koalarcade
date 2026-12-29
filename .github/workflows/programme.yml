@@ -1,13 +1,11 @@
-name: Programme d'essai DS
-on: { push: { branches: [programme-ds] } }
+name: Programme d'essai PSP
+on: { push: { branches: [programme-psp] } }
 permissions: { contents: write }
 jobs:
   programme:
     runs-on: ubuntu-latest
-    container: devkitpro/devkitarm:latest
     steps:
       - uses: actions/checkout@v4
       - run: |
-          E=$DEVKITPRO/examples/nds; ls $E/templates; cp $E/templates/arm9/Makefile android/essai/ds/Makefile
-          cd android/essai/ds && make TARGET=KoalaDS; ls -la
-          mkdir /tmp/d && cp *.nds /tmp/d/ && cd /tmp/d && git init -q -b programme-ds-fini && git config user.name essai && git config user.email essai@local && git add . && git commit -qm "Programme DS d'essai" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" programme-ds-fini
+          docker run --rm -v "$PWD/android/essai/psp:/w" -w /w pspdev/pspdev:latest sh -c 'make; ls -la; chmod -R a+rwX .'
+          mkdir /tmp/d && cp android/essai/psp/*.prx android/essai/psp/EBOOT.PBP android/essai/psp/*.elf /tmp/d/ && cd /tmp/d && git init -q -b programme-psp-fini && git config user.name essai && git config user.email essai@local && git add . && git commit -qm "Programme PSP d'essai" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" programme-psp-fini
