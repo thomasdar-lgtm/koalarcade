@@ -364,7 +364,13 @@ def couleur(nom, cible):
 sh('input swipe 540 700 540 1900 300'); sh('input swipe 540 700 540 1900 300'); time.sleep(3); photo('drive-pochettes'); a, b, d = couleur('^Pokémon Émeraude FULL', (0, 230, 0)), couleur('^Pokémon - Version Emeraude|^Pokémon.*Version Émeraude', (230, 0, 0)), couleur('^Thwaite', (0, 0, 230)); print('IMAGES', a, b, d)
 verif('pochettes : image du jeu de fan', bool(a and a > .4)); verif('pochettes : jeu sans pochette officielle', bool(d and d > .4)); verif('pochettes : la pochette officielle reste', not b)
 actualise(1, 8, 10); actualise(2, 10, 11)
-time.sleep(30); adb('logcat', '-c'); time.sleep(20); verif('drive : plus rien ne tourne ensuite', 'ANALYSE' not in adb('logcat', '-d', '-s', 'KoalaRetro')); print(adb('logcat', '-d', '-s', 'FauxDrive')[-1500:])
+# le service ne prévient de rien : une pochette seule doit quand même arriver, sans rien toucher
+rose = (230, 0, 230); a = couleur('^uCity', rose); sh('settings put global koala_nuage 3'); adb('logcat', '-c'); tape('^Actualiser les jeux$'); b = None
+for _ in range(20):
+    time.sleep(5); b = couleur('^uCity', rose)
+    if b and b > .4: break
+photo('drive-silencieux'); print('SILENCIEUX', a, b, re.findall(r'RELECTURE.*|SYNCHRO.*', adb('logcat', '-d', '-s', 'KoalaRetro'))); verif('drive : pochette seule, sans signal du service', not a and bool(b and b > .4))
+time.sleep(100); adb('logcat', '-c'); time.sleep(20); verif('drive : plus rien ne tourne ensuite', 'ANALYSE' not in adb('logcat', '-d', '-s', 'KoalaRetro')); print(adb('logcat', '-d', '-s', 'FauxDrive')[-1500:])
 j = adb('logcat', '-d', '-b', 'crash'); verif('aucun plantage', 'com.koala.arcade' not in j)
 open(f'{OUT}/crash.txt', 'w').write(j); open(f'{OUT}/log.txt', 'w').write(adb('logcat', '-d')[-400000:])
 sh('su 0 ls -laR /data/data/com.koala.arcade/files/retro /data/data/com.koala.arcade/no_backup/retro > /sdcard/f.txt 2>&1'); open(f'{OUT}/fichiers.txt', 'w').write(sh('cat /sdcard/f.txt'))

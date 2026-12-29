@@ -46,7 +46,10 @@ class PontRetro(private val activite: Activity, private val web: WebView) {
     @JavascriptInterface
     fun choisir() = activite.runOnUiThread {
         try {
-            @Suppress("DEPRECATION") activite.startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), DEMANDE)
+            @Suppress("DEPRECATION") activite.startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
+                // Le sélecteur s'ouvre directement sur le dossier déjà choisi.
+                if (ludo.accessible) ludo.dossier?.let { d -> putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, android.provider.DocumentsContract.buildDocumentUriUsingTree(d, android.provider.DocumentsContract.getTreeDocumentId(d))) }
+            }, DEMANDE)
         } catch (e: ActivityNotFoundException) {
             Toast.makeText(activite, "Aucune appli de fichiers sur cet appareil", Toast.LENGTH_LONG).show()
         }
@@ -58,17 +61,23 @@ class PontRetro(private val activite: Activity, private val web: WebView) {
         enCours = true; erreur = false
         val moi = ++tour
         analyse.execute {
+            ludo.synchroniserService()
             try { ludo.analyser { i, n -> js("window.retroAvance&&retroAvance($i,$n)") } }
             catch (e: Exception) { erreur = true; cause = e.message ?: e.javaClass.simpleName; android.util.Log.e("KoalaRetro", "analyse", e) }
             finally { enCours = false; veille = !erreur && Fichiers.enLigne(ludo.dossier) && tour == moi; changer() }
             // Les jeux connus sont déjà à l'écran : on relit sans bruit quand la liste fraîche arrive.
             if (veille) try {
-                var i = 0
-                while (i < 4 && ludo.attendreDuNeuf { tour == moi && ludo.accessible }) {
-                    val avant = ludo.jeux.size
+                val debut = android.os.SystemClock.elapsedRealtime()
+                var i = 0; var pas = 0
+                while (pas < PAS.size && i < 12 && ludo.attendreDuNeuf(debut + PAS[pas] * 1000L) { tour == moi && ludo.accessible }) {
+                    val avant = ludo.apercu(); val nb = ludo.jeux.size
                     ludo.analyser(relecture = true) { _, _ -> }
-                    android.util.Log.i("KoalaRetro", "RELECTURE ${++i} : $avant -> ${ludo.jeux.size} jeux")
-                    if (ludo.jeux.size != avant) changer()
+                    val apres = ludo.apercu(); val t = (android.os.SystemClock.elapsedRealtime() - debut) / 1000
+                    android.util.Log.i("KoalaRetro", "RELECTURE ${++i} à $t s : $nb -> ${ludo.jeux.size} jeux, ${(apres - avant.toSet()).size} changés")
+                    while (pas < PAS.size && PAS[pas] <= t) pas++
+                    // Au-delà d'une demi-minute, on continue sans garder le message à l'écran.
+                    val bavard = veille; if (t >= 30) veille = false
+                    if (apres != avant || bavard != veille) changer()
                 }
             } catch (e: Exception) { android.util.Log.w("KoalaRetro", "relecture", e) }
             finally { ludo.lacher(); if (tour == moi) { veille = false; changer() } }
@@ -157,5 +166,9 @@ class PontRetro(private val activite: Activity, private val web: WebView) {
     fun fermer() { analyse.shutdownNow(); images.shutdownNow(); Nuage.change = null }
     private fun js(code: String) { web.post { if (!activite.isDestroyed) web.evaluateJavascript(code, null) } }
 
-    companion object { const val DEMANDE = 4201 }
+    companion object {
+        const val DEMANDE = 4201
+        /** Relectures d'un dossier en ligne, en secondes après la première. */
+        private val PAS = intArrayOf(8, 20, 40, 65, 90)
+    }
 }

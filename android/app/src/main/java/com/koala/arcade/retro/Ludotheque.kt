@@ -100,7 +100,6 @@ class Ludotheque(private val c: Context) {
     private val demandes = java.util.concurrent.Executors.newFixedThreadPool(4)
     private val enAttente = java.util.concurrent.atomic.AtomicInteger(0)
     @Volatile private var changee = false
-    @Volatile private var rafraichie = false
 
     private val demandees = HashSet<Uri>()
 
@@ -112,7 +111,7 @@ class Ludotheque(private val c: Context) {
             val garde = android.os.Handler(android.os.Looper.getMainLooper())
             val couper = Runnable { fin.cancel() }
             garde.postDelayed(couper, 15_000)
-            try { if (c.contentResolver.refresh(uri, null, fin)) rafraichie = true } catch (e: Exception) { Log.w("KoalaRetro", "liste fraîche : $e") }
+            try { c.contentResolver.refresh(uri, null, fin) } catch (e: Exception) { Log.w("KoalaRetro", "liste fraîche : $e") }
             finally { garde.removeCallbacks(couper); enAttente.decrementAndGet() }
         }
     }
@@ -124,18 +123,32 @@ class Ludotheque(private val c: Context) {
 
     fun lacher() = synchronized(listes) { listes.forEach { runCatching { it.close() } }; listes.clear() }
 
-    /** Après une lecture en ligne : vrai s'il faut relire, parce que le service a remis sa liste à jour. [continuer] permet d'abandonner. */
-    fun attendreDuNeuf(continuer: () -> Boolean): Boolean {
-        val debut = SystemClock.elapsedRealtime()
+    /** Après une lecture en ligne : attend que le service signale du neuf, ou à défaut l'instant [jusque]. Il ne prévient pas toujours :
+     *  il faut relire dans les deux cas. Faux si [continuer] a dit d'abandonner. */
+    fun attendreDuNeuf(jusque: Long, continuer: () -> Boolean): Boolean {
         while (continuer()) {
-            val t = SystemClock.elapsedRealtime() - debut
             // Les changements arrivent dossier par dossier : on les laisse se grouper avant de relire.
             if (changee) { Thread.sleep(2500); return continuer() }
-            if (t > 25_000 || (t > 12_000 && enAttente.get() == 0)) return rafraichie
+            if (SystemClock.elapsedRealtime() >= jusque) return true
             Thread.sleep(250)
         }
         return false
     }
+
+    /** Demande à Android de synchroniser Google Drive, comme le fait le bouton des réglages du compte. */
+    fun synchroniserService() {
+        val service = dossier?.authority?.removeSuffix(".storage")?.removeSuffix(".documents") ?: return
+        if (!Fichiers.enLigne(dossier)) return
+        runCatching {
+            android.content.ContentResolver.requestSync(null, service, android.os.Bundle().apply {
+                putBoolean(android.content.ContentResolver.SYNC_EXTRAS_MANUAL, true)
+                putBoolean(android.content.ContentResolver.SYNC_EXTRAS_EXPEDITED, true)
+            })
+        }.onSuccess { Log.i("KoalaRetro", "SYNCHRO DEMANDEE $service") }.onFailure { Log.w("KoalaRetro", "SYNCHRO REFUSEE : $it") }
+    }
+
+    /** Ce qui se voit à l'écran : sert à savoir si une relecture a changé quelque chose, un jeu ou une pochette. */
+    fun apercu() = jeux.map { "${it.cle}|${it.titre}|${it.pochette}" }
 
     /** « .md » est aussi un format de texte et « .bin » sert à tout : on écarte ce qui n'a pas la taille d'un jeu Mega Drive. */
     private fun megaDrive(f: F, enLigne: Boolean) = f.taille in (32L shl 10)..(16L shl 20) && (!enLigne || !f.nom.endsWith(".bin", true))
@@ -148,7 +161,7 @@ class Ludotheque(private val c: Context) {
     fun analyser(relecture: Boolean = false, avance: (Int, Int) -> Unit) {
         val racine = dossier ?: return
         val enLigne = Fichiers.enLigne(racine)
-        lacher(); changee = false; rafraichie = false; if (!relecture) demandees.clear()
+        lacher(); changee = false; if (!relecture) demandees.clear()
         val trouves = ArrayList<F>()
         val aVoir = ArrayDeque(listOf(DocumentsContract.getTreeDocumentId(racine)))
         val vus = HashSet<String>()
