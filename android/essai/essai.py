@@ -21,6 +21,12 @@ def trouve(m, x):
         if re.search(m, t, re.I):
             a, b, c, d = map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())
             if c > a and d > b: return (a + c) // 2, (b + d) // 2
+def rayon(m):
+    """Fait défiler les étagères jusqu'au jeu voulu : il y a trop de consoles pour qu'elles tiennent sur un écran."""
+    for _ in range(5):
+        p = trouve(m, ecran())
+        if p and p[1] < 2050: return p
+        sh('input swipe 1050 1700 1050 1000 700'); time.sleep(2)
 def tape(m, attente=20):
     fin = time.time() + attente
     while time.time() < fin:
@@ -63,13 +69,14 @@ print(adb('logcat', '-d', '-s', 'KoalaRetro'))
 if 'com.koala.arcade' not in sh('dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity"'):
     print('APPLI FERMÉE, rouverte.', sh('dumpsys activity exit-info com.koala.arcade | grep -m4 -E "reason=|description="')); sh('am start -W -n com.koala.arcade/.MainActivity'); time.sleep(10); tape('^Rétro|Tes jeux'); time.sleep(3)
     if trouve('^Choisir le dossier$', ecran()): tape('^Choisir le dossier$'); time.sleep(4); tape('^Jeux$') if trouve('^Jeux$', ecran()) else None; time.sleep(2); tape('USE THIS FOLDER'); time.sleep(2); tape('^ALLOW$'); time.sleep(12)
-x = ecran(); verif('jeux listés', all(trouve(m, x) for m in ('Libbet', 'arm', 'Rouge Feu', 'Saphir', 'Bleu')))
+x = ecran(); verif('jeux listés', all(rayon(m) for m in ('Cartouche', 'arm', 'Rouge Feu', 'Libbet')))
 
+x = ecran()
 if not trouve('Libbet', x):
     open(f'{OUT}/log.txt', 'w').write(adb('logcat', '-d', t=120)[-3000000:]); j = adb('logcat', '-d', '-b', 'crash'); print('CRASH', j[-6000:]); print(sh('dumpsys activity exit-info com.koala.arcade')[:3000]); print('BILAN liste vide'); sys.exit(1)
 
 # Game Boy
-tape('Libbet'); photo('cartouche'); verif('Game Boy démarre', bool(log('PRET (\\w+) reprise=false'))); time.sleep(5); photo('gb-portrait'); verif('jeu au premier plan', actif())
+rayon('Libbet'); tape('Libbet'); photo('cartouche'); verif('Game Boy démarre', bool(log('PRET (\\w+) reprise=false'))); time.sleep(5); photo('gb-portrait'); verif('jeu au premier plan', actif())
 w, h = map(int, re.search(r'(\d+)x(\d+)', sh('wm size')).groups())
 sh('input keyevent KEYCODE_BUTTON_START'); time.sleep(3); photo('gb-manette')
 sh(f'input tap {w//2} {h//4}'); time.sleep(1); photo('gb-tactile-revenu')
@@ -80,7 +87,7 @@ sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Charger$'); time.sleep(
 sh('input keyevent KEYCODE_HOME'); time.sleep(3); verif('sauvé en quittant', bool(log('SAUVE (\\w+)')))
 sh('am start -n com.koala.arcade/.MainActivity'); time.sleep(4); photo('retour'); verif('jeu toujours là', actif())
 sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Quitter$'); time.sleep(4); photo('liste-recents')
-adb('logcat', '-c'); tape('Libbet'); verif('reprise automatique', bool(log('PRET (\\w+) reprise=true'))); time.sleep(3); photo('gb-reprise')
+adb('logcat', '-c'); rayon('Libbet'); tape('Libbet'); verif('reprise automatique', bool(log('PRET (\\w+) reprise=true'))); time.sleep(3); photo('gb-reprise')
 
 # Les boutons agissent-ils dans le jeu ?
 places = ''
@@ -110,7 +117,7 @@ sh('wm user-rotation lock 0; wm size reset; wm density reset'); time.sleep(5); v
 sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Quitter$'); time.sleep(3)
 
 # Game Boy Advance
-adb('logcat', '-c'); tape('^arm|GBA arm'); verif('Advance démarre', bool(log('PRET (\\w+) reprise=false'))); time.sleep(4); photo('gba-portrait')
+adb('logcat', '-c'); sh('input swipe 1050 700 1050 2000 500'); time.sleep(2); rayon('^arm|GBA arm'); tape('^arm|GBA arm'); verif('Advance démarre', bool(log('PRET (\\w+) reprise=false'))); time.sleep(4); photo('gba-portrait')
 sh('wm user-rotation lock 1'); time.sleep(4); photo('gba-paysage'); sh('wm user-rotation lock 0'); time.sleep(2)
 sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Quitter$'); time.sleep(3); photo('fin')
 
