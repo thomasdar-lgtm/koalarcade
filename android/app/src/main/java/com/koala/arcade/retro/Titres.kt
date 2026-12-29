@@ -113,12 +113,15 @@ class Titres(lignes: Sequence<String>, private val voisin: Titres? = null, priva
         var p = REGIONS.indexOfFirst { dans(n, it) }.let { if (it < 0) REGIONS.size else it }
         REGIONS.drop(1).forEach { r -> if (dans(voulu, r) && dans(n, r) && p > 0) p = 1 }
         if (EXTRAS.any { n.contains(it) }) p += 10
-        p * 1000 + n.length
+        // « (En,Pl,Ru) » : édition d'Europe sans le français, gardée en second choix.
+        val langues = LANGUES.find(n)?.value
+        p * 1000 + n.length + if (langues != null && "Fr" !in langues) 300 else 0
     }
 
     companion object {
         private val REGIONS = listOf("France", "Europe", "World", "USA")
-        private val EXTRAS = listOf("(Beta", "(Proto", "(Demo", "Demo)", "(Kiosk", "Broadcast)", "(Sample", "(Pirate", "(Unl", "Virtual Console", "Hack", "Collection)", "Mini)")
+        private val LANGUES = Regex("""\((?:[A-Z][a-z],)+[A-Z][a-z]\)""")
+        private val EXTRAS = listOf("(Promo", "(Beta", "(Proto", "(Demo", "Demo)", "(Kiosk", "Broadcast)", "(Sample", "(Pirate", "(Unl", "Virtual Console", "Hack", "Collection)", "Mini)")
         private val BALISES = Regex("""\s*[(\[][^)\]]*[)\]]""")
         private val ACCENTS = Regex("""\p{M}+""")
         private val AUTRES = Regex("""[^a-z0-9]+""")

@@ -218,6 +218,8 @@ if lancer('psp', 'KoalaPSP'):
     print('psp au lancement', psp()); verif('psp premier lancement', psp()[1][2] < 60); essai3ds('psp', *PSP, True, False)
     sh('wm user-rotation lock 1'); time.sleep(6); photo('psp-paysage'); essai3ds('psp-couche', *PSP, True, False); sh('wm user-rotation lock 0'); time.sleep(5)
     sh('input keyevent KEYCODE_BACK'); time.sleep(1); photo('psp-menu'); tape("^Finesse de l'image"); time.sleep(1); sh('input keyevent KEYCODE_BACK'); time.sleep(3); print('psp plus fin', psp()); verif('psp : finesse changée en jeu', pres(psp()[0], (40, 40, 40))); photo('psp-finesse')
+    # Trop lourd pour la carte graphique simulée, qui fait alors attendre Android jusqu'à ce qu'il ferme l'appli : retour à x1
+    sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape("^Finesse de l'image"); tape("^Finesse de l'image"); time.sleep(1); sh('input keyevent KEYCODE_BACK'); time.sleep(2)
     sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Sauver$'); time.sleep(6); photo('psp-sauve'); print(adb('logcat', '-d', '-s', 'KoalaRetro')[-600:]); verif('psp : vivant après sauver', actif() and pres(psp()[0], (40, 40, 40)))
     sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Charger$'); time.sleep(6); verif('psp : vivant après charger', actif() and pres(psp()[0], (40, 40, 40)))
     sh('input keyevent KEYCODE_HOME'); time.sleep(4); sh('am start -n com.koala.arcade/.MainActivity'); time.sleep(5); print('psp retour', psp()); verif("psp : revient de l'arrière-plan", actif() and pres(psp()[0], (40, 40, 40)))
@@ -227,7 +229,9 @@ if lancer('psp', 'KoalaPSP'):
     sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Recommencer le jeu$'); time.sleep(1); tape('Touche encore'); time.sleep(9); photo('psp-recommence'); print('psp recommencé', psp()); verif('psp : la sauvegarde du jeu a survécu', psp()[1][2] > 80)
     # Comme sur un second appareil : seule la pile est là, ni carte mémoire ni reprise
     sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Quitter$'); time.sleep(5); D = '/data/data/com.koala.arcade'; print(sh(f'su 0 sh -c "ls -la {D}/files/retro/saves; find {D}/no_backup/retro/psp/cartes -type f; ls -la {D}/no_backup/retro/states3ds"'))
-    sh(f'su 0 sh -c "rm -r {D}/no_backup/retro/psp/cartes; rm {D}/no_backup/retro/states3ds/U*"'); adb('logcat', '-c'); toucheJeu('KoalaPSP'); verif('psp : départ sans reprise', bool(log(r'PRET (\w+) reprise=false', 60))); time.sleep(6); print('psp pile seule', psp()); verif('psp : sauvegarde relue seule', psp()[1][2] > 80)
+    sh(f'su 0 sh -c "rm -r {D}/no_backup/retro/psp/cartes; rm {D}/no_backup/retro/states3ds/U*"'); adb('logcat', '-c'); toucheJeu('KoalaPSP'); verif('psp : départ sans reprise', bool(log(r'PRET (\w+) reprise=false', 60))); time.sleep(6); photo('psp-pile-seule')
+    if 'JeuActivity' not in sh('dumpsys activity activities | grep topResumedActivity'): presente(); print('JEU FERMÉ par Android, relancé'); sh('input keyevent KEYCODE_BACK'); time.sleep(2); tape('^Rétro|Tes jeux'); time.sleep(4); toucheJeu('KoalaPSP'); time.sleep(12)
+    print('psp pile seule', psp()); verif('psp : sauvegarde relue seule', psp()[1][2] > 80)
 quitter(); time.sleep(3)
 
 # Nintendo DS : même jeu de couleurs, avec une vraie mémoire de cartouche

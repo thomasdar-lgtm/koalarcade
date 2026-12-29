@@ -11,7 +11,7 @@ class PSPTest {
     private fun File.jeu(n: String, x: String, date: Long = 1000000000000) = File(this, "PSP/SAVEDATA/$n").apply { parentFile!!.mkdirs(); writeText(x); setLastModified(date) }
 
     @Test fun pochettes() {
-        for ((f, v) in listOf("God of War - Ghost of Sparta.iso" to "Ghost of Sparta (Europe", "GTA - Vice City Stories.cso" to "Vice City Stories", "Daxter.iso" to "Daxter", "Tekken 6.iso" to "Tekken 6 (Europe",
+        for ((f, v) in listOf("God of War - Ghost of Sparta.iso" to "Ghost of Sparta (Europe) (En,Fr", "GTA - Vice City Stories.cso" to "Vice City Stories", "Daxter.iso" to "Daxter", "Tekken 6.iso" to "Tekken 6 (Europe",
             "Harry Potter et la Coupe de Feu.iso" to "Coupe de Feu (France)", "Monster Hunter Freedom Unite (Europe).iso" to "Freedom Unite (Europe", "Crisis Core - Final Fantasy VII.iso" to "Crisis Core - Final Fantasy VII (Europe)")) {
             val r = t.chercher("", f); println("    PSP $f -> $r")
             if (!f.startsWith("GTA")) assertTrue("$f : ${r.jaquette}", r.jaquette?.contains(v) == true)
