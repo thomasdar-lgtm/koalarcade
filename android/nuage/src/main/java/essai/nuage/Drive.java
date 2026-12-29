@@ -24,10 +24,22 @@ public class Drive extends DocumentsProvider {
         c.newRow().add(Root.COLUMN_ROOT_ID, "r").add(Root.COLUMN_TITLE, "Faux Drive").add(Root.COLUMN_DOCUMENT_ID, "drive").add(Root.COLUMN_FLAGS, Root.FLAG_SUPPORTS_IS_CHILD).add(Root.COLUMN_ICON, android.R.drawable.ic_menu_upload);
         return c;
     }
-    boolean dossier(String id) { try { return getContext().getAssets().list(id).length > 0; } catch (IOException e) { return false; } }
+    // Le « serveur » gagne des jeux quand l'essai change le réglage koala_nuage. Comme le vrai Drive, on répond avec la liste en mémoire :
+    // à 1, elle se met à jour peu après une lecture ; à 2, seulement si l'appli demande une liste fraîche.
+    static final String JR = "drive/Roms/Jeux Rétro";
+    static final Object[][] AJOUTS = { { 1, JR + "/NES", "Nouveau Jeu.nes", 40976L }, { 1, JR, "Nintendo DS", 0L }, { 1, JR + "/Nintendo DS", "Nouvelle Cartouche.nds", 16777216L }, { 2, JR + "/NES", "Encore Un.nes", 40976L } };
+    final Map<String, Integer> connu = Collections.synchronizedMap(new HashMap<>());
+    int serveur() { return android.provider.Settings.Global.getInt(getContext().getContentResolver(), "koala_nuage", 0); }
+    void majDans(String id, long ms) {
+        Uri u = DocumentsContract.buildChildDocumentsUri("essai.nuage.documents", id);
+        h.postDelayed(() -> { int s = serveur(); Integer a = connu.put(id, s); if (a == null || a != s) { Log.i("FauxDrive", "MAJ " + id + " " + s); getContext().getContentResolver().notifyChange(u, null); } }, ms);
+    }
+    @Override public boolean refresh(Uri uri, Bundle args, CancellationSignal s) { String id = DocumentsContract.getDocumentId(uri); Log.i("FauxDrive", "FRAIS " + id); majDans(id, 1500); return true; }
+    Object[] ajout(String id) { for (Object[] a : AJOUTS) if (id.equals(a[1] + "/" + a[2])) return a; return null; }
+    boolean dossier(String id) { Object[] a = ajout(id); if (a != null) return (Long) a[3] == 0; try { return getContext().getAssets().list(id).length > 0; } catch (IOException e) { return false; } }
     void ligne(MatrixCursor c, String id) {
-        boolean d = dossier(id); long t = 0;
-        if (!d) try (InputStream i = getContext().getAssets().open(id)) { byte[] b = new byte[65536]; int n; while ((n = i.read(b)) > 0) t += n; } catch (IOException e) { Log.e("FauxDrive", id, e); }
+        boolean d = dossier(id); long t = 0; Object[] neuf = ajout(id); if (neuf != null) t = (Long) neuf[3];
+        if (!d && neuf == null) try (InputStream i = getContext().getAssets().open(id)) { byte[] b = new byte[65536]; int n; while ((n = i.read(b)) > 0) t += n; } catch (IOException e) { Log.e("FauxDrive", id, e); }
         c.newRow().add(Document.COLUMN_DOCUMENT_ID, id).add(Document.COLUMN_DISPLAY_NAME, id.equals("drive") ? "Faux Drive" : id.substring(id.lastIndexOf('/') + 1))
             .add(Document.COLUMN_MIME_TYPE, d ? Document.MIME_TYPE_DIR : "application/octet-stream").add(Document.COLUMN_SIZE, t).add(Document.COLUMN_LAST_MODIFIED, 1700000000000L).add(Document.COLUMN_FLAGS, 0);
     }
@@ -38,7 +50,10 @@ public class Drive extends DocumentsProvider {
         Uri u = DocumentsContract.buildChildDocumentsUri("essai.nuage.documents", id); c.setNotificationUri(getContext().getContentResolver(), u);
         Log.i("FauxDrive", "LISTE " + id + " pret=" + pret);
         if (pret) {
-            try { for (String n : getContext().getAssets().list(id)) ligne(c, id + "/" + n); } catch (IOException e) { throw new RuntimeException(e); }
+            Integer v = connu.get(id); if (v == null) { v = ajout(id) != null ? serveur() : 0; connu.put(id, v); }
+            if (serveur() == 1 && v != 1) majDans(id, 2500);
+            for (Object[] a : AJOUTS) if (a[1].equals(id) && (Integer) a[0] <= v) ligne(c, id + "/" + a[2]);
+            if (ajout(id) == null) try { for (String n : getContext().getAssets().list(id)) ligne(c, id + "/" + n); } catch (IOException e) { throw new RuntimeException(e); }
             h.postDelayed(() -> prets.remove(id), 4000); // plus tard, le service rechargera
         } else h.postDelayed(() -> { prets.add(id); getContext().getContentResolver().notifyChange(u, null); }, 1500);
         return c;

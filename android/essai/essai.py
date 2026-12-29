@@ -345,6 +345,17 @@ for nd in re.findall(r'<node [^>]*class="android.widget.Button"[^>]*>', x):
     if 'Thwaite' in nd: q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); sh(f'input tap {(q[0]+q[2])//2} {(q[1]+q[3])//2}'); break
 verif('drive : deuxième partie sans télécharger', bool(log(r'DEJA LA (\w+)')) and bool(log(r'PRET (\w+) reprise=true')) and 'OUVRE' not in adb('logcat', '-d', '-s', 'FauxDrive')); time.sleep(3); photo('drive-reprise')
 quitter()
+# De nouveaux jeux arrivent dans le Drive : le bouton « Actualiser » doit suffire, sans choisir de nouveau le dossier
+def actualise(n, sans, avec):
+    sh(f'settings put global koala_nuage {n}'); adb('logcat', '-c'); tape('^Actualiser les jeux$'); time.sleep(3); photo(f'drive-actualise-{n}'); print('RELU', n, log(r'RELECTURE \d+ : (.*)', 60)); time.sleep(8)
+    for _ in range(12):
+        l = re.findall(r'ANALYSE \d+ fichiers, (\d+) jeux', adb('logcat', '-d', '-s', 'KoalaRetro'))
+        if l and l[-1] == str(avec): break
+        time.sleep(5)
+    print('ANALYSES', n, l); photo(f'drive-actualise-{n}-fin'); verif(f'drive : liste en mémoire d\'abord ({n})', bool(l) and l[0] == str(sans)); verif(f'drive : nouveaux jeux trouvés ({n})', bool(l) and l[-1] == str(avec)); return l
+if not trouve('^Actualiser les jeux$', ecran()): sh('input keyevent KEYCODE_BACK'); time.sleep(2)
+actualise(1, 8, 10); actualise(2, 10, 11)
+time.sleep(30); adb('logcat', '-c'); time.sleep(20); verif('drive : plus rien ne tourne ensuite', 'ANALYSE' not in adb('logcat', '-d', '-s', 'KoalaRetro')); print(adb('logcat', '-d', '-s', 'FauxDrive')[-1500:])
 j = adb('logcat', '-d', '-b', 'crash'); verif('aucun plantage', 'com.koala.arcade' not in j)
 open(f'{OUT}/crash.txt', 'w').write(j); open(f'{OUT}/log.txt', 'w').write(adb('logcat', '-d')[-400000:])
 sh('su 0 ls -laR /data/data/com.koala.arcade/files/retro /data/data/com.koala.arcade/no_backup/retro > /sdcard/f.txt 2>&1'); open(f'{OUT}/fichiers.txt', 'w').write(sh('cat /sdcard/f.txt'))

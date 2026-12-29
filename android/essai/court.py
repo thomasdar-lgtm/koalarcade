@@ -21,6 +21,9 @@ if sys.argv[1] == 'gba': # Game Boy, Advance et codes de triche
     gardes = [morceaux[0]] + [m for m in morceaux[1:] if re.match('# (Game Boy|Les boutons|Color, NES|Codes)', titre(m))]
 if sys.argv[1] == 'suite': # tout sauf ce qui n'a pas de lien avec l'enchaînement DS, Color, NES, Super Nintendo, synchro
     gardes = [morceaux[0]] + [m.split('DEBOUT = ')[0] if titre(m).startswith('# Nintendo 3DS') else m for m in morceaux[1:] if not re.match('# (Codes|Mega|Dossier)', titre(m))]
+if sys.argv[1] == 'drive': # dossier en ligne
+    gardes = [morceaux[0], defs] + [m for m in morceaux[1:] if re.match('# (Color, NES|Dossier)', titre(m))]
+    gardes = [m.split("if lancer('color'")[0] if titre(m).startswith('# Color') else m for m in gardes]
 if sys.argv[1] == 'gel': # lancements répétés d'un jeu PSP : où est le fil principal quand il se fige ?
     gardes = gardes[:2] + [m for m in morceaux[1:] if titre(m).startswith('# Color, NES')] + [m.split('DEBOUT = ')[0] for m in morceaux[1:] if titre(m).startswith('# Nintendo 3DS')] + ['''
 def pile(k):

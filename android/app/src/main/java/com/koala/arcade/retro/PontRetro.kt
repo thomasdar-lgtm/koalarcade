@@ -22,6 +22,9 @@ class PontRetro(private val activite: Activity, private val web: WebView) {
     @Volatile private var enCours = false
     @Volatile private var erreur = false
     @Volatile private var cause = ""
+    /** Le service en ligne est encore en train de mettre sa liste à jour. */
+    @Volatile private var veille = false
+    @Volatile private var tour = 0
 
     @JavascriptInterface fun version(): String = BuildConfig.VERSION_NAME
 
@@ -30,6 +33,7 @@ class PontRetro(private val activite: Activity, private val web: WebView) {
         .put("dossier", if (ludo.accessible) ludo.nomDossier() else JSONObject.NULL)
         .put("perdu", ludo.dossier != null && !ludo.accessible)
         .put("analyse", enCours)
+        .put("veille", veille)
         .put("erreur", erreur)
         .put("cause", cause)
         .put("enLigne", Fichiers.enLigne(ludo.dossier))
@@ -52,10 +56,22 @@ class PontRetro(private val activite: Activity, private val web: WebView) {
     fun actualiser() {
         if (enCours || !ludo.accessible) return
         enCours = true; erreur = false
+        val moi = ++tour
         analyse.execute {
             try { ludo.analyser { i, n -> js("window.retroAvance&&retroAvance($i,$n)") } }
             catch (e: Exception) { erreur = true; cause = e.message ?: e.javaClass.simpleName; android.util.Log.e("KoalaRetro", "analyse", e) }
-            finally { enCours = false; changer() }
+            finally { enCours = false; veille = !erreur && Fichiers.enLigne(ludo.dossier) && tour == moi; changer() }
+            // Les jeux connus sont déjà à l'écran : on relit sans bruit quand la liste fraîche arrive.
+            if (veille) try {
+                var i = 0
+                while (i < 4 && ludo.attendreDuNeuf { tour == moi && ludo.accessible }) {
+                    val avant = ludo.jeux.size
+                    ludo.analyser(relecture = true) { _, _ -> }
+                    android.util.Log.i("KoalaRetro", "RELECTURE ${++i} : $avant -> ${ludo.jeux.size} jeux")
+                    if (ludo.jeux.size != avant) changer()
+                }
+            } catch (e: Exception) { android.util.Log.w("KoalaRetro", "relecture", e) }
+            finally { ludo.lacher(); if (tour == moi) { veille = false; changer() } }
         }
         changer()
     }

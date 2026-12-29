@@ -63,26 +63,72 @@ class Ludotheque(private val c: Context) {
     private class F(val id: String, val nom: String, val type: String?, val taille: Long, val date: Long)
 
     /** Contenu d'un dossier. Un service en ligne répond d'abord « vide, je charge » : on attend alors la vraie liste. */
-    private fun contenu(racine: Uri, parent: String): List<F> {
+    private fun contenu(racine: Uri, parent: String, enLigne: Boolean): List<F> {
+        if (enLigne) demander(DocumentsContract.buildDocumentUriUsingTree(racine, parent))
         val fin = SystemClock.elapsedRealtime() + 40_000
         val uri = DocumentsContract.buildChildDocumentsUriUsingTree(racine, parent)
         val colonnes = arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE, DocumentsContract.Document.COLUMN_SIZE, DocumentsContract.Document.COLUMN_LAST_MODIFIED)
         while (true) {
             val cur = c.contentResolver.query(uri, colonnes, null, null, null) ?: throw IOException("Dossier illisible")
-            cur.use {
+            var garder = false
+            try {
+                val it = cur
                 val liste = ArrayList<F>()
                 while (it.moveToNext()) it.getString(1)?.let { nom -> liste += F(it.getString(0), nom, it.getString(2), it.getLong(3), it.getLong(4)) }
                 val plus = it.extras
                 plus?.getString(DocumentsContract.EXTRA_ERROR)?.let { e -> if (liste.isEmpty()) throw IOException(e) }
-                if (plus?.getBoolean(DocumentsContract.EXTRA_LOADING) != true) return liste
+                if (plus?.getBoolean(DocumentsContract.EXTRA_LOADING) != true) { garder = enLigne && surveiller(cur); return liste }
                 if (SystemClock.elapsedRealtime() > fin) { if (liste.isEmpty()) throw IOException("Le service en ligne ne répond pas"); return liste }
                 val signal = CountDownLatch(1)
                 val guet = object : ContentObserver(null) { override fun onChange(self: Boolean) = signal.countDown() }
                 runCatching { it.registerContentObserver(guet) }
                 signal.await(2, TimeUnit.SECONDS)
                 runCatching { it.unregisterContentObserver(guet) }
-            }
+            } finally { if (!garder) cur.close() }
         }
+    }
+
+    // Un service en ligne (Google Drive) répond avec la liste qu'il a en mémoire, puis la remet à jour de son côté. On lui demande donc
+    // du neuf pour chaque dossier lu, et on garde chaque liste ouverte pour être prévenu si elle change.
+    private val listes = ArrayList<android.database.Cursor>()
+    private val demandes = java.util.concurrent.Executors.newFixedThreadPool(4)
+    private val enAttente = java.util.concurrent.atomic.AtomicInteger(0)
+    @Volatile private var changee = false
+    @Volatile private var rafraichie = false
+
+    private val demandees = HashSet<Uri>()
+
+    private fun demander(uri: Uri) {
+        if (!demandees.add(uri)) return // une seule fois par actualisation
+        enAttente.incrementAndGet()
+        demandes.execute {
+            val fin = android.os.CancellationSignal()
+            val garde = android.os.Handler(android.os.Looper.getMainLooper())
+            val couper = Runnable { fin.cancel() }
+            garde.postDelayed(couper, 15_000)
+            try { if (c.contentResolver.refresh(uri, null, fin)) rafraichie = true } catch (e: Exception) { Log.w("KoalaRetro", "liste fraîche : $e") }
+            finally { garde.removeCallbacks(couper); enAttente.decrementAndGet() }
+        }
+    }
+
+    private fun surveiller(cur: android.database.Cursor): Boolean = runCatching {
+        cur.registerContentObserver(object : ContentObserver(null) { override fun onChange(self: Boolean) { changee = true } })
+        synchronized(listes) { listes += cur }
+    }.isSuccess
+
+    fun lacher() = synchronized(listes) { listes.forEach { runCatching { it.close() } }; listes.clear() }
+
+    /** Après une lecture en ligne : vrai s'il faut relire, parce que le service a remis sa liste à jour. [continuer] permet d'abandonner. */
+    fun attendreDuNeuf(continuer: () -> Boolean): Boolean {
+        val debut = SystemClock.elapsedRealtime()
+        while (continuer()) {
+            val t = SystemClock.elapsedRealtime() - debut
+            // Les changements arrivent dossier par dossier : on les laisse se grouper avant de relire.
+            if (changee) { Thread.sleep(2500); return continuer() }
+            if (t > 25_000 || (t > 12_000 && enAttente.get() == 0)) return rafraichie
+            Thread.sleep(250)
+        }
+        return false
     }
 
     /** « .md » est aussi un format de texte et « .bin » sert à tout : on écarte ce qui n'a pas la taille d'un jeu Mega Drive. */
@@ -93,9 +139,10 @@ class Ludotheque(private val c: Context) {
     @Volatile var vusFichiers = 0; private set
 
     /** Parcourt le dossier et ses sous-dossiers ; les fichiers déjà connus ne sont pas relus. */
-    fun analyser(avance: (Int, Int) -> Unit) {
+    fun analyser(relecture: Boolean = false, avance: (Int, Int) -> Unit) {
         val racine = dossier ?: return
         val enLigne = Fichiers.enLigne(racine)
+        lacher(); changee = false; rafraichie = false; if (!relecture) demandees.clear()
         val trouves = ArrayList<F>()
         val aVoir = ArrayDeque(listOf(DocumentsContract.getTreeDocumentId(racine)))
         val vus = HashSet<String>()
@@ -103,7 +150,7 @@ class Ludotheque(private val c: Context) {
         while (aVoir.isNotEmpty()) {
             val parent = aVoir.removeFirst()
             if (!vus.add(parent)) continue
-            val ici = contenu(racine, parent).filter { !it.nom.startsWith(".") }
+            val ici = contenu(racine, parent, enLigne).filter { !it.nom.startsWith(".") }
             vusDossiers++
             avance(0, vusDossiers)
             val dossiers = ici.filter { it.type == DocumentsContract.Document.MIME_TYPE_DIR }

@@ -2552,7 +2552,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 <script src="croises.js"></script>
 <script>
 'use strict';
-const APP_VERSION='2.22.5';
+const APP_VERSION='2.22.6';
 document.getElementById('ver').textContent='Koalarcade v'+APP_VERSION;
 document.getElementById('mVer').textContent='Version installée : v'+APP_VERSION;
 
@@ -9516,7 +9516,7 @@ setTimeout(()=>cloud.sync(false),1500);
 
 /* ---------- rétro : émulateurs, seulement dans l'appli Android (window.KoalaRetro) ---------- */
 (function(){
-  const APK_MIN='1.12.0',APK_URL='https://github.com/thomasdar-lgtm/koalarcade/releases/latest/download/Koalarcade.apk';
+  const APK_MIN='1.12.1',APK_URL='https://github.com/thomasdar-lgtm/koalarcade/releases/latest/download/Koalarcade.apk';
   const K=window.KoalaRetro||null;
   $('rtHome').hidden=!K&&!/Android/i.test(navigator.userAgent);
   const SYS={'3ds':'Nintendo 3DS',nds:'Nintendo DS',psp:'PSP',gba:'Advance',gbc:'Color',gb:'Game Boy',snes:'Super Nintendo',nes:'NES',md:'Mega Drive',sms:'Master System'},LARG={'3ds':1.12,nds:1.12,psp:.8,nes:.86,snes:1.28,md:.86,sms:.86},calme=matchMedia('(prefers-reduced-motion: reduce)');
@@ -9582,6 +9582,7 @@ setTimeout(()=>cloud.sync(false),1500);
     if(!etat.dossier){info('Où sont tes jeux ?','Range tes jeux Game Boy, Color, Advance, NES, Super Nintendo, DS, 3DS, PSP, Mega Drive et Master System dans un dossier du téléphone ou de ton Drive, puis choisis-le ici.\n\nSur le téléphone, Android refuse le dossier « Téléchargements » lui-même : crée un sous-dossier, par exemple « Jeux ».','Choisir le dossier',()=>K.choisir());return}
     $('rtDir').hidden=false;$('rtRef').hidden=etat.analyse;nuage();
     if(etat.analyse){$('rtScan').hidden=false;$('rtScan').textContent=avance||'Recherche des jeux…'}
+    else if(etat.veille){$('rtScan').hidden=false;$('rtScan').textContent='Vérification des nouveaux jeux en ligne…'}
     if(etat.jeux.length){$('rtLoupe').hidden=false;$('rtBar').hidden=!cherche;liste()}
     else if(!etat.analyse)info(etat.erreur?'Lecture impossible':'Aucun jeu trouvé',etat.erreur?'Le dossier « '+etat.dossier+' » n’a pas pu être lu.'+(etat.enLigne?' Vérifie ta connexion, puis réessaie avec le bouton d’actualisation.':'')+(etat.cause?'\n\nDétail : '+etat.cause:''):'Rien dans « '+etat.dossier+' ». Les fichiers .gb, .gbc, .gba, .nes, .sfc, .smc, .md, .gen, .smd, .sms et .zip sont reconnus, sous-dossiers compris.'+(etat.vd?'\n\nVu : '+etat.vd+(etat.vd>1?' dossiers, ':' dossier, ')+etat.vf+(etat.vf>1?' fichiers.':' fichier.'):''),'Choisir un autre dossier',()=>K.choisir());
   }

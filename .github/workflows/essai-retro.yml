@@ -52,8 +52,8 @@ jobs:
           ls -la roms app.apk nuage.apk
 
       - name: Essai court ?
-        if: contains(github.event.head_commit.message, '[3ds]') || contains(github.event.head_commit.message, '[nes]') || contains(github.event.head_commit.message, '[nds]') || contains(github.event.head_commit.message, '[suite]') || contains(github.event.head_commit.message, '[psp]') || contains(github.event.head_commit.message, '[gba]') || contains(github.event.head_commit.message, '[gel]')
-        run: python3 android/essai/court.py ${{ contains(github.event.head_commit.message, '[gba]') && 'gba' || contains(github.event.head_commit.message, '[gel]') && 'gel' || contains(github.event.head_commit.message, '[psp]') && 'psp' || contains(github.event.head_commit.message, '[suite]') && 'suite' || contains(github.event.head_commit.message, '[nes]') && 'nes' || contains(github.event.head_commit.message, '[nds]') && 'nds' || '3ds' }}; python3 -m py_compile android/essai/essai.py; wc -l android/essai/essai.py
+        if: contains(github.event.head_commit.message, '[3ds]') || contains(github.event.head_commit.message, '[nes]') || contains(github.event.head_commit.message, '[nds]') || contains(github.event.head_commit.message, '[suite]') || contains(github.event.head_commit.message, '[psp]') || contains(github.event.head_commit.message, '[drive]') || contains(github.event.head_commit.message, '[gba]') || contains(github.event.head_commit.message, '[gel]')
+        run: python3 android/essai/court.py ${{ contains(github.event.head_commit.message, '[drive]') && 'drive' || contains(github.event.head_commit.message, '[gba]') && 'gba' || contains(github.event.head_commit.message, '[gel]') && 'gel' || contains(github.event.head_commit.message, '[psp]') && 'psp' || contains(github.event.head_commit.message, '[suite]') && 'suite' || contains(github.event.head_commit.message, '[nes]') && 'nes' || contains(github.event.head_commit.message, '[nds]') && 'nds' || '3ds' }}; python3 -m py_compile android/essai/essai.py; wc -l android/essai/essai.py
 
       - name: KVM
         run: |
