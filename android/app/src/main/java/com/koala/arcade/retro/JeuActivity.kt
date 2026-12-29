@@ -91,7 +91,7 @@ class JeuActivity : Activity(), LifecycleOwner {
         racine = FrameLayout(this).apply { setBackgroundColor(0xFF05060F.toInt()) }
         manette = Manette(this, console, ::envoyer, { if (it == Manette.MENU) ouvrirMenu() else accelerer(!rapide) },
             { x, y -> jeu?.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT, x, y) }, { x, y -> jeu?.sendMotionEvent(GLRetroView.MOTION_SOURCE_POINTER, x, y) })
-        if (console.trois) manette.ratioCouche = if (prefs.getInt("ecrans", 0) == 1) 3f else 2f
+        manette.ratioCouche = ratioCouche()
         manette.vibrer = prefs.getBoolean("vibrer", true)
         racine.addView(manette)
         racine.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob -> if (r - l != or - ol || b - t != ob - ot) racine.post(::placer) }
@@ -113,7 +113,7 @@ class JeuActivity : Activity(), LifecycleOwner {
         }
         val uri = intent.data ?: return null
         val nom = intent.getStringExtra("fichier") ?: return null
-        if (Fichiers.enLigne(uri) || console.trois) return telecharger(uri, nom)
+        if (Fichiers.enLigne(uri) || console.deux) return telecharger(uri, nom)
         val f = Fichiers.jeu(this, "$cle.${console.id}")
         f.parentFile?.listFiles()?.forEach { if (it != f) it.delete() }
         if (f.length() > 0 && prefs.getString("copie", "") == cle) return f.path
@@ -136,13 +136,13 @@ class JeuActivity : Activity(), LifecycleOwner {
         try {
             Fichiers.lireJeu(this, uri, nom) { _, _, flux ->
                 tmp.outputStream().use { s ->
-                    val b = ByteArray(1 shl 16); var fait = 0L; var dit = -1; var vu = !console.trois
+                    val b = ByteArray(1 shl 16); var fait = 0L; var dit = -1; var vu = !console.deux
                     while (true) {
                         val n = flux.read(b); if (n < 0) break
                         if (isFinishing) throw java.io.IOException("abandon")
                         s.write(b, 0, n); fait += n
                         // Inutile de télécharger des gigaoctets pour rien : le début du fichier dit déjà si le jeu est chiffré.
-                        if (!vu && fait > 0x8000) { vu = true; if (Fichiers.chiffre(tmp.inputStream().use { it.readNBytes2(0x8000) })) throw Refus(CHIFFRE) }
+                        if (!vu && fait > 0x8000) { vu = true; val d = tmp.inputStream().use { it.readNBytes2(0x8000) }; if (if (console.trois) Fichiers.chiffre(d) else Fichiers.chiffreDS(d)) throw Refus("Ce jeu ${if (console.trois) "3DS" else "DS"} est encore chiffré : il faut une version déchiffrée") }
                         val p = if (total > 0) (fait * 100 / total).toInt().coerceAtMost(100) else 0
                         if (p != dit && total > 0) { dit = p; runOnUiThread { attente.text = "$verbe $p %" } }
                     }
@@ -176,12 +176,13 @@ class JeuActivity : Activity(), LifecycleOwner {
         racine.addView(v, 0)
         placer()
         cadence()
-        if (console.trois) { disposee = disposition(); lifecycleScope.launch { v.getGLRetroEvents().collect { if (it is GLRetroView.GLRetroEvents.FrameRendered) dessinees++ } } }
+        disposee = disposition()
+        if (console.trois) { lifecycleScope.launch { v.getGLRetroEvents().collect { if (it is GLRetroView.GLRetroEvents.FrameRendered) dessinees++ } } }
         lifecycleScope.launch { v.getGLRetroErrors().collect { echec(if (console.trois) "Ce jeu ne démarre pas : fichier abîmé, chiffré, ou d'un format non géré" else "Ce jeu ne démarre pas (erreur $it)") } }
         lifecycleScope.launch {
             v.getGLRetroEvents().first { it is GLRetroView.GLRetroEvents.FrameRendered }
             if (console.trois) { reprendre3ds(v); return@launch }
-            val auto = withContext(Dispatchers.IO) { Fichiers.etat(this@JeuActivity, cle, 0).takeIf { it.exists() }?.readBytes() }
+            val auto = withContext(Dispatchers.IO) { Fichiers.etat(this@JeuActivity, cle, 0).takeIf { it.exists() && !depassee(it) }?.readBytes() }
             if (auto != null) {
                 var ok = false
                 for (i in 0 until 8) { ok = v.unserializeState(auto); if (ok) break; delay(80) }
@@ -259,9 +260,25 @@ class JeuActivity : Activity(), LifecycleOwner {
         Variable("citra_resolution_factor", (prefs.getInt("finesse3ds", 1) + 1).toString()),
         Variable("citra_large_screen_proportion", "2.50"), Variable("citra_layout_option", disposition()),
     )
-    private fun disposition() = if (racine.width <= racine.height) "default" else if (prefs.getInt("ecrans", 0) == 1) "side_by_side" else "large_screen"
+    private fun disposition(): String {
+        val debout = racine.width <= racine.height; val cote = prefs.getInt("ecrans", 0) == 1
+        return if (console.trois) (if (debout) "default" else if (cote) "side_by_side" else "large_screen") else if (debout) "top-bottom" else if (cote) "left-right" else "hybrid-top"
+    }
+    private fun ratioCouche() = if (prefs.getInt("ecrans", 0) != 1) 2f else if (console.trois) 3f else 8f / 3
+
+    private fun reglagesDS(): Array<Variable> = arrayOf(
+        Variable("melonds_boot_mode", "direct"), Variable("melonds_console_mode", "ds"), Variable("melonds_sysfile_mode", "builtin"), Variable("melonds_firmware_language", "fr"),
+        Variable("melonds_render_mode", "software"), Variable("melonds_threaded_renderer", "enabled"), Variable("melonds_jit_enable", if (prefs.getBoolean("jitDS", false)) "enabled" else "disabled"),
+        Variable("melonds_touch_mode", "touch"), Variable("melonds_show_cursor", "disabled"), Variable("melonds_homebrew_sdcard", "disabled"), Variable("melonds_dsi_sdcard", "disabled"),
+        Variable("melonds_show_current_layout", "disabled"), Variable("melonds_show_mic_state", "disabled"), Variable("melonds_show_camera_state", "disabled"), Variable("melonds_show_bios_warnings", "disabled"),
+        Variable("melonds_show_sensor_reading", "disabled"), Variable("melonds_show_unsupported_features", "disabled"),
+        Variable("melonds_hybrid_ratio", "2"), Variable("melonds_hybrid_small_screen", "one"), Variable("melonds_number_of_screen_layouts", "1"), Variable("melonds_screen_layout1", disposition()),
+    )
+
+    /** Sur DS, seule la sauvegarde du jeu voyage entre les appareils : si elle est plus récente que la reprise gardée ici, c'est elle qui compte. */
+    private fun depassee(auto: java.io.File) = console == Console.NDS && Fichiers.pile(this, cle).lastModified() > auto.lastModified() + 2000
     private var disposee = ""
-    private fun disposer() { val d = disposition(); if (disposee != d) { disposee = d; jeu?.updateVariables(Variable("citra_layout_option", d)) } }
+    private fun disposer() { val d = disposition(); if (disposee != d) { disposee = d; jeu?.updateVariables(Variable(if (console.trois) "citra_layout_option" else "melonds_screen_layout1", d)) } }
 
     private fun poids(o: Long) = if (o >= 1L shl 30) "%.1f Go".format(Locale.FRANCE, o / 1073741824.0) else "${o shr 20} Mo"
 
@@ -311,7 +328,7 @@ class JeuActivity : Activity(), LifecycleOwner {
         val d = if (Build.VERSION.SDK_INT >= 28) racine.rootWindowInsets?.displayCutout else null
         val zone = manette.placer(l, h, d?.safeInsetTop ?: 0, d?.safeInsetBottom ?: 0, d?.safeInsetLeft ?: 0, d?.safeInsetRight ?: 0)
         manette.visibility = if (parManette) View.GONE else View.VISIBLE
-        if (console.trois) disposer()
+        if (console.deux) disposer()
         jeu?.layoutParams = if (parManette) FrameLayout.LayoutParams(l, h)
         else FrameLayout.LayoutParams(zone.width().toInt(), zone.height().toInt()).apply { leftMargin = zone.left.toInt(); topMargin = zone.top.toInt() }
     }
@@ -542,6 +559,7 @@ class JeuActivity : Activity(), LifecycleOwner {
         Console.NES -> arrayOf(Variable("fceumm_aspect", "4:3"))
         Console.SNES -> arrayOf(Variable("snes9x_aspect", "4:3"))
         Console.N3DS -> reglages3ds()
+        Console.NDS -> reglagesDS()
         else -> emptyArray()
     }
 
@@ -576,8 +594,9 @@ class JeuActivity : Activity(), LifecycleOwner {
         if (console == Console.GB) col.addView(choix("Couleurs", listOf("Game Boy Color", "Gris", "Vert d'origine"), prefs.getInt("palette", 0)) { prefs.edit().putInt("palette", it).apply(); jeu?.updateVariables(*couleurs()) }, ligne())
         if (console.trois) {
             col.addView(choix("Finesse de l'image", listOf("x1", "x2", "x3", "x4"), prefs.getInt("finesse3ds", 1)) { prefs.edit().putInt("finesse3ds", it).apply(); jeu?.updateVariables(Variable("citra_resolution_factor", (it + 1).toString())) }, ligne())
-            col.addView(choix("Téléphone couché", listOf("Un grand écran", "Côte à côte"), prefs.getInt("ecrans", 0)) { prefs.edit().putInt("ecrans", it).apply(); manette.ratioCouche = if (it == 1) 3f else 2f; placer() }, ligne())
         }
+        if (console == Console.NDS) col.addView(choix("Accélérateur (au prochain lancement)", listOf("Non", "Oui"), if (prefs.getBoolean("jitDS", false)) 1 else 0) { prefs.edit().putBoolean("jitDS", it == 1).apply() }, ligne())
+        if (console.deux) col.addView(choix("Téléphone couché", listOf("Un grand écran", "Côte à côte"), prefs.getInt("ecrans", 0)) { prefs.edit().putInt("ecrans", it).apply(); manette.ratioCouche = ratioCouche(); placer() }, ligne())
         col.addView(choix("Vibration des boutons", listOf("Non", "Oui"), if (manette.vibrer) 1 else 0) { manette.vibrer = it == 1; prefs.edit().putBoolean("vibrer", it == 1).apply() }, ligne())
         col.addView(choix(if (console.six) "Manette : inverser les boutons" else if (console == Console.SMS) "Manette : inverser 1 et 2" else if (console.losange) "Manette : inverser A/B et X/Y" else "Manette : inverser A et B", listOf("Non", "Oui"), if (prefs.getBoolean("inverser", false)) 1 else 0) { prefs.edit().putBoolean("inverser", it == 1).apply() }, ligne())
         col.addView(texte("Sur une manette : R2 accélère, L2 ouvre ce menu", gras, 12.5f).apply { setTextColor(GRIS); setPadding(px(4), px(10), 0, px(8)) })
@@ -651,7 +670,6 @@ class JeuActivity : Activity(), LifecycleOwner {
 
     companion object {
         private const val TAG = "KoalaRetro"
-        private const val CHIFFRE = "Ce jeu 3DS est encore chiffré : il faut une version déchiffrée"
         private fun java.io.InputStream.readNBytes2(n: Int): ByteArray { val b = ByteArray(n); var p = 0; while (p < n) { val r = read(b, p, n - p); if (r < 0) break; p += r }; return b.copyOf(p) }
         private val CASES = listOf("1er objet", "1re Ball", "Magasin", "Prochain Pokémon")
         private const val NINTENDO = 0x057e

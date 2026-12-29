@@ -28,7 +28,7 @@ for nomc,(BW,BH,LW,LH,cy,coul,nr) in CARTS.items():
         for i in range(nr):paroi(rect(7,26,3.5),s*(38+i*(17 if nr!=7 else 13)),H/2-27,8,True)
     paroi(rect(58,13,6.5),0,H/2-27,5,True)
     cadrer(270,320,z=0,px=px,f=os.path.abspath(f'out/etagere/{nomc}.png'))
-CO={'gb':'#ffb800','gbc':'#00a396','gba':'#5b33dd','nes':'#b80f1f','snes':'#a9a6bd','md':'#0f1014','sms':'#0d4da8','3ds':'#d4145a'}
+CO={'gb':'#ffb800','gbc':'#00a396','gba':'#5b33dd','nes':'#b80f1f','snes':'#a9a6bd','md':'#0f1014','sms':'#0d4da8','3ds':'#d4145a','nds':'#2a9d5c'}
 for i,c in CO.items():
     if 'fente_'+i not in seuls:continue
     reset(96,True);sun(d=(-.4,-.45,1),e=2.3);m=mat('c',c,.5,coat=.08,coatr=.3,spec=.25);n=mat('n','#0a0814',.8)

@@ -111,15 +111,15 @@ class Ludotheque(private val c: Context) {
             val propre = if (vus.size == 1) dossiers.firstOrNull { Titres.normaliser(it.nom) == "jeux retro" } else null
             if (propre != null) {
                 aVoir += propre.id
-                // Les jeux 3DS peuvent être restés à côté : dans le dossier lui-même ou dans un dossier « 3DS ».
-                dossiers.filter { Titres.normaliser(it.nom).split(' ').any { m -> m == "3ds" || m == "n3ds" } }.forEach { aVoir += it.id }
-                ici.filterTo(trouves) { it.type != DocumentsContract.Document.MIME_TYPE_DIR && Console.parFichier(it.nom) == Console.N3DS }
+                // Les jeux DS et 3DS peuvent être restés à côté : dans le dossier lui-même ou dans un dossier à leur nom.
+                dossiers.filter { Titres.normaliser(it.nom).split(' ').any { m -> m == "3ds" || m == "n3ds" || m == "ds" || m == "nds" } }.forEach { aVoir += it.id }
+                ici.filterTo(trouves) { it.type != DocumentsContract.Document.MIME_TYPE_DIR && Console.parFichier(it.nom)?.deux == true }
                 continue
             }
             dossiers.forEach { if (Titres.normaliser(it.nom) != "doublons") aVoir += it.id }
             vusFichiers += ici.size - dossiers.size
             ici.filterTo(trouves) { f -> f.type != DocumentsContract.Document.MIME_TYPE_DIR &&
-                ((Console.parFichier(f.nom).let { k -> k != null && (k != Console.MD || megaDrive(f, enLigne)) } && f.taille <= (if (Console.parFichier(f.nom) == Console.N3DS) 8L shl 30 else 64L shl 20)) || (f.nom.endsWith(".zip", true) && f.taille <= 40L shl 20)) }
+                ((Console.parFichier(f.nom).let { k -> k != null && (k != Console.MD || megaDrive(f, enLigne)) } && f.taille <= (when (Console.parFichier(f.nom)) { Console.N3DS -> 8L shl 30; Console.NDS -> 600L shl 20; else -> 64L shl 20 })) || (f.nom.endsWith(".zip", true) && f.taille <= 40L shl 20)) }
         }
         val connus = jeux.associateBy { it.doc }
         // Recherche de pochettes améliorée depuis la dernière fois : on reprend tous les jeux, une seule fois.
@@ -129,9 +129,9 @@ class Ludotheque(private val c: Context) {
         trouves.forEachIndexed { i, f ->
             val deja = connus[f.id]?.takeIf { it.taille == f.taille && it.date == f.date && memesRegles }
             // En ligne, lire chaque jeu voudrait dire tout télécharger : le nom suffit, le jeu viendra quand on le lancera.
-            // Un jeu 3DS pèse des centaines de mégaoctets : son nom suffit aussi, où qu'il soit.
-            val parNom = if (enLigne || Console.parFichier(f.nom) == Console.N3DS) Console.parFichier(f.nom)?.let { k ->
-                val cle = (if (k == Console.N3DS) Fichiers.CLE_3DS else "N") + "%08X".format(CRC32().apply { update("${f.nom.lowercase()}|${f.taille}".toByteArray()) }.value)
+            // Un jeu DS ou 3DS pèse des centaines de mégaoctets : son nom suffit aussi, où qu'il soit.
+            val parNom = if (enLigne || Console.parFichier(f.nom)?.deux == true) Console.parFichier(f.nom)?.let { k ->
+                val cle = (when (k) { Console.N3DS -> Fichiers.CLE_3DS; Console.NDS -> Fichiers.CLE_DS; else -> "N" }) + "%08X".format(CRC32().apply { update("${f.nom.lowercase()}|${f.taille}".toByteArray()) }.value)
                 val r = titres.getOrPut(k) { Titres.charger(c, k) }.chercher("", f.nom)
                 Jeu(f.id, f.nom, f.taille, f.date, k, cle, r.titre, r.jaquette, r.variante)
             } else null

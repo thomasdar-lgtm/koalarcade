@@ -499,10 +499,11 @@ button.rtLaiton::after{content:"";position:absolute;inset:-12px -14px}button.rtL
 .rtFace .rtBande,.rtFaceP .rtBande{position:absolute;z-index:1;left:0;right:0;bottom:9%;padding:.32em .4em .36em;font-weight:900;font-size:calc(var(--b)*.118);line-height:1.08;text-align:center;color:#fff;background:linear-gradient(hsl(var(--v) 62% 42%),hsl(var(--v) 68% 27%));box-shadow:0 -1px 0 hsl(var(--v) 70% 66%) inset,0 1px 0 hsl(var(--v) 80% 70%) inset,0 2px 5px rgba(0,0,0,.45);text-shadow:0 1px 1px rgba(0,0,0,.5);overflow-wrap:anywhere;display:none}.rtBande.on{display:block!important}
 .rtFace img,.rtFaceP img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
 .s-nes b,.s-md b,.s-sms b{font-size:calc(var(--b)*.115)!important}
-.rtBoite.s-nes,.rtBoite.s-md,.rtBoite.s-sms{--w:.86;--h:1.22}.rtBoite.s-snes{--w:1.28;--h:.92}.rtBoite.s-3ds{--w:1.12;--h:1}
+.rtBoite.s-nes,.rtBoite.s-md,.rtBoite.s-sms{--w:.86;--h:1.22}.rtBoite.s-snes{--w:1.28;--h:.92}.rtBoite.s-3ds,.rtBoite.s-nds{--w:1.12;--h:1}
 .s-nes .rtOmbre,.s-md .rtOmbre,.s-sms .rtOmbre{background-image:url(img/r3d/contact_nes.webp)}.s-nes .rtLum,.s-md .rtLum,.s-sms .rtLum{background-image:url(img/r3d/lum_nes.webp)}.s-snes .rtOmbre{background-image:url(img/r3d/contact_snes.webp)}.s-snes .rtLum{background-image:url(img/r3d/lum_snes.webp)}
 .s-md{--c1:#4b4d5c;--c2:#15161c;--c3:#fff;--t:#0c0d11}.s-sms{--c1:#4f93f0;--c2:#0d3f92;--c3:#fff;--t:#0a2c66}
 .s-nes{--c1:#e8485a;--c2:#8f0f1e;--c3:#fff0dc;--t:#5e0a14}.s-snes{--c1:#d6d3e6;--c2:#8d89a8;--c3:#231f3d;--t:#5b5776}
+.s-nds{--c1:#6fe0a0;--c2:#12733d;--c3:#fff;--t:#0a4a27}
 .s-3ds{--c1:#ff5f97;--c2:#b00d49;--c3:#fff;--t:#7d0833}
 .s-gb{--c1:#ffd75e;--c2:#f0a81e;--c3:#3a2600;--t:#b8740c}.s-gbc{--c1:#35d8cc;--c2:#0c938b;--c3:#02211f;--t:#08746d}.s-gba{--c1:#a68aff;--c2:#6340d6;--c3:#fff;--t:#4527b0}
 /* à la une */
@@ -516,7 +517,7 @@ button.rtLaiton::after{content:"";position:absolute;inset:-12px -14px}button.rtL
 /* lancement : la cartouche s'enfonce dans la console */
 #rtIns{position:absolute;inset:0;z-index:20;overflow:hidden;--u:min(1.06px,calc(100vw/340))}#rtIns[hidden]{display:none}
 @media (min-width:600px){#rtIns{--u:1.5px}}
-#rtIns.gb{background:radial-gradient(circle at 50% 28%,#ffe9a6,#e39a14 55%,#8a4c04)}#rtIns.gbc{background:radial-gradient(circle at 50% 28%,#9ff5ec,#139f95 55%,#04504b)}#rtIns.n3ds{background:radial-gradient(circle at 50% 28%,#ffb3cf,#c81254 55%,#4a0420)}#rtIns.md{background:radial-gradient(circle at 50% 28%,#8a8d9f,#26272f 55%,#07070a)}#rtIns.sms{background:radial-gradient(circle at 50% 28%,#a9cdff,#1c57b0 55%,#04153a)}#rtIns.nes{background:radial-gradient(circle at 50% 28%,#ffb3a8,#b80f1f 55%,#35060c)}#rtIns.snes{background:radial-gradient(circle at 50% 28%,#fff,#a9a6bd 55%,#3a3852)}#rtIns.gba{background:radial-gradient(circle at 50% 28%,#b9a4ff,#5b33dd 55%,#1f1058)}
+#rtIns.gb{background:radial-gradient(circle at 50% 28%,#ffe9a6,#e39a14 55%,#8a4c04)}#rtIns.gbc{background:radial-gradient(circle at 50% 28%,#9ff5ec,#139f95 55%,#04504b)}#rtIns.nds{background:radial-gradient(circle at 50% 28%,#b9f5d2,#1c8a4b 55%,#062215)}#rtIns.n3ds{background:radial-gradient(circle at 50% 28%,#ffb3cf,#c81254 55%,#4a0420)}#rtIns.md{background:radial-gradient(circle at 50% 28%,#8a8d9f,#26272f 55%,#07070a)}#rtIns.sms{background:radial-gradient(circle at 50% 28%,#a9cdff,#1c57b0 55%,#04153a)}#rtIns.nes{background:radial-gradient(circle at 50% 28%,#ffb3a8,#b80f1f 55%,#35060c)}#rtIns.snes{background:radial-gradient(circle at 50% 28%,#fff,#a9a6bd 55%,#3a3852)}#rtIns.gba{background:radial-gradient(circle at 50% 28%,#b9a4ff,#5b33dd 55%,#1f1058)}
 .rtCadre{position:absolute;left:0;right:0;top:0;bottom:calc(44% - var(--u)*62);overflow:hidden;z-index:2}
 .rtCart{position:absolute;left:calc(50% - var(--u)*135);bottom:0;width:calc(var(--u)*270);height:calc(var(--u)*320);animation:rtGlisse .85s cubic-bezier(.5,0,.35,1) forwards;filter:drop-shadow(0 calc(var(--u)*14) calc(var(--u)*12) #0007)}
 .rtCart::after{content:"";position:absolute;inset:0;background:url(img/r3d/cart.webp) 0 0/100% 100%}
@@ -530,6 +531,7 @@ button.rtLaiton::after{content:"";position:absolute;inset:-12px -14px}button.rtL
 .rtFente::before{content:"";position:absolute;left:0;top:0;width:100%;height:calc(var(--u)*220);background:0 0/100% 100%}
 .gb .rtFente{--f2:#c79023;--f3:#7a4a04}.gbc .rtFente{--f2:#238076;--f3:#04453f}.md .rtFente::before{background-image:url(img/r3d/fente_md.webp)}.sms .rtFente::before{background-image:url(img/r3d/fente_sms.webp)}
 .nes .rtFente::before{background-image:url(img/r3d/fente_nes.webp)}.snes .rtFente::before{background-image:url(img/r3d/fente_snes.webp)}
+.nds .rtFente::before{background-image:url(img/r3d/fente_nds.webp)}.nds .rtFente{--f2:#307b4d;--f3:#062215}
 .n3ds .rtFente::before{background-image:url(img/r3d/fente_3ds.webp)}.n3ds .rtFente{--f2:#a5284c;--f3:#4a0420}
 .md .rtFente{--f2:#232324;--f3:#07070a}.sms .rtFente{--f2:#254382;--f3:#04153a}.nes .rtFente{--f2:#902529;--f3:#35060c}.snes .rtFente{--f2:#878494;--f3:#3a3852}.gba .rtFente{--f2:#4d35ab;--f3:#24127a}
 .gb .rtFente::before{background-image:url(img/r3d/fente_gb.webp)}.gbc .rtFente::before{background-image:url(img/r3d/fente_gbc.webp)}.gba .rtFente::before{background-image:url(img/r3d/fente_gba.webp)}
@@ -2510,7 +2512,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 <script src="croises.js"></script>
 <script>
 'use strict';
-const APP_VERSION='2.18.0';
+const APP_VERSION='2.19.0';
 document.getElementById('ver').textContent='Koalarcade v'+APP_VERSION;
 document.getElementById('mVer').textContent='Version installée : v'+APP_VERSION;
 
@@ -9243,10 +9245,10 @@ setTimeout(()=>cloud.sync(false),1500);
 
 /* ---------- rétro : émulateurs, seulement dans l'appli Android (window.KoalaRetro) ---------- */
 (function(){
-  const APK_MIN='1.9.0',APK_URL='https://github.com/thomasdar-lgtm/koalarcade/releases/latest/download/Koalarcade.apk';
+  const APK_MIN='1.10.0',APK_URL='https://github.com/thomasdar-lgtm/koalarcade/releases/latest/download/Koalarcade.apk';
   const K=window.KoalaRetro||null;
   $('rtHome').hidden=!K&&!/Android/i.test(navigator.userAgent);
-  const SYS={'3ds':'Nintendo 3DS',gba:'Advance',gbc:'Color',gb:'Game Boy',snes:'Super Nintendo',nes:'NES',md:'Mega Drive',sms:'Master System'},LARG={'3ds':1.12,nes:.86,snes:1.28,md:.86,sms:.86},calme=matchMedia('(prefers-reduced-motion: reduce)');
+  const SYS={'3ds':'Nintendo 3DS',nds:'Nintendo DS',gba:'Advance',gbc:'Color',gb:'Game Boy',snes:'Super Nintendo',nes:'NES',md:'Mega Drive',sms:'Master System'},LARG={'3ds':1.12,nds:1.12,nes:.86,snes:1.28,md:.86,sms:.86},calme=matchMedia('(prefers-reduced-motion: reduce)');
   const arts=new Map(),pochettes=new Map(),teintes=new Map(),asked=new Set(),norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   let etat=null,rayon=null,cherche=false,q='',avance='',lance=0;
   const old=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)<(y[i]||0);return false};
@@ -9306,7 +9308,7 @@ setTimeout(()=>cloud.sync(false),1500);
     etat.jeux.forEach(j=>{if(pochettes.has(j.k)&&pochettes.get(j.k)!==j.n){arts.delete(j.k);asked.delete(j.k);teintes.delete(j.k)}pochettes.set(j.k,j.n)}); // pochette remplacée : on oublie l'ancienne
     if(old(K.version(),APK_MIN)){$('rtMaj').hidden=false;$('rtMajB').onclick=apk}
     if(etat.perdu){info('Dossier introuvable','Android ne donne plus accès au dossier de tes jeux. Choisis-le à nouveau, tes sauvegardes sont toujours là.','Choisir le dossier',()=>K.choisir());return}
-    if(!etat.dossier){info('Où sont tes jeux ?','Range tes jeux Game Boy, Color, Advance, NES, Super Nintendo, 3DS, Mega Drive et Master System dans un dossier du téléphone ou de ton Drive, puis choisis-le ici.\n\nSur le téléphone, Android refuse le dossier « Téléchargements » lui-même : crée un sous-dossier, par exemple « Jeux ».','Choisir le dossier',()=>K.choisir());return}
+    if(!etat.dossier){info('Où sont tes jeux ?','Range tes jeux Game Boy, Color, Advance, NES, Super Nintendo, DS, 3DS, Mega Drive et Master System dans un dossier du téléphone ou de ton Drive, puis choisis-le ici.\n\nSur le téléphone, Android refuse le dossier « Téléchargements » lui-même : crée un sous-dossier, par exemple « Jeux ».','Choisir le dossier',()=>K.choisir());return}
     $('rtDir').hidden=false;$('rtRef').hidden=etat.analyse;nuage();
     if(etat.analyse){$('rtScan').hidden=false;$('rtScan').textContent=avance||'Recherche des jeux…'}
     if(etat.jeux.length){$('rtLoupe').hidden=false;$('rtBar').hidden=!cherche;liste()}

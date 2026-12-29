@@ -7,6 +7,7 @@ C['nes']=dict(nom='Koala 8',corps='#b80f1f',sombre='#4a060f',action='#f3e4c6',le
 C['snes']=dict(nom='Koala 16',corps='#a9a6bd',sombre='#3a3852',action='#d8142a',lettre='#ffffff',metal='#fff',fl='#cfcde6')
 C['md']=dict(nom='Koala Méga',corps='#0f1014',sombre='#5e0d18',action='#33343f',lettre='#ffffff',metal='#fff',fl='#e8475a')
 C['sms']=dict(nom='Koala Master',corps='#0d4da8',sombre='#06245a',action='#e3182b',lettre='#ffffff',metal='#fff',fl='#8fc0ff')
+C['nds']=dict(nom='Koala Duo',corps='#2a9d5c',sombre='#0a3f22',action='#d8142a',lettre='#ffffff',metal='#fff',fl='#a8f0c6')
 C['3ds']=dict(nom='Koala 3D',corps='#d4145a',sombre='#5e0628',action='#d8142a',lettre='#ffffff',metal='#fff',fl='#ff9cc0')
 # Mega Drive : A B C en bas, X Y Z plus petits au-dessus, en biais (unités d'écran, y vers le haut)
 SIX=dict(a=(-46,-29,24),b=(0,-17,24),c=(46,-5,24),x=(-52,17,16),y=(-10,29,16),z=(32,41,16))
@@ -18,7 +19,7 @@ def debut(samples=40,film=False):
     global corps,noir,action,lettre,sombre,verre,metal,caout,rep,fond
     reset(samples,film);sun(e=2.3)
     corps=mat('corps',c['corps'],.4,coat=.25,coatr=.22);noir=mat('noir','#17142a',.4,coat=.25,coatr=.18);action=mat('act',c['action'],.2,coat=.9,coatr=.04)
-    lettre=mat('let',c['lettre'],.4);sombre=mat('som',c['sombre'],.32,coat=.4,coatr=.12);verre=mat('ver','#07060d',.12,coat=1,coatr=.03,spec=.6);metal=mat('met',{'gb':'#ffd98a','gbc':'#a9f5ec','gba':'#cfc2ff','nes':'#ffd9cf','snes':'#e6e4f5','md':'#ff8a96','sms':'#cfe2ff','3ds':'#ffd3e2'}[ID],.3,coat=.6);caout=mat('cao','#201c36',.6);rep=mat('rep',c['fl'],.4);fond=mat('fond','#05040a',.9)
+    lettre=mat('let',c['lettre'],.4);sombre=mat('som',c['sombre'],.32,coat=.4,coatr=.12);verre=mat('ver','#07060d',.12,coat=1,coatr=.03,spec=.6);metal=mat('met',{'gb':'#ffd98a','gbc':'#a9f5ec','gba':'#cfc2ff','nes':'#ffd9cf','snes':'#e6e4f5','md':'#ff8a96','sms':'#cfe2ff','3ds':'#ffd3e2','nds':'#d6ffe6'}[ID],.3,coat=.6);caout=mat('cao','#201c36',.6);rep=mat('rep',c['fl'],.4);fond=mat('fond','#05040a',.9)
 def veut(n): return not seuls or any(n.startswith(s) for s in seuls)
 def rendre(n,w,h,**k):
     t=time.time();cadrer(w,h,px=px,f=os.path.abspath(f'{OUT}/{n}.png'),**k);print('RENDU',n,round(time.time()-t,1),flush=True)
@@ -61,7 +62,7 @@ if any(veut('croix_'+e) for e in ETATS):
         G.rotation_euler=(-y*math.radians(5.5)/(1.3 if x and y else 1),x*math.radians(5.5)/(1.3 if x and y else 1),0);G.location.z=-2.5 if x or y else 0
         rendre('croix_'+e,196,190)
 # ---- A et B
-if ID not in('snes','md','3ds') and any(veut('ab_'+e) for e in('0','a','b','ab')):
+if ID not in('snes','md','3ds','nds') and any(veut('ab_'+e) for e in('0','a','b','ab')):
     debut();ax,ay=38,25/K;rot=math.atan2(ay,ax);L=2*math.hypot(ax,ay);R=43
     sol(corps,[capsule(L,R,rot)(0)]);creux_doux(capsule(L,R,rot),11,corps,3.5,30)
     B={}
@@ -76,7 +77,7 @@ if ID not in('snes','md','3ds') and any(veut('ab_'+e) for e in('0','a','b','ab')
         for l in 'ab':B[l].location.z=-9 if l in e else 0
         rendre('ab_'+e,196,164)
 # ---- A, B, X et Y : tous relevés, puis tous enfoncés (l'appli mélange les deux images bouton par bouton)
-if ID in('snes','3ds') and (veut('abxy')):
+if ID in('snes','3ds','nds') and (veut('abxy')):
     for e in '01':
         debut();R=86;sol(corps,[cercle(R)(0)]);creux_doux(cercle(R),11,corps,3.5,40)
         for l,(x,y,co) in ABXY.items():

@@ -6,6 +6,7 @@
 - FCEUmm (GPL-2.0) : https://github.com/libretro/libretro-fceumm
 - Snes9x (licence Snes9x, usage non commercial) : https://github.com/libretro/snes9x
 - Genesis Plus GX (usage non commercial) : https://github.com/libretro/Genesis-Plus-GX
+- melonDS DS 1.4.0 (GPL-3.0), moteur DS : https://github.com/JesseTG/melonds-ds
 - Azahar 2126.2 (GPL-2.0 ou ultérieure), moteur 3DS repris tel quel de sa publication officielle : https://github.com/azahar-emu/azahar
 - Moteurs déjà compilés (sauf Azahar), repris de https://github.com/Swordfish90/LemuroidCores (révision 8836927)
 - Noms des jeux : base de https://github.com/Swordfish90/Lemuroid (GPL-3.0), d'après libretro-database
