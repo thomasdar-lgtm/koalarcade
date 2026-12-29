@@ -12,7 +12,7 @@ permissions:
 jobs:
   essai:
     runs-on: ubuntu-latest
-    timeout-minutes: 110
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

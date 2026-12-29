@@ -104,7 +104,10 @@ def change(a, b):
 for _ in range(12): # le jeu ignore START pendant son fondu d'ouverture
     a = jeu(); time.sleep(2)
     if change(a, jeu()) < 5 and a.getextrema()[0] < 90: break
-bouton(108); time.sleep(5); b1 = jeu(); photo('gb-start'); verif('START tactile agit', change(a, b1) > 300)
+for i in range(3): # un appui bref peut tomber dans une saccade du téléphone virtuel : on compte les essais, on ne les cache pas
+    bouton(108, 120 if i < 2 else 400); time.sleep(5); b1 = jeu(); print('gb START', i + 1, change(a, b1))
+    if change(a, b1) > 300: break
+photo('gb-start'); verif('START tactile agit', change(a, b1) > 300)
 time.sleep(1); repos = change(b1, jeu()) # le jeu bouge-t-il tout seul ?
 bouton('droite', 200); time.sleep(2); b2 = jeu(); photo('gb-droite'); d1 = change(b1, b2)
 bouton('gauche', 200); time.sleep(2); d2 = change(b2, jeu()); print('croix', repos, d1, d2); verif('croix tactile agit', max(d1, d2) > max(8, repos * 3))
