@@ -2552,7 +2552,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 <script src="croises.js"></script>
 <script>
 'use strict';
-const APP_VERSION='2.22.4';
+const APP_VERSION='2.22.5';
 document.getElementById('ver').textContent='Koalarcade v'+APP_VERSION;
 document.getElementById('mVer').textContent='Version installée : v'+APP_VERSION;
 
@@ -9038,17 +9038,27 @@ WS|Samoa|Apia|as`.split('\n').map(l=>{const[i,n,c,z]=l.split('|');return{i,n,c,z
   // ===== serpents =====
   const radius=m=>7+Math.min(19,Math.sqrt(m)*.62);
   const segCount=m=>Math.min(700,Math.floor(10+m*.55));
-  function spawnPos(far){for(let k=0;k<40;k++){const a=Math.random()*TAU,d=Math.sqrt(Math.random())*(WR-300),x=Math.cos(a)*d,y=Math.sin(a)*d;if(!far||!me||!me.alive||Math.hypot(x-me.x,y-me.y)>700)return[x,y]}return[0,0]}
-  function makeSnake(bot,mass,sk,name){const[x,y]=bot?spawnPos(true):[0,0],a=Math.random()*TAU,sk0=L().sk,s={x,y,ang:a,tAng:a,mass,bot,alive:true,boost:false,skin:SKINS[sk],name,pts:[],kills:0,ai:{t:0,mode:'',skill:sk0[0]+Math.random()*(sk0[1]-sk0[0])},blink:Math.random()*5,bdrop:0};
-    const r=radius(mass),d=r*.55;for(let i=0;i<segCount(mass);i++)s.pts.push({x:x-Math.cos(a)*d*i,y:y-Math.sin(a)*d*i});return s}
+  // apparition sûre : serpent enroulé en spirale, tout entier dans l'arène, loin des autres et hors de l'écran
+  function spawnPos(ext){let best=null,bs=-1e9;
+    for(let k=0;k<120;k++){const a0=Math.random()*TAU,d=Math.sqrt(Math.random())*Math.max(0,WR-ext-140),x=Math.cos(a0)*d,y=Math.sin(a0)*d;
+      if(me&&me.alive){if(onScreen(x,y,ext+220))continue;if(Math.hypot(me.x-x,me.y-y)<650+ext)continue}
+      let near=1e9;for(const o of snakes){if(!o.alive||!o.pts)continue;const P=o.pts;for(let i=0;i<P.length;i+=3){const dd=(P[i].x-x)**2+(P[i].y-y)**2;if(dd<near)near=dd}}
+      near=Math.sqrt(near)-ext;if(near>160)return[x,y,Math.random()*TAU];if(near>bs){bs=near;best=[x,y,Math.random()*TAU]}}
+    return best||[0,0,0]}
+  function makeSnake(bot,mass,sk,name){const r=radius(mass),d=r*.55,n=segCount(mass),sk0=L().sk,pts=[];let a;
+    if(bot){const sp=r*2.6,R0=r*1.6,Rh=Math.sqrt(n*d*sp/Math.PI+R0*R0),[cx,cy,phi]=spawnPos(Rh);let th=phi;
+      for(let i=0;i<n;i++){const R=Math.max(R0,Math.sqrt(Math.max(0,Rh*Rh-i*d*sp/Math.PI)));if(i)th-=d/R;pts.push({x:cx+Math.cos(th)*R,y:cy+Math.sin(th)*R})}a=phi+Math.PI/2}
+    else{a=Math.random()*TAU;for(let i=0;i<n;i++)pts.push({x:-Math.cos(a)*d*i,y:-Math.sin(a)*d*i})}
+    return{x:pts[0].x,y:pts[0].y,ang:a,tAng:a,mass,bot,alive:true,boost:false,skin:SKINS[sk],name,pts,kills:0,ai:{t:0,mode:'',skill:sk0[0]+Math.random()*(sk0[1]-sk0[0])},blink:Math.random()*5,bdrop:0,born:time}}
   function addFood(x,y,v,col,vx,vy){food.push({x,y,v,col:col||FCOL[Math.floor(Math.random()*FCOL.length)],r:v<=1?4:v<=2?5.5:4+Math.min(8,v*1.1),ph:Math.random()*TAU,vx:vx||0,vy:vy||0,life:v>2?50:1e9})}
   function seedFood(){while(food.length<FOOD_N){const a=Math.random()*TAU,d=Math.sqrt(Math.random())*(WR-20);addFood(Math.cos(a)*d,Math.sin(a)*d,Math.random()<.85?1:2)}}
-  function kill(s,by){if(!s.alive)return;s.alive=false;feasts.push({x:s.x,y:s.y,m:s.mass,t:time});const step=Math.max(1,Math.floor(s.pts.length/Math.max(8,s.mass*.5)));let left=s.mass*.8;
+  function kill(s,by){if(!s.alive)return;s.alive=false;dstat[by?'coll':'mur']++;if(s===me)dstat.last=(by?by.name+' '+Math.round(Math.hypot(by.x-s.x,by.y-s.y))+' age'+(time-by.born).toFixed(1):'mur')+' t'+(time-s.born).toFixed(2);if(time-(s.born||0)<1.5)dstat.tot++;feasts.push({x:s.x,y:s.y,m:s.mass,t:time});const step=Math.max(1,Math.floor(s.pts.length/Math.max(8,s.mass*.5)));let left=s.mass*.8;
     for(let i=0;i<s.pts.length&&left>0;i+=step){const p=s.pts[i],v=Math.min(left,1+Math.random()*3+s.mass/150);left-=v;const c=(Math.floor(i/4)%2)?s.skin[1]:s.skin[0];addFood(p.x+(Math.random()-.5)*14,p.y+(Math.random()-.5)*14,v,c,(Math.random()-.5)*60,(Math.random()-.5)*60)}
     if(by){by.kills++;if(by===me){kills++;sfx.play('slKill');vibe(25);pop(s.pts[0].x,s.pts[0].y,'+'+Math.round(s.mass),s.skin[0])}}
     rings.push({x:s.x,y:s.y,t:0,c:s.skin[0],r:radius(s.mass)});
     if(s===me){sfx.play('slDie');vibe([80,40,80]);shakeT=.5;deadT=0;state='dead';for(let i=0;i<40;i++){const p=s.pts[Math.floor(Math.random()*s.pts.length)];parts.push({x:p.x,y:p.y,vx:(Math.random()-.5)*400,vy:(Math.random()-.5)*400,t:0,l:.6+Math.random()*.6,c:s.skin[i%2]})}}
     else if(onScreen(s.pts[0].x,s.pts[0].y,100)){sfx.play('slDie');shakeT=Math.max(shakeT,.15)}}
+  const dstat={coll:0,mur:0,tot:0};
   const pops=[];function pop(x,y,txt,c){pops.push({x,y,txt,c,t:0})}
   // bonus : aimant, bouclier, éclair (turbo gratuit), x2
   const PW={mag:{c:'#ff4d5e',ic:'🧲',d:10,n:'Aimant'},shield:{c:'#3ee6ff',ic:'🛡️',d:7,n:'Bouclier'},speed:{c:'#ffd23f',ic:'⚡',d:7,n:'Éclair'},dbl:{c:'#b26bff',ic:'×2',d:12,n:'Billes ×2'}},PK=Object.keys(PW);
@@ -9118,7 +9128,7 @@ WS|Samoa|Apia|as`.split('\n').map(l=>{const[i,n,c,z]=l.split('|');return{i,n,c,z
         for(let i=food.length-1;i>=0;i--){const f=food[i],dx=s.x-f.x,dy=s.y-f.y;if(Math.abs(dx)>R||Math.abs(dy)>R)continue;const d=Math.hypot(dx,dy);
           if(d<r+f.r){s.mass+=f.v*(fx(s,'dbl')?2:1);food.splice(i,1);if(s===me){if(time-eatT>.045){eatT=time;combo=time-comboT<.6?combo+1:0;comboT=time;sfx.play(f.v>3?'slBig':'slEat',combo)}sparks(f.x,f.y,f.col,f.v>3?8:3);if(f.v>3)pop(f.x,f.y,'+'+Math.round(f.v*10),f.col)}}else if(d<R){f.x+=dx/d*Math.min(d,260*dt);f.y+=dy/d*Math.min(d,260*dt)}}}
       food=food.filter(f=>f.life>0);if(food.length>3600)food.splice(0,food.length-3600);seedFood();
-      snakes=snakes.filter(s=>s.alive||s===me);while(snakes.filter(s=>s.bot).length<L().n)snakes.push(makeSnake(true,10+Math.random()*Math.random()*L().m,Math.floor(Math.random()*SKINS.length),NAMES[Math.floor(Math.random()*NAMES.length)]));
+      snakes=snakes.filter(s=>s.alive||s===me);while(snakes.filter(s=>s.bot).length<L().n)snakes.push(makeSnake(true,10+Math.random()*40,Math.floor(Math.random()*SKINS.length),NAMES[Math.floor(Math.random()*NAMES.length)]));
       if(me.alive){const rk=rank();bestRank=Math.min(bestRank,rk);if(me.mass>best){best=Math.round(me.mass)}}
       if(state==='dead'){deadT+=dt;if(deadT>1.4&&!ov.dataset.shown)over()}}
     parts.forEach(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.95;p.vy*=.95});parts=parts.filter(p=>p.t<p.l);pops.forEach(p=>p.t+=dt);while(pops.length&&pops[0].t>1)pops.shift();rings.forEach(r=>r.t+=dt);rings=rings.filter(r=>r.t<.7);feasts=feasts.filter(f=>time-f.t<6);
@@ -9207,7 +9217,7 @@ WS|Samoa|Apia|as`.split('\n').map(l=>{const[i,n,c,z]=l.split('|');return{i,n,c,z
   function size(){const r=cv.parentElement.getBoundingClientRect();W=Math.max(280,Math.round(r.width));H=Math.max(380,Math.round(window.innerHeight-r.top-14));dpr=Math.min(devicePixelRatio||1,2);
     cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';pat=null}
   function loop(t){const dt=Math.min(.04,Math.max(0,(t-last)/1000));last=t;if(keys.ArrowLeft&&me)me.tAng=me.ang-.5;if(keys.ArrowRight&&me)me.tAng=me.ang+.5;step(dt);draw();raf=requestAnimationFrame(loop)}
-  function start(){snakes=[];food=[];parts=[];feasts=[];powers=[];powT=2;for(let i=0;i<4;i++)spawnPower();kills=0;bestRank=99;me=makeSnake(false,10,skin,'Toi');snakes.push(me);for(let i=0;i<L().n;i++)snakes.push(makeSnake(true,10+Math.random()*Math.random()*L().m,Math.floor(Math.random()*SKINS.length),NAMES[i%NAMES.length]));
+  function start(){snakes=[];food=[];parts=[];feasts=[];powers=[];powT=2;for(let i=0;i<4;i++)spawnPower();cam.x=0;cam.y=0;cam.z=1;kills=0;bestRank=99;me=makeSnake(false,10,skin,'Toi');snakes.push(me);for(let i=0;i<L().n;i++)snakes.push(makeSnake(true,10+Math.random()*Math.random()*L().m,Math.floor(Math.random()*SKINS.length),NAMES[i%NAMES.length]));
     seedFood();cam.x=0;cam.y=0;state='play';ov.hidden=true;delete ov.dataset.shown;sfx.play('start')}
   function over(){ov.dataset.shown='1';const sc0=Math.round(me.mass*10),top=store.get('slTop',[]),entry={s:sc0,r:bestRank<99?bestRank:0,k:kills,l:lvl,d:Date.now()};top.push(entry);top.sort((a,b)=>b.s-a.s);top.splice(10);store.set('slTop',top);topUI(entry.d);
     const sc=sc0,rec=store.get('slBest',0);if(sc>rec)store.set('slBest',sc);
@@ -9224,7 +9234,7 @@ WS|Samoa|Apia|as`.split('\n').map(l=>{const[i,n,c,z]=l.split('|');return{i,n,c,z
   leaveHooks.vSl=()=>{pause();if(raf!==null){cancelAnimationFrame(raf);raf=null}};
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&current==='vSl')pause()});
   addEventListener('resize',()=>{if(current==='vSl')size()});
-  if(location.hostname==='localhost')window.__sl={lv:l=>{lvl=l},pw:(x,y,k)=>powers.push({x,y,k,ph:0,t:1}),get:()=>({state,me,snakes,food,cam}),start,dir:a=>{me.tAng=a},boost:b=>{me.boost=b},kill:()=>kill(me,null)};
+  if(location.hostname==='localhost')window.__sl={sp:l=>spawnPos(l),dstat,lv:l=>{lvl=l},pw:(x,y,k)=>powers.push({x,y,k,ph:0,t:1}),get:()=>({state,me,snakes,food,cam}),start,dir:a=>{me.tAng=a},boost:b=>{me.boost=b},kill:()=>kill(me,null)};
 })();
 
 /* ---------- DUEL REFLEXES ---------- */
