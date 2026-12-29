@@ -75,8 +75,14 @@ public class Koalatri
 {
     static readonly Dictionary<string, string> Dossiers = new Dictionary<string, string> {
         { "gb", "Game Boy" }, { "gbc", "Game Boy Color" }, { "gba", "Game Boy Advance" }, { "nes", "NES" }, { "snes", "Super Nintendo" },
-        { "sms", "Master System" }, { "md", "Mega Drive" }, { "n64", "Nintendo 64" }, { "ps1", "PlayStation" }, { "nds", "Nintendo DS" } };
-    static readonly HashSet<string> Autres = new HashSet<string>(new[] { ".iso", ".chd", ".pbp", ".cso", ".3ds", ".cia", ".gg", ".pce", ".ngp", ".ngc", ".ws", ".wsc", ".rvz", ".gcm", ".wbfs", ".img", ".mdf", ".ccd", ".gdi", ".cdi", ".xci", ".nsp", ".fds" });
+        { "sms", "Master System" }, { "md", "Mega Drive" }, { "n64", "Nintendo 64" }, { "ps1", "PlayStation" }, { "nds", "Nintendo DS" }, { "3ds", "Nintendo 3DS" }, { "psp", "PSP" },
+        { "cia", "Nintendo 3DS (CIA)" }, { "ps1x", "PlayStation" }, { "ps2", "PlayStation 2" }, { "ps3", "PlayStation 3" }, { "vita", "PlayStation Vita" }, { "gc", "GameCube" }, { "wii", "Wii" }, { "wiiu", "Wii U" }, { "switch", "Nintendo Switch" },
+        { "dc", "Dreamcast" }, { "sat", "Saturn" }, { "mcd", "Mega CD" }, { "32x", "32X" }, { "gg", "Game Gear" }, { "sg", "SG-1000" }, { "pce", "PC Engine" }, { "pcecd", "PC Engine CD" }, { "ngp", "Neo Geo Pocket" }, { "ncd", "Neo Geo CD" },
+        { "ws", "WonderSwan" }, { "fds", "Famicom Disk System" }, { "vb", "Virtual Boy" }, { "a26", "Atari 2600" }, { "a78", "Atari 7800" }, { "lynx", "Atari Lynx" }, { "jaguar", "Atari Jaguar" }, { "amiga", "Amiga" }, { "c64", "Commodore 64" },
+        { "3do", "3DO" }, { "xbox", "Xbox" }, { "arcade", "Arcade" }, { "chd", "Disques CHD" } };
+    /// Rangées dans « Jeux Rétro », que Koalarcade lit. Les autres vont à côté, dans « Autres consoles », qu'il ne fouille pas.
+    static readonly HashSet<string> Principales = new HashSet<string>(new[] { "gb", "gbc", "gba", "nes", "snes", "sms", "md", "n64", "ps1", "nds", "3ds", "psp" });
+    static readonly HashSet<string> Autres = new HashSet<string>(new[] { ".wad", ".nrg", ".ecm", ".dsk", ".st", ".tap", ".t64", ".pkg", ".lha", ".hdf", ".ccd", ".mds" });
     static readonly HashSet<string> Archives = new HashSet<string>(new[] { ".zip", ".7z", ".rar" });
     const string Interdits = "<>:\"/\\|?*";
 
@@ -87,17 +93,17 @@ public class Koalatri
     int copies, presents, doublons, fichiers, examines, passe;
 
     /// Une version d'un jeu ; entre plusieurs versions du même jeu, on ne garde que la meilleure.
-    class Version { public string Id, S, Nom, Region, X, Origine, Rapide; public bool Chiffre; public int Langue, Officiel, Sain; public long Numero; public DateTime Date; }
+    class Version { public string Id, S, Nom, Region, X, Origine, Rapide; public bool Chiffre; public long Taille; public int Langue, Officiel, Sain; public long Numero; public DateTime Date; }
     readonly Dictionary<string, Version> gardes = new Dictionary<string, Version>();                 // jeu -> version gardée
     readonly Dictionary<string, string> jeuDe = new Dictionary<string, string>();                    // version -> jeu
     readonly Dictionary<string, Version> versions = new Dictionary<string, Version>();
     int deplaces;
-    string dest, sept, temp;
+    string dest, reste, sept, temp;
 
     public static string Trier(string source, string dest, string donnees, string sept)
     {
         var k = new Koalatri();
-        k.dest = Path.GetFullPath(dest).TrimEnd('\\'); k.sept = sept;
+        k.dest = Path.GetFullPath(dest).TrimEnd('\\'); k.sept = sept; k.reste = Path.Combine(Path.GetDirectoryName(k.dest) ?? k.dest, "Autres consoles");
         k.temp = Path.Combine(Path.GetTempPath(), "koalatri-" + Guid.NewGuid().ToString("N").Substring(0, 8));
         if (!Directory.Exists(source)) throw new Exception("le dossier « " + source + " » est introuvable.");
         k.Lire(donnees);
@@ -106,8 +112,8 @@ public class Koalatri
         {
             // Premier passage : tout regarder et choisir. Second passage : copier seulement ce qui est gardé.
             k.passe = 1; k.Dossier(Path.GetFullPath(source), new List<string>(), 0);
-            k.examines = k.fichiers; k.fichiers = 0; k.vus.Clear(); k.problemes.Clear(); k.autres.Clear(); k.doublons = 0;
-            k.Menage();
+            k.examines = k.fichiers; k.fichiers = 0; k.vus.Clear();
+            k.Menage(); k.Place();
             k.passe = 2; k.Dossier(Path.GetFullPath(source), new List<string>(), 0);
         }
         finally { try { Directory.Delete(k.temp, true); } catch { } }
@@ -129,19 +135,25 @@ public class Koalatri
     /// chemin : noms des dossiers et archives traversés, du plus haut au plus proche ; ils servent à nommer le jeu.
     void Dossier(string dossier, List<string> chemin, int archives)
     {
-        if (string.Equals(dossier.TrimEnd('\\'), dest, StringComparison.OrdinalIgnoreCase)) return;
+        foreach (var deja in new[] { dest, reste, Path.Combine(Path.GetDirectoryName(dest) ?? dest, "Doublons") }) if (string.Equals(dossier.TrimEnd('\\'), deja, StringComparison.OrdinalIgnoreCase)) return;
         string[] ici, sous;
         try { ici = Directory.GetFiles(dossier); sous = Directory.GetDirectories(dossier); }
         catch (Exception e) { problemes.Add(dossier + " : dossier illisible (" + e.Message + ")"); return; }
         Array.Sort(ici, StringComparer.OrdinalIgnoreCase); Array.Sort(sous, StringComparer.OrdinalIgnoreCase);
-        // Jeux PlayStation : le .cue et les fichiers qu'il cite restent ensemble.
+        // Jeux sur CD : le .cue et les fichiers qu'il cite restent ensemble.
         var pris = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var f in ici.Where(x => Ext(x) == ".cue")) Proteger(f, () => Cue(f, chemin, pris));
+        foreach (var f in ici.Where(x => Ext(x) == ".cue" || Ext(x) == ".gdi")) Proteger(f, () => Cue(f, chemin, pris));
+        foreach (var f in ici.Where(x => (Ext(x) == ".ccd" || Ext(x) == ".mds") && !pris.Contains(x))) Proteger(f, () =>
+        {
+            var suite = new[] { ".img", ".sub", ".mdf" }.Select(e => Path.ChangeExtension(f, e)).Where(File.Exists).ToList(); if (suite.Count == 0) return;
+            pris.Add(f); foreach (var x in suite) pris.Add(x); Ensemble(f, suite, chemin);
+        });
         foreach (var f in ici.Where(x => !pris.Contains(x)))
         {
             fichiers++; if (fichiers % 5 == 0) Console.Write(passe == 1 ? "\r  1/2  " + fichiers + " fichiers examinés...   " : "\r  2/2  " + fichiers + " sur " + examines + ", " + copies + " jeux rangés...   ");
             var x = Ext(f);
-            if (Archives.Contains(x)) Proteger(f, () => Archive(f, chemin, archives));
+            if (Archives.Contains(x) && Arcade(f, chemin)) Proteger(f, () => Ranger(f, x, chemin, new Infos { S = "arcade" }, Path.GetFileNameWithoutExtension(f)));
+            else if (Archives.Contains(x)) Proteger(f, () => Archive(f, chemin, archives));
             else Proteger(f, () => Fichier(f, x, chemin));
         }
         foreach (var s in sous) { var c = new List<string>(chemin); c.Add(Path.GetFileName(s)); Dossier(s, c, archives); }
@@ -154,6 +166,8 @@ public class Koalatri
     void Archive(string f, List<string> chemin, int niveau)
     {
         if (niveau >= 3) { problemes.Add(Court(f) + " : trop d'archives imbriquées"); return; }
+        if (niveau == 0 && passe == 2 && Inutile(f)) return;
+        if (niveau == 0) ouverte = new HashSet<string>(); int vu = ouverte.Count + autres.Count + problemes.Count;
         var d = Path.Combine(temp, Guid.NewGuid().ToString("N").Substring(0, 8)); Directory.CreateDirectory(d);
         try
         {
@@ -180,8 +194,9 @@ public class Koalatri
             }
             var suite = new List<string>(chemin); suite.Add(Path.GetFileNameWithoutExtension(f));
             Dossier(d, suite, niveau + 1);
+            if (passe == 1 && ouverte.Count + autres.Count + problemes.Count == vu) autres.Add(Court(f) + " (archive sans jeu reconnu)");
         }
-        finally { try { Directory.Delete(d, true); } catch { } }
+        finally { if (niveau == 0) { if (passe == 1) parArchive[f] = ouverte; ouverte = null; } try { Directory.Delete(d, true); } catch { } }
     }
 
     void Fichier(string f, string x, List<string> chemin)
@@ -194,7 +209,7 @@ public class Koalatri
             case ".gen": case ".smd": case ".md": case ".bin": s = "md"; break; // .gen et .bin sont rangés en .md
             case ".nds": s = "nds"; break;
             case ".z64": case ".n64": case ".v64": s = "n64"; break;
-            default: if (Autres.Contains(x)) autres.Add(Court(f)); return;
+            default: if (ParExtension.ContainsKey(x) || Images.Contains(x)) { Gros(f, x, chemin); return; } if (Autres.Contains(x)) autres.Add(Court(f)); return;
         }
         // .md est aussi l'extension de fichiers texte et .bin sert à tout : on vérifie que c'est bien un jeu Mega Drive.
         if (s == "md" && x != ".smd") { if (new FileInfo(f).Length > 16 << 20 || !Sega(f)) { if (x == ".bin") autres.Add(Court(f)); return; } }
@@ -216,13 +231,11 @@ public class Koalatri
         string officiel = null;
         if (noms.ContainsKey(s) && !noms[s].TryGetValue(crc, out officiel)) noms[s].TryGetValue(nu, out officiel);
         var id = s + crc + data.Length;
-        if (!vus.Add(id)) { doublons++; return; }
+        Voir(id); if (!vus.Add(id)) { if (passe == 1) doublons++; return; }
         if (passe == 2)
         {
-            var g = versions[id]; if (gardes[jeuDe[id]] != g) return;
-            if (g.Officiel == 0 && noms.ContainsKey(s)) inconnus.Add(Dossiers[s] + " : " + g.Nom);
-            if (g.Chiffre) problemes.Add(Dossiers[s] + " : " + g.Nom + " : copie encore chiffrée, Koalarcade ne pourra pas la lancer");
-            Poser(g, data, crc); return;
+            var g = versions[id]; if (gardes[jeuDe[id]] != g) return; Annoncer(g);
+            Poser(g, data.Length, c => g.Rapide != null ? Rapide(c) == g.Rapide : Crc(File.ReadAllBytes(c), 0) == crc, c => File.WriteAllBytes(c, data)); return;
         }
         string titre, region = "";
         // Un jeu modifié par un fan ([h]) garde le nom qu'on lui a donné.
@@ -232,12 +245,12 @@ public class Koalatri
         var indices = (officiel ?? "") + " " + Path.GetFileName(f) + " " + string.Join(" ", chemin.Skip(Math.Max(0, chemin.Count - 4)));
         Proposer(new Version { Id = id, S = s, Nom = Propre(titre), Region = Propre(region), X = x, Origine = Origine(f, chemin), Officiel = connu ? 1 : 0,
             Langue = Langue(s, data, connu ? officiel : indices), Sain = Regex.IsMatch(indices, @"\[b\d*\]|\((Beta|Proto|Demo|Sample|Pirate)", RegexOptions.IgnoreCase) || (s == "nds" && Chiffre(data)) ? 0 : 1, Chiffre = s == "nds" && Chiffre(data), Rapide = s == "nds" ? Rapide(new MemoryStream(data)) : null,
-            Numero = Numero(chemin), Date = File.GetLastWriteTime(f) });
+            Numero = Numero(chemin), Date = File.GetLastWriteTime(f), Taille = data.Length });
     }
 
     void Proposer(Version v)
     {
-        var jeu = v.S + "|" + Cle(v.Nom, v.S == "nds" ? PokemonDS : Pokemon); versions[v.Id] = v; jeuDe[v.Id] = jeu;
+        var jeu = v.S + "|" + (v.S == "arcade" ? v.Nom.ToLowerInvariant() : v.S == "ps1x" ? Cle(v.Nom) : Cle(v.Nom, v.S == "nds" ? PokemonDS : Pokemon)); versions[v.Id] = v; jeuDe[v.Id] = jeu;
         Version a; if (!gardes.TryGetValue(jeu, out a) || Mieux(v, a)) gardes[jeu] = v;
     }
 
@@ -332,16 +345,16 @@ public class Koalatri
     void Menage()
     {
         var cibles = new List<KeyValuePair<string, string>>();
-        foreach (var s in Dossiers.Keys.Where(x => x != "ps1"))
+        foreach (var s in Dossiers.Keys.Where(x => x != "ps1").ToList())
         {
-            var d = Path.Combine(dest, Dossiers[s]); if (!Directory.Exists(d)) continue;
+            var d = Rep(s); if (!Directory.Exists(d)) continue;
             foreach (var f in Directory.GetFiles(d))
             {
                 if (f.EndsWith(".tmp")) continue;
                 Proteger(f, () =>
                 {
                     Version v; string id;
-                    if (s == "nds") { var r = Rapide(f); v = versions.Values.FirstOrDefault(w => w.Rapide == r); if (v == null) return; id = v.Id; }
+                    if (s == "nds" || !Petites.Contains(s)) { var r = Rapide(f); v = versions.Values.FirstOrDefault(w => w.S == s && w.Rapide == r); if (v == null) return; id = v.Id; }
                     else { var data = File.ReadAllBytes(f); id = s + Crc(data, 0) + data.Length; }
                     if (!versions.TryGetValue(id, out v)) return; // rien à voir avec les jeux d'origine : on n'y touche pas
                     var g = gardes[jeuDe[id]];
@@ -351,29 +364,40 @@ public class Koalatri
                         var n = Path.GetFileNameWithoutExtension(f); var c = Path.Combine(ou, n + v.X); int i = 2; while (File.Exists(c)) c = Path.Combine(ou, n + " [" + (i++) + "]" + v.X);
                         File.Move(f, c); deplaces++;
                     }
-                    else if (!string.Equals(Path.GetFileName(f), v.Nom + v.X, StringComparison.Ordinal)) cibles.Add(new KeyValuePair<string, string>(f, Path.Combine(d, v.Nom + v.X)));
+                    else if (string.Equals(Path.GetFileName(f), v.Nom + v.X, StringComparison.Ordinal)) dejaLa.Add(id);
+                    else cibles.Add(new KeyValuePair<string, string>(f, Path.Combine(d, v.Nom + v.X)));
                 });
             }
         }
         foreach (var c in cibles) Proteger(c.Key, () => { if (!File.Exists(c.Value)) File.Move(c.Key, c.Value); });
     }
 
-    void Poser(Version v, byte[] data, string crc)
+    static readonly HashSet<string> Petites = new HashSet<string>(new[] { "gb", "gbc", "gba", "nes", "snes", "sms", "md", "n64" });
+
+    /// Dit combien il y a à copier, et combien il reste de place.
+    void Place()
+    {
+        long n = gardes.Values.Where(v => !dejaLa.Contains(v.Id)).Sum(v => v.Taille), libre = Libre();
+        Console.Write("\r" + new string(' ', 78) + "\r  À ranger : " + Taille(n) + (libre < long.MaxValue ? "   (place libre : " + Taille(libre) + ")" : "") + "\r\n");
+        if (n > libre) Console.WriteLine("  Attention : tout ne tiendra pas. Ce qui manque sera noté dans le rapport.");
+    }
+    long Libre() { try { return new DriveInfo(Path.GetPathRoot(dest)).AvailableFreeSpace; } catch { return long.MaxValue; } }
+
+    void Poser(Version v, long taille, Func<string, bool> meme, Action<string> ecrire)
     {
         string s = v.S, titre = v.Nom, region = v.Region, x = v.X;
-        var d = Path.Combine(dest, Dossiers[s]); Directory.CreateDirectory(d);
+        var d = Rep(s); Directory.CreateDirectory(d);
         for (int i = 0; ; i++)
         {
             var n = titre + (i == 0 ? "" : i == 1 && region != "" ? " (" + region + ")" : " (" + (i + (region != "" ? 0 : 1)) + ")") + x;
             var c = Path.Combine(d, n);
             if (File.Exists(c))
             {
-                if (new FileInfo(c).Length == data.Length && (v.Rapide != null ? Rapide(c) == v.Rapide : Crc(File.ReadAllBytes(c), 0) == crc)) { presents++; Noter(s, n); return; }
+                if (new FileInfo(c).Length == taille && meme(c)) { presents++; Noter(s, n); return; }
                 continue;
             }
-            long libre = long.MaxValue; try { libre = new DriveInfo(Path.GetPathRoot(dest)).AvailableFreeSpace; } catch { }
-            if (libre < data.Length + (100L << 20)) { problemes.Add(Dossiers[s] + " : " + n + " : pas copié, il n'y a plus assez de place dans le dossier d'arrivée"); return; }
-            var t = c + ".tmp"; try { File.WriteAllBytes(t, data); File.Move(t, c); } catch { try { File.Delete(t); } catch { } throw; }
+            if (Libre() < taille + (100L << 20)) { problemes.Add(Dossiers[s] + " : " + n + " : pas copié, il n'y a plus assez de place dans le dossier d'arrivée"); return; }
+            var t = c + ".tmp"; try { ecrire(t); File.Move(t, c); } catch { try { File.Delete(t); } catch { } throw; }
             copies++; nouveaux.Add(Dossiers[s] + " : " + n); Noter(s, n); return;
         }
     }
@@ -383,32 +407,41 @@ public class Koalatri
     void Cue(string f, List<string> chemin, HashSet<string> pris)
     {
         var parent = Path.GetDirectoryName(f); var texte = File.ReadAllText(f, Encoding.Default); var suite = new List<string>(); pris.Add(f);
-        foreach (Match m in Regex.Matches(texte, "^\\s*FILE\\s+(?:\"([^\"]+)\"|(\\S+))", RegexOptions.IgnoreCase | RegexOptions.Multiline))
+        foreach (Match m in Regex.Matches(texte, Ext(f) == ".gdi" ? "^\\s*\\d+\\s+\\d+\\s+\\d+\\s+\\d+\\s+(?:\"([^\"]+)\"|(\\S+))" : "^\\s*FILE\\s+(?:\"([^\"]+)\"|(\\S+))", RegexOptions.IgnoreCase | RegexOptions.Multiline))
         {
             var n = Path.GetFileName(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value); var c = Path.Combine(parent, n);
             if (!File.Exists(c)) { problemes.Add(Court(f) + " : il manque le fichier « " + n + " »"); return; }
             suite.Add(c); pris.Add(c);
         }
         if (suite.Count == 0) { problemes.Add(Court(f) + " : ce .cue ne cite aucun fichier"); return; }
-        var titre = Propre(Deviner(f, chemin) ?? Path.GetFileNameWithoutExtension(f));
+        Ensemble(f, suite, chemin);
+    }
+
+    /// Un disque en plusieurs fichiers : ils restent ensemble, dans un dossier au nom du jeu.
+    void Ensemble(string f, List<string> suite, List<string> chemin)
+    {
+        Infos i = null; if (Ext(f) != ".gdi") foreach (var x in suite) { i = Disque(x); if (i != null) break; }
+        var s = Ext(f) == ".gdi" ? "dc" : i != null ? i.S : Indice(chemin) ?? "ps1x"; if (s == "ps1x" || s == "arcade") s = "ps1";
+        var titre = TitreDisque(f, chemin, 0);
         suite.Add(f);
-        var id = "ps1" + Cle(titre) + suite.Sum(x => new FileInfo(x).Length);
-        if (!vus.Add(id)) { doublons++; return; }
+        var id = s + Cle(titre) + suite.Sum(x => new FileInfo(x).Length);
+        Voir(id); if (!vus.Add(id)) { if (passe == 1) doublons++; return; }
         if (passe == 1)
         {
-            Proposer(new Version { Id = id, S = "ps1", Nom = titre, X = "", Origine = Origine(f, chemin), Sain = 1, Numero = Numero(chemin), Date = File.GetLastWriteTime(f),
-                Langue = Langue("ps1", new byte[0], Path.GetFileName(f) + " " + string.Join(" ", chemin.Skip(Math.Max(0, chemin.Count - 4)))) });
+            Proposer(new Version { Id = id, S = s, Taille = suite.Sum(x => new FileInfo(x).Length), Nom = titre, X = "", Origine = Origine(f, chemin), Sain = 1, Numero = Numero(chemin), Date = File.GetLastWriteTime(f),
+                Langue = Langue(s, new byte[0], Path.GetFileName(f) + " " + string.Join(" ", chemin.Skip(Math.Max(0, chemin.Count - 4)))) });
             return;
         }
         if (gardes[jeuDe[id]] != versions[id]) return;
-        var d = Path.Combine(Path.Combine(dest, Dossiers["ps1"]), titre); Directory.CreateDirectory(d); bool neuf = false;
+        if (Libre() < versions[id].Taille + (100L << 20)) { problemes.Add(Dossiers[s] + " : " + titre + " : pas copié, il n'y a plus assez de place dans le dossier d'arrivée"); return; }
+        var d = Path.Combine(Rep(s), titre); Directory.CreateDirectory(d); bool neuf = false;
         foreach (var x in suite)
         {
             var c = Path.Combine(d, Path.GetFileName(x)); if (File.Exists(c) && new FileInfo(c).Length == new FileInfo(x).Length) continue;
             var t = c + ".tmp"; File.Copy(x, t, true); if (File.Exists(c)) File.Delete(c); File.Move(t, c); neuf = true;
         }
-        if (neuf) { copies++; nouveaux.Add(Dossiers["ps1"] + " : " + titre); } else presents++;
-        Noter("ps1", titre);
+        if (neuf) { copies++; nouveaux.Add(Dossiers[s] + " : " + titre); } else presents++;
+        Noter(s, titre);
     }
 
     /// Sans nom officiel : dossier RomStation (« Pokémon Bleu Abysse - 88400 »), sinon nom du fichier, sinon dossier le plus proche.
@@ -453,22 +486,203 @@ public class Koalatri
     static readonly uint[] Table = Enumerable.Range(0, 256).Select(i => { uint c = (uint)i; for (int k = 0; k < 8; k++) c = (c & 1) != 0 ? 0xEDB88320u ^ (c >> 1) : c >> 1; return c; }).ToArray();
     static string Crc(byte[] d, int de) { uint c = 0xFFFFFFFF; for (int i = de; i < d.Length; i++) c = Table[(c ^ d[i]) & 255] ^ (c >> 8); return (c ^ 0xFFFFFFFF).ToString("X8"); }
 
+    // ---------------------------------------------------------------- Gros jeux et autres consoles
+
+    /// Consoles dont l'extension suffit.
+    static readonly Dictionary<string, string> ParExtension = new Dictionary<string, string> {
+        { ".3ds", "3ds" }, { ".cci", "3ds" }, { ".cxi", "3ds" }, { ".3dsx", "3ds" }, { ".zcci", "3ds" }, { ".zcxi", "3ds" }, { ".z3dsx", "3ds" }, { ".cia", "cia" },
+        { ".cso", "psp" }, { ".gg", "gg" }, { ".pce", "pce" }, { ".ngp", "ngp" }, { ".ngc", "ngp" }, { ".ws", "ws" }, { ".wsc", "ws" }, { ".fds", "fds" }, { ".vb", "vb" }, { ".32x", "32x" },
+        { ".sg", "sg" }, { ".a26", "a26" }, { ".a78", "a78" }, { ".lnx", "lynx" }, { ".j64", "jaguar" }, { ".adf", "amiga" }, { ".d64", "c64" }, { ".cdi", "dc" }, { ".wbfs", "wii" }, { ".gcm", "gc" },
+        { ".wux", "wiiu" }, { ".wud", "wiiu" }, { ".wua", "wiiu" }, { ".xci", "switch" }, { ".nsp", "switch" }, { ".xcz", "switch" }, { ".nsz", "switch" }, { ".vpk", "vita" } };
+    /// Images de disque : il faut regarder dedans.
+    static readonly HashSet<string> Images = new HashSet<string>(new[] { ".iso", ".rvz", ".wia", ".pbp", ".chd", ".img", ".mdf" });
+
+    /// Nom de console dans les dossiers traversés, du plus proche au plus lointain. Ne sert que si le contenu ne dit rien.
+    static readonly string[][] Mots = {
+        new[] { "ps2", @"ps2|playstation 2" }, new[] { "ps3", @"ps3|playstation 3" }, new[] { "psp", @"psp|playstation portable" }, new[] { "vita", @"vita" }, new[] { "ps1x", @"psx|ps1|playstation|playstation 1" },
+        new[] { "wiiu", @"wii ?u" }, new[] { "wii", @"wii" }, new[] { "gc", @"game ?cube|gc|ngc" }, new[] { "dc", @"dreamcast" }, new[] { "sat", @"saturn" }, new[] { "mcd", @"(mega|sega) ?cd" },
+        new[] { "pcecd", @"pc engine cd|turbografx cd" }, new[] { "ncd", @"neo ?geo cd" }, new[] { "3do", @"3do" }, new[] { "xbox", @"xbox" }, new[] { "arcade", @"arcade|mame|fbneo|fba|cps ?[123]?|neo ?geo" }, new[] { "switch", @"switch" } };
+    static string Indice(List<string> chemin)
+    {
+        for (int i = chemin.Count - 1; i >= 0; i--)
+        {
+            var n = " " + Regex.Replace(chemin[i].ToLowerInvariant(), @"[^a-z0-9]+", " ").Trim() + " ";
+            foreach (var m in Mots) if (Regex.IsMatch(n, "^ (nintendo |sony |sega |microsoft |snk |jeux |roms? )*(" + m[1] + ")( jeux| roms?| isos?| games?)* $")) return m[0];
+        }
+        return null;
+    }
+
+    class Infos { public string S; public char Zone = ' '; public int Numero; public bool Chiffre; }
+
+    static byte[] Lire(Stream s, long p, int n)
+    {
+        var b = new byte[n]; if (p < 0 || p >= s.Length) return b; s.Position = p; int k = 0, r; while (k < n && (r = s.Read(b, k, n - k)) > 0) k += r; return b;
+    }
+    static string Mot(byte[] b, int p, int n) { return Encoding.ASCII.GetString(b, p, n); }
+    static uint Gros32(byte[] b, int p) { return (uint)(b[p] << 24 | b[p + 1] << 16 | b[p + 2] << 8 | b[p + 3]); }
+
+    /// En-tête GameCube et Wii : quatre lettres (la dernière dit le pays), puis le numéro du disque.
+    static Infos Cube(byte[] b, int p, string s) { return new Infos { S = s, Zone = Pays((char)b[p + 3]), Numero = b[p + 6] > 0 && b[p + 6] < 9 ? b[p + 6] + 1 : 0 }; }
+    static char Pays(char c) { return c == 'F' ? 'F' : "PXYZ".IndexOf(c) >= 0 ? 'P' : c == 'E' ? 'E' : 'J'; }
+
+    /// Que contient cette image de disque ? Null si rien n'est reconnu.
+    static Infos Disque(string f)
+    {
+        using (var s = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+        {
+            var t = Lire(s, 0, 0x200);
+            if (Mot(t, 0, 3) == "RVZ" || Mot(t, 0, 3) == "WIA") return Cube(t, 0x58, Gros32(t, 0x48) == 2 ? "wii" : "gc");
+            if (t[0] == 0 && Mot(t, 1, 3) == "PBP") { var m = Mot(Lire(s, BitConverter.ToUInt32(t, 0x24), 8), 0, 8); return new Infos { S = m == "PSISOIMG" || m == "PSTITLEI" ? "ps1x" : "psp" }; }
+            if (Mot(t, 0, 8) == "MComprHD") return null;
+            // Secteurs bruts (2352 octets) ou simples (2048).
+            bool brut = t[0] == 0 && t[1] == 0xFF && t[10] == 0xFF && t[11] == 0; int pas = brut ? 2352 : 2048, de = brut ? (t[15] == 2 ? 24 : 16) : 0;
+            Func<long, byte[]> secteur = n => Lire(s, n * pas + de, 2048);
+            var a = Mot(Lire(s, brut ? 16 : 0, 32), 0, 32);
+            if (a.StartsWith("SEGA SEGASATURN")) return new Infos { S = "sat" }; if (a.StartsWith("SEGA SEGAKATANA")) return new Infos { S = "dc" };
+            if (a.StartsWith("SEGADISCSYSTEM") || a.StartsWith("SEGABOOTDISC")) return new Infos { S = "mcd" };
+            if (a.StartsWith("\u0001ZZZZZ\u0001")) return new Infos { S = "3do" };
+            if (!brut && Gros32(t, 0x18) == 0x5D1C9EA3) return Cube(t, 0, "wii"); if (!brut && Gros32(t, 0x1C) == 0xC2339F3D) return Cube(t, 0, "gc");
+            if (Mot(Lire(s, 0x10000, 20), 0, 20) == "MICROSOFT*XBOX*MEDIA") return new Infos { S = "xbox" };
+            var v = secteur(16); if (Mot(v, 1, 5) != "CD001") return null;
+            var sys = Mot(v, 8, 32).Trim('\0', ' ');
+            Func<string, string> racine = nom =>
+            {
+                long lba = BitConverter.ToUInt32(v, 158); int reste = (int)Math.Min(BitConverter.ToUInt32(v, 166), 65536);
+                for (; reste > 0; reste -= 2048, lba++)
+                {
+                    var d = secteur(lba);
+                    for (int p = 0; p < 2048 && d[p] > 33 && p + d[p] <= 2048; p += d[p]) if (Mot(d, p + 33, Math.Min((int)d[p + 32], d[p] - 33)).Split(';')[0].Equals(nom, StringComparison.OrdinalIgnoreCase)) return Mot(secteur(BitConverter.ToUInt32(d, p + 2)), 0, 512);
+                }
+                return null;
+            };
+            if (sys == "PSP GAME") { var u = racine("UMD_DATA.BIN") ?? "    "; return new Infos { S = "psp", Zone = u[2] == 'E' ? 'P' : u[2] == 'U' ? 'E' : 'J' }; }
+            if (sys.StartsWith("PS3")) return new Infos { S = "ps3" };
+            var c = racine("SYSTEM.CNF");
+            if (c != null || sys == "PLAYSTATION")
+            {
+                var m = Regex.Match(c ?? "", @"S[CL]([EUP])[SDM]"); bool deux = c != null ? c.IndexOf("BOOT2", StringComparison.OrdinalIgnoreCase) >= 0 : s.Length > 800L << 20;
+                return new Infos { S = deux ? "ps2" : "ps1x", Zone = !m.Success ? ' ' : m.Groups[1].Value == "E" ? 'P' : m.Groups[1].Value == "U" ? 'E' : 'J' };
+            }
+            if (racine("IPL.TXT") != null) return new Infos { S = "ncd" };
+            return null;
+        }
+    }
+
+    /// 3DS : même règle que dans Koalarcade pour savoir si la copie est encore chiffrée.
+    static Infos Trois(string f)
+    {
+        using (var s = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+        {
+            var t = Lire(s, 0, 0x200); long p = Mot(t, 0x100, 4) == "NCSD" ? BitConverter.ToUInt32(t, 0x120) * 0x200L : 0; var h = Lire(s, p, 0x200);
+            if (Mot(h, 0x100, 4) != "NCCH") return new Infos { S = "3ds" };
+            var code = Mot(h, 0x150, 10); return new Infos { S = "3ds", Zone = code[9] > ' ' ? Pays(code[9]) : ' ', Chiffre = (h[0x18F] & 4) == 0 };
+        }
+    }
+
+    static readonly Regex NumeroDisque = new Regex(@"[ _.(\[-]*\b(?:disc|disk|disque|cd)[ _.-]*([1-9])\b(?: *(?:of|de|sur) *\d)?[)\]]?", RegexOptions.IgnoreCase);
+
+    /// Titre d'un gros jeu, avec le numéro du disque : les disques d'un même jeu ne sont pas des doublons.
+    static string TitreDisque(string f, List<string> chemin, int numero)
+    {
+        var noms2 = new List<string> { Path.GetFileNameWithoutExtension(f) }; for (int i = chemin.Count - 1; i >= Math.Max(0, chemin.Count - 3); i--) noms2.Add(chemin[i]);
+        if (numero == 0) foreach (var n in noms2) { var m = NumeroDisque.Match(n); if (m.Success) { numero = m.Groups[1].Value[0] - '0'; break; } }
+        var sans = NumeroDisque.Replace(Path.GetFileNameWithoutExtension(f), "").Trim(); if (sans == "") sans = "disc 1";
+        var t = Numerote(Path.Combine(Path.GetDirectoryName(f), sans + Path.GetExtension(f)), chemin.Select(c => { var x = NumeroDisque.Replace(c, "").Trim(); return x == "" ? "files" : x; }).ToList());
+        t = t ?? Path.GetFileNameWithoutExtension(f); return Propre(t) + (numero > 0 ? " (Disque " + numero + ")" : "");
+    }
+
+    /// Les gros fichiers ne sont jamais chargés en mémoire : une empreinte rapide, puis une copie directe.
+    void Gros(string f, string x, List<string> chemin)
+    {
+        if (new FileInfo(f).Length == 0) { problemes.Add(Court(f) + " : fichier vide"); return; }
+        string s; Infos i = null;
+        if (ParExtension.TryGetValue(x, out s)) { if (s == "3ds") i = Trois(f); else if (s == "wii") { using (var w = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)) i = Cube(Lire(w, 0x200, 0x20), 0, "wii"); } else i = new Infos { S = s }; }
+        else i = Disque(f) ?? new Infos { S = Indice(chemin) ?? (x == ".chd" ? "chd" : null) };
+        // Un disque d'ordinateur ou une image inconnue n'est pas un jeu de console : on le signale, sans le copier.
+        if (i.S == null || i.S == "arcade") { autres.Add(Court(f)); return; }
+        if (i.S == "gc" && x == ".gcm") i = Disque(f) ?? i;
+        Ranger(f, x, chemin, i, TitreDisque(f, chemin, i.Numero));
+    }
+
+    void Ranger(string f, string x, List<string> chemin, Infos i, string titre)
+    {
+        var rapide = Rapide(f); var id = i.S + rapide; Voir(id);
+        if (!vus.Add(id)) { if (passe == 1) doublons++; return; }
+        if (passe == 2)
+        {
+            var g = versions[id]; if (gardes[jeuDe[id]] != g) return; long n = new FileInfo(f).Length; Annoncer(g);
+            if (n > 50 << 20) Console.Write("\r" + new string(' ', 78) + "\r  2/2  copie de " + (g.Nom.Length > 45 ? g.Nom.Substring(0, 45) : g.Nom) + " (" + Taille(n) + ")...");
+            Poser(g, n, c => Rapide(c) == g.Rapide, c => { File.Copy(f, c, true); File.SetAttributes(c, FileAttributes.Normal); }); return;
+        }
+        var indices = Path.GetFileName(f) + " " + string.Join(" ", chemin.Skip(Math.Max(0, chemin.Count - 4)));
+        var l = Langue(i.S, new byte[0], indices); if (l < 4 && i.Zone != ' ') l = i.Zone == 'F' ? 4 : i.Zone == 'P' ? 3 : i.Zone == 'E' ? 2 : 1;
+        Proposer(new Version { Id = id, S = i.S, Nom = titre, Region = "", X = x, Origine = Origine(f, chemin), Langue = l, Chiffre = i.Chiffre, Rapide = rapide, Taille = new FileInfo(f).Length,
+            Sain = i.Chiffre || Regex.IsMatch(indices, @"\[b\d*\]|\((Beta|Proto|Demo|Sample|Pirate)", RegexOptions.IgnoreCase) ? 0 : 1, Numero = Numero(chemin), Date = File.GetLastWriteTime(f) });
+    }
+
+    static string Taille(long n) { return n >= 1L << 30 ? (n / (double)(1L << 30)).ToString("0.0") + " Go" : Math.Max(1, n >> 20) + " Mo"; }
+
+    /// Un jeu d'arcade est une archive qu'il faut garder telle quelle, avec son nom exact.
+    static bool Arcade(string f, List<string> chemin)
+    {
+        if (Ext(f) == ".rar") return false; bool dit = Indice(chemin) == "arcade"; if (dit && Ext(f) == ".7z") return true;
+        if (Ext(f) != ".zip" || !dit && !Regex.IsMatch(Path.GetFileNameWithoutExtension(f), @"^(?=.*[a-z])[a-z0-9_]{2,12}$")) return false;
+        try
+        {
+            using (var flux = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)) using (var z = new ZipArchive(flux, ZipArchiveMode.Read))
+            {
+                var l = z.Entries.Where(e => e.Name != "").Select(e => Ext(e.Name)).ToList();
+                if (l.Any(e => Connue(e))) return false; if (dit) return l.Count > 0;
+                // Puces d'une borne : « .u12 », « .ic7 », « .1a », « .rom », « .bin »…
+                return l.Count >= 3 && l.All(e => Regex.IsMatch(e, @"^\.(bin|rom|key|[a-z]{0,3}\d{1,3}[a-z]{0,2}|\d[a-z]\d?)$"));
+            }
+        }
+        catch { return false; }
+    }
+    static bool Connue(string x) { return ParExtension.ContainsKey(x) || Images.Contains(x) || x == ".cue" || x == ".gdi" || Archives.Contains(x) || Regex.IsMatch(x, @"^\.(gb|gbc|gba|nes|sms|sfc|smc|gen|smd|md|z64|n64|v64|nds)$"); }
+
+    // Archives déjà vues au premier passage : inutile de les rouvrir si tout ce qu'elles contiennent est écarté ou déjà rangé.
+    readonly Dictionary<string, HashSet<string>> parArchive = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+    readonly HashSet<string> dejaLa = new HashSet<string>();
+    HashSet<string> ouverte;
+    void Voir(string id) { if (passe == 1 && ouverte != null) ouverte.Add(id); }
+    bool Inutile(string f)
+    {
+        HashSet<string> l; if (!parArchive.TryGetValue(f, out l)) return false; if (l.Count == 0) return true;
+        Func<string, bool> garde = id => gardes[jeuDe[id]].Id == id && !vus.Contains(id);
+        if (l.Any(id => garde(id) && !dejaLa.Contains(id))) return false;
+        foreach (var id in l.Where(garde).ToList()) { vus.Add(id); var v = versions[id]; presents++; Annoncer(v); Noter(v.S, v.Nom + v.X); }
+        return true;
+    }
+
+    /// Ce que le rapport doit dire d'un jeu gardé.
+    void Annoncer(Version g)
+    {
+        if (g.Officiel == 0 && noms.ContainsKey(g.S)) inconnus.Add(Dossiers[g.S] + " : " + g.Nom);
+        if (g.Chiffre) problemes.Add(Dossiers[g.S] + " : " + g.Nom + " : copie encore chiffrée, Koalarcade ne pourra pas la lancer");
+    }
+
+    string Rep(string s) { return Path.Combine(Principales.Contains(s) ? dest : reste, Dossiers[s]); }
     string Bilan()
     {
+        var probs = problemes.Distinct().ToList(); problemes.Clear(); problemes.AddRange(probs); probs = autres.Distinct().ToList(); autres.Clear(); autres.AddRange(probs);
         var b = new StringBuilder(); var n = "\r\n";
         b.Append("  Nouveaux jeux rangés : " + copies + n + "  Déjà présents        : " + presents + n + "  Copies identiques    : " + doublons + " ignorées" + n);
         var ecartes = versions.Values.Where(v => gardes[jeuDe[v.Id]] != v).OrderBy(v => v.S + v.Nom).ToList();
         b.Append("  Autres versions      : " + ecartes.Count + " laissées de côté" + n);
         if (deplaces > 0) b.Append("  Déplacés             : " + deplaces + " vers le dossier « Doublons »" + n);
-        foreach (var r in ranges) b.Append("     " + r.Key.PadRight(18) + r.Value.Count + n);
+        var cote = new HashSet<string>(Dossiers.Where(x => !Principales.Contains(x.Key) && x.Key != "ps1x").Select(x => x.Value));
+        foreach (var r in ranges.Where(x => !cote.Contains(x.Key))) b.Append("     " + r.Key.PadRight(22) + r.Value.Count + n);
+        if (ranges.Any(x => cote.Contains(x.Key))) b.Append("  Dans « Autres consoles »" + n);
+        foreach (var r in ranges.Where(x => cote.Contains(x.Key))) b.Append("     " + r.Key.PadRight(22) + r.Value.Count + n);
         if (problemes.Count > 0) b.Append("  À vérifier           : " + problemes.Count + " (voir le rapport)" + n);
-        if (autres.Count > 0) b.Append("  Autres consoles      : " + autres.Count + " fichiers laissés de côté" + n);
+        if (autres.Count > 0) b.Append("  Non reconnus         : " + autres.Count + " fichiers laissés de côté" + n);
         var t = new StringBuilder("RAPPORT KOALATRI - " + DateTime.Now.ToString("dd/MM/yyyy HH:mm") + n + n + b);
         Action<string, IEnumerable<string>> liste = (titre, l) => { if (l.Any()) { t.Append(n + titre + n); foreach (var x in l) t.Append("  - " + x + n); } };
         liste("AJOUTÉS CETTE FOIS", nouveaux); liste("À VÉRIFIER", problemes);
         liste("AUTRES VERSIONS D'UN MÊME JEU, NON RANGÉES (toujours dans ton dossier d'origine)", ecartes.Select(v => Dossiers[v.S] + " : " + v.Origine + "   ->   gardé : " + gardes[jeuDe[v.Id]].Nom + " (" + gardes[jeuDe[v.Id]].Origine + ")"));
         liste("JEUX ABSENTS DE LA LISTE OFFICIELLE (nommés d'après leur dossier ou leur fichier)", inconnus);
-        liste("AUTRES CONSOLES, NON RANGÉS", autres);
+        liste("FICHIERS NON RECONNUS, LAISSÉS DANS TON DOSSIER D'ORIGINE", autres);
         File.WriteAllText(Path.Combine(dest, "Rapport Koalatri.txt"), t.ToString(), new UTF8Encoding(true));
         return "\r" + new string(' ', 70) + "\r" + b + n + "  Terminé ! Le détail est dans « Rapport Koalatri.txt ».";
     }
