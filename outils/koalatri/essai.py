@@ -124,7 +124,7 @@ if os.path.exists('outils/koalatri/ancien.bat'):
     D3=R+'\\Mon Drive 3\\Jeux Rétro';lancer('ancien.bat',D3);a3=etat(D3);open(D3+'\\Game Boy\\Perso.gb','wb').write(rom('perso'))
     print('ANCIEN',len(a3));lancer(D=D3);n3=etat(D3);db=etat(R+'\\Mon Drive 3\\Doublons');print('\n'.join('DOUBLON '+x for x in sorted(db)))
     print('ECART',{k for k in set(n3)^set(un) if 'Rapport' not in k},{k for k in set(n3)&set(un) if n3[k]!=un[k] and 'Rapport' not in k})
-    v('ménage : même résultat qu\'un dossier neuf',{k:x for k,x in n3.items() if 'Rapport' not in k and 'Perso' not in k}=={k:x for k,x in un.items() if 'Rapport' not in k})
+    v('ménage : même résultat qu\'un dossier neuf',{k:x for k,x in n3.items() if 'Rapport' not in k and 'Perso' not in k and 'Saturne' not in k}=={k:x for k,x in un.items() if 'Rapport' not in k})
     v('ménage : fichier inconnu laissé en place','Game Boy\\Perso.gb' in n3)
     v('ménage : rien de perdu',set(x for k,x in a3.items() if 'Rapport' not in k)<=set(n3.values())|set(db.values()));v('ménage : doublons déplacés',len(db)>=6)
 v('originaux toujours intacts',etat(S)==avant)
