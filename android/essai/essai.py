@@ -221,7 +221,8 @@ if lancer('nds', 'KoalaCartouche'):
     # Une sauvegarde plus récente (venue de l'autre appareil) passe avant la reprise d'ici
     sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Quitter$'); time.sleep(4); D = '/data/data/com.koala.arcade'; print(sh(f'su 0 ls -la {D}/files/retro/saves {D}/no_backup/retro/states3ds')); sh('am force-stop com.koala.arcade'); sh(f'su 0 sh -c "touch {D}/files/retro/saves/S*.srm"')
     sh('am start -W -n com.koala.arcade/.MainActivity'); time.sleep(8); tape('^Rétro|Tes jeux'); time.sleep(4); adb('logcat', '-c'); toucheJeu('KoalaCartouche'); verif('nds : sauvegarde plus récente préférée', bool(log(r'PRET (\w+) reprise=false', 40))); time.sleep(4); print('nds sauvegarde seule', fond()); verif('nds : sauvegarde relue seule', fond()[2] > 85)
-quitter(); time.sleep(2)
+# Le jeu a été rouvert sans passer par la recherche : elle est encore fermée, il ne faut pas la refermer comme le fait quitter()
+sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Quitter$'); time.sleep(5)
 
 if lancer('color', 'ucity'): a = jeu(); bouton(108); time.sleep(3); verif('color répond', change(a, jeu()) > 30); photo('color-start')
 quitter()
