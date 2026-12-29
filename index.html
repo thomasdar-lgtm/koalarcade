@@ -1224,6 +1224,13 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 .slSk button{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 -3px 0 #0004,0 0 0 2px #ffffff22}
 .slSk button.on{box-shadow:0 0 0 3px #fff,0 0 14px #fff8}
 .slHelp{font-size:12px}
+.slTop{width:min(300px,84vw);font-size:12px;font-weight:800;color:#c9d3ff}
+.slTop:empty{display:none}
+.slTop b{display:block;text-align:center;color:#ffd23f;font-size:13px;margin-bottom:4px}
+.slTop div{display:grid;grid-template-columns:22px 1fr auto;gap:6px;padding:2px 8px;border-radius:8px}
+.slTop div.new{background:#b8f34a33;color:#fff}
+.slTop span{color:#8a93b5;font-weight:700}
+.slTop i,.slTop em{font-style:normal}.slTop em{text-align:left}
 #slLv{flex:none;width:min(280px,80vw)}
 /* ---- en ligne ---- */
 .netst{width:min(94vw,430px);text-align:center;font-weight:700;font-size:13px;color:var(--mut);margin-top:-6px}
@@ -2503,6 +2510,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
         <div class="seg slLv" id="slLv"><button data-l="0">Facile</button><button data-l="1">Normal</button><button data-l="2">Difficile</button></div>
         <div class="slSk" id="slSk"></div>
         <button class="btn" id="slGo">Jouer</button>
+        <div class="slTop" id="slTop"></div>
         <p class="slHelp">Pouce gauche : diriger · bouton TURBO : accélérer (fait maigrir)<br>Bonus : 🧲 aimant · 🛡️ bouclier · ⚡ turbo gratuit · ×2 billes doublées</p></div>
     </div>
   </div>
@@ -2544,7 +2552,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 <script src="croises.js"></script>
 <script>
 'use strict';
-const APP_VERSION='2.22.3';
+const APP_VERSION='2.22.4';
 document.getElementById('ver').textContent='Koalarcade v'+APP_VERSION;
 document.getElementById('mVer').textContent='Version installée : v'+APP_VERSION;
 
@@ -9201,15 +9209,17 @@ WS|Samoa|Apia|as`.split('\n').map(l=>{const[i,n,c,z]=l.split('|');return{i,n,c,z
   function loop(t){const dt=Math.min(.04,Math.max(0,(t-last)/1000));last=t;if(keys.ArrowLeft&&me)me.tAng=me.ang-.5;if(keys.ArrowRight&&me)me.tAng=me.ang+.5;step(dt);draw();raf=requestAnimationFrame(loop)}
   function start(){snakes=[];food=[];parts=[];feasts=[];powers=[];powT=2;for(let i=0;i<4;i++)spawnPower();kills=0;bestRank=99;me=makeSnake(false,10,skin,'Toi');snakes.push(me);for(let i=0;i<L().n;i++)snakes.push(makeSnake(true,10+Math.random()*Math.random()*L().m,Math.floor(Math.random()*SKINS.length),NAMES[i%NAMES.length]));
     seedFood();cam.x=0;cam.y=0;state='play';ov.hidden=true;delete ov.dataset.shown;sfx.play('start')}
-  function over(){ov.dataset.shown='1';const sc=Math.round(me.mass*10),rec=store.get('slBest',0);if(sc>rec)store.set('slBest',sc);
+  function over(){ov.dataset.shown='1';const sc0=Math.round(me.mass*10),top=store.get('slTop',[]),entry={s:sc0,r:bestRank<99?bestRank:0,k:kills,l:lvl,d:Date.now()};top.push(entry);top.sort((a,b)=>b.s-a.s);top.splice(10);store.set('slTop',top);topUI(entry.d);
+    const sc=sc0,rec=store.get('slBest',0);if(sc>rec)store.set('slBest',sc);
     $('slOt').textContent=sc>rec?'Nouveau record !':'Mangé !';$('slOp').innerHTML='Taille '+sc+(sc>rec?'':' · record '+rec)+'<br>Meilleur rang : '+(bestRank<99?bestRank:'–')+' · '+kills+' serpent'+(kills>1?'s':'')+' mangé'+(kills>1?'s':'');$('slB').textContent=Math.max(sc,rec);$('slGo').textContent='Rejouer';skins();ov.hidden=false}
+  function topUI(hi){const t=store.get('slTop',[]);$('slTop').innerHTML=t.length?'<b>🏆 Meilleures parties</b>'+t.map((e,i)=>{const d=new Date(e.d);return'<div'+(e.d===hi?' class="new"':'')+'><i>'+(i+1)+'.</i><em>'+e.s+' <span>· '+['Facile','Normal','Difficile'][e.l]+(e.r?' · rang '+e.r:'')+(e.k?' · '+e.k+' 🐍':'')+'</span></em><span>'+d.getDate()+'/'+(d.getMonth()+1)+'</span></div>'}).join(''):''}
   function skins(){$('slSk').innerHTML=SKINS.map((k,i)=>'<button data-i="'+i+'" class="'+(i===skin?'on':'')+'" style="background:linear-gradient(90deg,'+k[0]+' 0 50%,'+k[1]+' 50%)" aria-label="couleur '+(i+1)+'"></button>').join('')}
   function lvUI(){document.querySelectorAll('#slLv button').forEach(b=>b.classList.toggle('on',+b.dataset.l===lvl))}
   $('slLv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lvl=+b.dataset.l;store.set('slLevel',lvl);lvUI();sfx.play('tick')});
   $('slSk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;skin=+b.dataset.i;store.set('slSkin',skin);skins();sfx.play('tick')});
   $('slGo').addEventListener('click',()=>{if(state==='pause'){state='play';ov.hidden=true}else start()});
   function pause(){joy.on=false;bid.clear();if(me)me.boost=false;if(state==='play'){state='pause';$('slOt').textContent='En pause';$('slOp').textContent='Taille '+Math.round(me.mass*10);$('slGo').textContent='Reprendre';skins();ov.hidden=false}}
-  enterHooks.vSl=()=>{$('slB').textContent=store.get('slBest',0);skins();lvUI();size();if(!snakes.length){me=makeSnake(false,10,skin,'Toi');me.alive=false;for(let i=0;i<L().n;i++)snakes.push(makeSnake(true,10+Math.random()*L().m*.8,Math.floor(Math.random()*SKINS.length),NAMES[i%NAMES.length]));seedFood();state='idle'}
+  enterHooks.vSl=()=>{$('slB').textContent=store.get('slBest',0);skins();lvUI();topUI();size();if(!snakes.length){me=makeSnake(false,10,skin,'Toi');me.alive=false;for(let i=0;i<L().n;i++)snakes.push(makeSnake(true,10+Math.random()*L().m*.8,Math.floor(Math.random()*SKINS.length),NAMES[i%NAMES.length]));seedFood();state='idle'}
     if(raf===null){last=performance.now();raf=requestAnimationFrame(loop)}};
   leaveHooks.vSl=()=>{pause();if(raf!==null){cancelAnimationFrame(raf);raf=null}};
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&current==='vSl')pause()});
