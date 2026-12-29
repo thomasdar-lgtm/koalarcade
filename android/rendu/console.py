@@ -9,6 +9,7 @@ C['md']=dict(nom='Koala Méga',corps='#0f1014',sombre='#5e0d18',action='#33343f'
 C['sms']=dict(nom='Koala Master',corps='#0d4da8',sombre='#06245a',action='#e3182b',lettre='#ffffff',metal='#fff',fl='#8fc0ff')
 C['nds']=dict(nom='Koala Duo',corps='#2a9d5c',sombre='#0a3f22',action='#d8142a',lettre='#ffffff',metal='#fff',fl='#a8f0c6')
 C['3ds']=dict(nom='Koala 3D',corps='#d4145a',sombre='#5e0628',action='#d8142a',lettre='#ffffff',metal='#fff',fl='#ff9cc0')
+C['psp']=dict(nom='Koala Pocket',corps='#dc4e06',sombre='#6b2204',action='#d8142a',lettre='#ffffff',metal='#fff',fl='#ffc49c')
 # Mega Drive : A B C en bas, X Y Z plus petits au-dessus, en biais (unités d'écran, y vers le haut)
 SIX=dict(a=(-46,-29,24),b=(0,-17,24),c=(46,-5,24),x=(-52,17,16),y=(-10,29,16),z=(32,41,16))
 ABXY=dict(a=(46,0,'#d01226'),b=(0,-46,'#ffae00'),x=(0,46,'#1a55d0'),y=(-46,0,'#0b9244'))
@@ -19,7 +20,7 @@ def debut(samples=40,film=False):
     global corps,noir,action,lettre,sombre,verre,metal,caout,rep,fond
     reset(samples,film);sun(e=2.3)
     corps=mat('corps',c['corps'],.4,coat=.25,coatr=.22);noir=mat('noir','#17142a',.4,coat=.25,coatr=.18);action=mat('act',c['action'],.2,coat=.9,coatr=.04)
-    lettre=mat('let',c['lettre'],.4);sombre=mat('som',c['sombre'],.32,coat=.4,coatr=.12);verre=mat('ver','#07060d',.12,coat=1,coatr=.03,spec=.6);metal=mat('met',{'gb':'#ffd98a','gbc':'#a9f5ec','gba':'#cfc2ff','nes':'#ffd9cf','snes':'#e6e4f5','md':'#ff8a96','sms':'#cfe2ff','3ds':'#ffd3e2','nds':'#d6ffe6'}[ID],.3,coat=.6);caout=mat('cao','#201c36',.6);rep=mat('rep',c['fl'],.4);fond=mat('fond','#05040a',.9)
+    lettre=mat('let',c['lettre'],.4);sombre=mat('som',c['sombre'],.32,coat=.4,coatr=.12);verre=mat('ver','#07060d',.12,coat=1,coatr=.03,spec=.6);metal=mat('met',{'gb':'#ffd98a','gbc':'#a9f5ec','gba':'#cfc2ff','nes':'#ffd9cf','snes':'#e6e4f5','md':'#ff8a96','sms':'#cfe2ff','3ds':'#ffd3e2','nds':'#d6ffe6','psp':'#ffe2cf'}[ID],.3,coat=.6);caout=mat('cao','#201c36',.6);rep=mat('rep',c['fl'],.4);fond=mat('fond','#05040a',.9)
 def veut(n): return not seuls or any(n.startswith(s) for s in seuls)
 def rendre(n,w,h,**k):
     t=time.time();cadrer(w,h,px=px,f=os.path.abspath(f'{OUT}/{n}.png'),**k);print('RENDU',n,round(time.time()-t,1),flush=True)
@@ -62,7 +63,7 @@ if any(veut('croix_'+e) for e in ETATS):
         G.rotation_euler=(-y*math.radians(5.5)/(1.3 if x and y else 1),x*math.radians(5.5)/(1.3 if x and y else 1),0);G.location.z=-2.5 if x or y else 0
         rendre('croix_'+e,196,190)
 # ---- A et B
-if ID not in('snes','md','3ds','nds') and any(veut('ab_'+e) for e in('0','a','b','ab')):
+if ID not in('snes','md','3ds','nds','psp') and any(veut('ab_'+e) for e in('0','a','b','ab')):
     debut();ax,ay=38,25/K;rot=math.atan2(ay,ax);L=2*math.hypot(ax,ay);R=43
     sol(corps,[capsule(L,R,rot)(0)]);creux_doux(capsule(L,R,rot),11,corps,3.5,30)
     B={}
@@ -84,6 +85,22 @@ if ID in('snes','3ds','nds') and (veut('abxy')):
             y/=K;m=mat('b'+l,co,.2,coat=.9,coatr=.04);dz=-9 if e=='1' else 0
             b=loft(l,cercle(29),[(0,-14)]+dome(29,4,6,bombe=-2.8,z=18)[1:],m);b.location=(x,y,dz)
             texte(l.upper(),26,mat('l'+l,'#ffffff' if l!='b' else '#4a2c00',.4),.35,.1,(x,y,15.7+dz))
+            a=loft('an',cercle(32),[(0,-10),(0,-6.5),(1,-5.8),(2.2,-5.8),(2.9,-8),(2.95,-12)],noir,close=False);a.location=(x,y,0)
+        rendre('abxy_'+e,196,190)
+# ---- PSP : croix, rond, carré et triangle
+def signe(l,m,z):
+    P=[(0,z-1),(0,z+.8),(.5,z+1.3),(2.7,z+1.3),(3.2,z+.8),(3.2,z-1)]
+    if l=='b':return [loft('x',capsule(19,1.7,a),[(0,z-1),(0,z+.8+e),(.5,z+1.3+e),(1.6,z+1.35+e)],m) for a,e in((math.pi/4,0),(-math.pi/4,.25))]
+    if l=='a':return [loft('o',cercle(11.6),P,m,close=False)]
+    if l=='y':return [loft('c',rect(20.5,20.5,1.6),P,m,close=False)]
+    return [loft('t',lambda d:[(0,12.6-2*d),(-11.9+1.732*d,-8+d),(11.9-1.732*d,-8+d)],P,m,close=False,smooth=False)]
+if ID=='psp' and veut('abxy'):
+    for e in '01':
+        debut();R=86;sol(corps,[cercle(R)(0)]);creux_doux(cercle(R),11,corps,3.5,40)
+        for l,(x,y,_) in ABXY.items():
+            y/=K;dz=-9 if e=='1' else 0
+            b=loft(l,cercle(29),[(0,-14)]+dome(29,4,6,bombe=-2.8,z=18)[1:],mat('b'+l,'#1b1930',.2,coat=.9,coatr=.04));b.location=(x,y,dz)
+            for o in signe(l,mat('l'+l,'#ffe9d6',.4),15.6):o.location=(x,y,dz)
             a=loft('an',cercle(32),[(0,-10),(0,-6.5),(1,-5.8),(2.2,-5.8),(2.9,-8),(2.95,-12)],noir,close=False);a.location=(x,y,0)
         rendre('abxy_'+e,196,190)
 # ---- six boutons : même principe
@@ -120,11 +137,11 @@ if ID!='md' and ID!='sms':touche('l',88,42,16,'01',bl('L',23));touche('r',88,42,
 if ID!='sms':touche('select',88,34,17,'01',lambda e,z:[texte('Mode' if ID=='md' else 'Select',17,mat('ic','#cfc8ee',.4),.4,.08,(0,0,z+.1))],lambda:caout,6)
 touche('start',88,34,17,'01',lambda e,z:[texte('Pause' if ID=='sms' else 'Start',17,mat('ic','#cfc8ee',.4),.4,.08,(0,0,z+.1))],lambda:caout,6)
 # ---- stick : le puits, puis la molette seule (l'appli la déplace sous le pouce)
-if ID=='3ds' and veut('puits'):
+if ID in('3ds','psp') and veut('puits'):
     debut();R=60;sol(corps,[cercle(R)(0)]);levre(cercle(R),17,corps,3);loft('f',cercle(R+3),[(0,-16.5),(.1,-16.5)],fond)
     loft('an',cercle(R-1),[(0,-9),(0,-6),(1,-5.2),(3,-5.2),(4,-7),(4.1,-16)],noir,close=False)
     rendre('puits',140,136)
-if ID=='3ds' and veut('molette'):
+if ID in('3ds','psp') and veut('molette'):
     debut(48,True);R=37
     loft('m',cercle(R),[(3,-12),(0,-2),(0,4)]+[(5*(1-math.cos(a)),4+5*math.sin(a)) for a in [math.pi/2*i/8 for i in range(1,9)]]+[(8,8.8),(10,7.4)]+[(10+(R-10.5)*t,7.4-2.6*math.sin(math.pi/2*t)) for t in [i/12 for i in range(1,13)]],noir)
     # crans du bord, pour l'accroche du pouce

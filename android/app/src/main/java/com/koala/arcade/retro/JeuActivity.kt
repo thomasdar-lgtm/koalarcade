@@ -100,6 +100,7 @@ class JeuActivity : Activity(), LifecycleOwner {
         lifecycleScope.launch {
             val chemin = withContext(Dispatchers.IO) { runCatching { copier() }.onFailure { Log.e(TAG, "copie", it) }.getOrNull() }
             val pile = withContext(Dispatchers.IO) { Fichiers.pile(this@JeuActivity, cle).takeIf { it.exists() }?.readBytes() }
+            if (chemin != null && console == Console.PSP) withContext(Dispatchers.IO) { runCatching { CartePSP.systeme(this@JeuActivity); CartePSP.preparer(CartePSP.carte(this@JeuActivity, cle), Fichiers.pile(this@JeuActivity, cle)) }.onFailure { Log.e(TAG, "carte PSP", it) } }
             if (chemin == null) echec(raison ?: if (Fichiers.enLigne(intent.data)) "Téléchargement impossible, vérifie la connexion" else "Fichier du jeu introuvable") else lancer(chemin, pile)
         }
     }
@@ -113,7 +114,7 @@ class JeuActivity : Activity(), LifecycleOwner {
         }
         val uri = intent.data ?: return null
         val nom = intent.getStringExtra("fichier") ?: return null
-        if (Fichiers.enLigne(uri) || console.deux) return telecharger(uri, nom)
+        if (Fichiers.enLigne(uri) || console.gros) return telecharger(uri, nom)
         val f = Fichiers.jeu(this, "$cle.${console.id}")
         f.parentFile?.listFiles()?.forEach { if (it != f) it.delete() }
         if (f.length() > 0 && prefs.getString("copie", "") == cle) return f.path
@@ -136,13 +137,13 @@ class JeuActivity : Activity(), LifecycleOwner {
         try {
             Fichiers.lireJeu(this, uri, nom) { _, _, flux ->
                 tmp.outputStream().use { s ->
-                    val b = ByteArray(1 shl 16); var fait = 0L; var dit = -1; var vu = !console.deux
+                    val b = ByteArray(1 shl 16); var fait = 0L; var dit = -1; var vu = !console.gros
                     while (true) {
                         val n = flux.read(b); if (n < 0) break
                         if (isFinishing) throw java.io.IOException("abandon")
                         s.write(b, 0, n); fait += n
                         // Inutile de télécharger des gigaoctets pour rien : le début du fichier dit déjà si le jeu est chiffré.
-                        if (!vu && fait > 0x8000) { vu = true; val d = tmp.inputStream().use { it.readNBytes2(0x8000) }; if (if (console.trois) Fichiers.chiffre(d) else Fichiers.chiffreDS(d)) throw Refus("Ce jeu ${if (console.trois) "3DS" else "DS"} est encore chiffré : il faut une version déchiffrée") }
+                        if (!vu && fait > 0x9000) { vu = true; val d = tmp.inputStream().use { it.readNBytes2(0x9000) }; if (console == Console.PSP) CartePSP.refus(nom, d)?.let { throw Refus(it) } else if (if (console.trois) Fichiers.chiffre(d) else Fichiers.chiffreDS(d)) throw Refus("Ce jeu ${if (console.trois) "3DS" else "DS"} est encore chiffré : il faut une version déchiffrée") }
                         val p = if (total > 0) (fait * 100 / total).toInt().coerceAtMost(100) else 0
                         if (p != dit && total > 0) { dit = p; runOnUiThread { attente.text = "$verbe $p %" } }
                     }
@@ -151,6 +152,7 @@ class JeuActivity : Activity(), LifecycleOwner {
                     if (total > 0 && !nom.endsWith(".zip", true) && fait != total) throw java.io.IOException("incomplet : $fait sur $total")
                 }
             } ?: return null
+            if (console == Console.PSP && CartePSP.playstation(tmp)) throw Refus("Ce fichier contient un jeu PlayStation, pas un jeu PSP")
             if (!tmp.renameTo(f)) return null
             Log.i(TAG, "TELECHARGE $cle ${f.length()}")
             return f.path
@@ -163,7 +165,8 @@ class JeuActivity : Activity(), LifecycleOwner {
             gameFilePath = chemin
             systemDirectory = if (console.trois) Fichiers.console3ds(this@JeuActivity).path else Fichiers.jeu(this@JeuActivity, "").path
             savesDirectory = systemDirectory
-            saveRAMState = pile
+            if (console == Console.PSP) { systemDirectory = CartePSP.systeme(this@JeuActivity).path; savesDirectory = CartePSP.carte(this@JeuActivity, cle).path }
+            else saveRAMState = pile
             shader = image()
             variables = couleurs()
             rumbleEventsEnabled = false
@@ -177,11 +180,15 @@ class JeuActivity : Activity(), LifecycleOwner {
         placer()
         cadence()
         disposee = disposition()
-        if (console.trois) { lifecycleScope.launch { v.getGLRetroEvents().collect { if (it is GLRetroView.GLRetroEvents.FrameRendered) dessinees++ } } }
+        if (console.graphique) { lifecycleScope.launch { v.getGLRetroEvents().collect { if (it is GLRetroView.GLRetroEvents.FrameRendered) dessinees++ } } }
         lifecycleScope.launch { v.getGLRetroErrors().collect { echec(if (console.trois) "Ce jeu ne démarre pas : fichier abîmé, chiffré, ou d'un format non géré" else "Ce jeu ne démarre pas (erreur $it)") } }
         lifecycleScope.launch {
             v.getGLRetroEvents().first { it is GLRetroView.GLRetroEvents.FrameRendered }
-            if (console.trois) { reprendre3ds(v); return@launch }
+            if (console.graphique) {
+                reprendre3ds(v)
+                while (console == Console.PSP && isActive) { delay(15000); if (auPremierPlan && menu == null) ecrirePile() }
+                return@launch
+            }
             val auto = withContext(Dispatchers.IO) { Fichiers.etat(this@JeuActivity, cle, 0).takeIf { it.exists() && !depassee(it) }?.readBytes() }
             if (auto != null) {
                 var ok = false
@@ -201,17 +208,17 @@ class JeuActivity : Activity(), LifecycleOwner {
         }
     }
 
-    // ---- 3DS : états lourds, faits seulement pendant que le jeu tourne (en pause, la carte graphique n'est plus à lui) ----
+    // ---- 3DS et PSP : états lourds, faits seulement pendant que le jeu tourne (en pause, la carte graphique n'est plus à lui) ----
 
     private suspend fun reprendre3ds(v: GLRetroView) {
         val f = Fichiers.etat(this, cle, 0)
         // Si la reprise précédente a fait tomber le moteur, on ne retombe pas dans le même trou.
         val tombe = prefs.getString("reprise3ds", "") == cle
         if (tombe) { f.renameTo(java.io.File(f.path + ".casse")); prefs.edit().remove("reprise3ds").commit() }
-        val auto = withContext(Dispatchers.IO) { f.takeIf { it.exists() }?.readBytes() }
+        val auto = withContext(Dispatchers.IO) { f.takeIf { it.exists() && !depassee(it) }?.readBytes() }
         if (auto != null) {
             attendre("Reprise de la partie…") {
-                images(20)
+                images(if (console == Console.PSP) 60 else 20)
                 prefs.edit().putString("reprise3ds", cle).commit()
                 val ok = withContext(Dispatchers.IO) { v.unserializeState(auto) }
                 images(20)
@@ -243,8 +250,9 @@ class JeuActivity : Activity(), LifecycleOwner {
     }
 
     private fun quitter() {
-        if (!console.trois || !pret) return finish()
+        if (!console.graphique || !pret) return finish()
         enJeu("Sauvegarde…") { v ->
+            if (console == Console.PSP) ecrirePile() // avant l'état, pour qu'elle ne paraisse pas plus récente que lui
             val ok = withContext(Dispatchers.IO) { runCatching { v.serializeState().takeIf { it.isNotEmpty() }?.let { Fichiers.ecrire(Fichiers.etat(this@JeuActivity, cle, 0), it); it.size } }.getOrNull() }
             Log.i(TAG, "SAUVE $cle taille=$ok")
             finish()
@@ -260,11 +268,16 @@ class JeuActivity : Activity(), LifecycleOwner {
         Variable("citra_resolution_factor", (prefs.getInt("finesse3ds", 1) + 1).toString()),
         Variable("citra_large_screen_proportion", "2.50"), Variable("citra_layout_option", disposition()),
     )
+    private fun reglagesPSP(): Array<Variable> = arrayOf(
+        Variable("ppsspp_language", "French"), Variable("ppsspp_button_preference", "Cross"), Variable("ppsspp_cpu_core", "JIT"), Variable("ppsspp_backend", "opengl"),
+        Variable("ppsspp_internal_resolution", FINESSE_PSP[prefs.getInt("finessePSP", 1)]), Variable("ppsspp_frame_duplication", "enabled"),
+        Variable("ppsspp_enable_wlan", "disabled"),
+    )
     private fun disposition(): String {
         val debout = racine.width <= racine.height; val cote = prefs.getInt("ecrans", 0) == 1
         return if (console.trois) (if (debout) "default" else if (cote) "side_by_side" else "large_screen") else if (debout) "top-bottom" else if (cote) "left-right" else "hybrid-top"
     }
-    private fun ratioCouche() = if (prefs.getInt("ecrans", 0) != 1) 2f else if (console.trois) 3f else 8f / 3
+    private fun ratioCouche() = if (console == Console.PSP) console.ratio else if (prefs.getInt("ecrans", 0) != 1) 2f else if (console.trois) 3f else 8f / 3
 
     private fun reglagesDS(): Array<Variable> = arrayOf(
         Variable("melonds_boot_mode", "direct"), Variable("melonds_console_mode", "ds"), Variable("melonds_sysfile_mode", "builtin"), Variable("melonds_firmware_language", "fr"),
@@ -276,7 +289,7 @@ class JeuActivity : Activity(), LifecycleOwner {
     )
 
     /** Sur DS, seule la sauvegarde du jeu voyage entre les appareils : si elle est plus récente que la reprise gardée ici, c'est elle qui compte. */
-    private fun depassee(auto: java.io.File) = console == Console.NDS && Fichiers.pile(this, cle).lastModified() > auto.lastModified() + 2000
+    private fun depassee(auto: java.io.File) = (console == Console.NDS || console == Console.PSP) && Fichiers.pile(this, cle).lastModified() > auto.lastModified() + 2000
     private var disposee = ""
     private fun disposer() { val d = disposition(); if (disposee != d) { disposee = d; jeu?.updateVariables(Variable(if (console.trois) "citra_layout_option" else "melonds_screen_layout1", d)) } }
 
@@ -338,7 +351,12 @@ class JeuActivity : Activity(), LifecycleOwner {
     private fun ecrirePile() {
         val v = jeu ?: return
         if (!pret) return
-        val p = v.serializeSRAM()
+        val p = if (console == Console.PSP) {
+            // Un jeu écrit ses sauvegardes en plusieurs fichiers : on attend qu'il ait fini.
+            val carte = CartePSP.carte(this, cle)
+            if (System.currentTimeMillis() - CartePSP.date(carte) < 2500 && auPremierPlan && !isFinishing && !occupe && menu == null) return
+            CartePSP.emballer(carte)
+        } else v.serializeSRAM()
         if (p.isEmpty() || dernierePile?.contentEquals(p) == true) return
         Fichiers.ecrire(Fichiers.pile(this, cle), p)
         dernierePile = p
@@ -349,14 +367,14 @@ class JeuActivity : Activity(), LifecycleOwner {
         if (!pret) return
         runCatching {
             ecrirePile()
-            if (!console.trois) v.serializeState().takeIf { it.isNotEmpty() }?.let { Fichiers.ecrire(Fichiers.etat(this, cle, 0), it) }
+            if (!console.trois && (console != Console.PSP || (menu == null && !occupe && !isFinishing))) v.serializeState().takeIf { it.isNotEmpty() }?.let { Fichiers.ecrire(Fichiers.etat(this, cle, 0), it) }
             Log.i(TAG, "SAUVE $cle")
             Nuage.programmer(this)
         }.onFailure { Log.e(TAG, "sauvegarde", it) }
     }
 
     private fun sauver(n: Int) {
-        if (console.trois) { if (pret) enJeu("Sauvegarde…") { v ->
+        if (console.graphique) { if (pret) enJeu("Sauvegarde…") { v ->
             val ok = withContext(Dispatchers.IO) { runCatching { v.serializeState().takeIf { it.isNotEmpty() }?.also { Fichiers.ecrire(Fichiers.etat(this@JeuActivity, cle, n), it) } != null }.getOrDefault(false) }
             dire(if (ok) "Partie sauvegardée ($n)" else "Sauvegarde impossible")
         }; return }
@@ -368,7 +386,7 @@ class JeuActivity : Activity(), LifecycleOwner {
 
     private fun charger(n: Int) {
         val f = Fichiers.etat(this, cle, n)
-        if (console.trois) { if (pret) enJeu("Chargement…") { v ->
+        if (console.graphique) { if (pret) enJeu("Chargement…") { v ->
             val ok = withContext(Dispatchers.IO) { runCatching { f.exists() && v.unserializeState(f.readBytes()) }.getOrDefault(false) }
             dire(if (ok) "Partie chargée ($n)" else "Chargement impossible")
         }; return }
@@ -525,8 +543,8 @@ class JeuActivity : Activity(), LifecycleOwner {
                 if (y < -seuil) add(KeyEvent.KEYCODE_DPAD_UP); if (y > seuil) add(KeyEvent.KEYCODE_DPAD_DOWN)
             }
         }
-        if (console.trois) {
-            // Le stick de la manette est celui de la 3DS, l'autre son petit stick ; la croix reste la croix.
+        if (console.stick) {
+            // Le stick de la manette est celui de la console, l'autre le petit stick de la 3DS ; la croix reste la croix.
             fun axe(a: Int) = e.getAxisValue(a).let { if (kotlin.math.abs(it) < 0.12f) 0f else it }
             jeu?.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT, axe(MotionEvent.AXIS_X), axe(MotionEvent.AXIS_Y))
             jeu?.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, axe(MotionEvent.AXIS_Z), axe(MotionEvent.AXIS_RZ))
@@ -534,7 +552,7 @@ class JeuActivity : Activity(), LifecycleOwner {
         val croix = directions(MotionEvent.AXIS_HAT_X, MotionEvent.AXIS_HAT_Y, 0.5f)
         val stick = directions(MotionEvent.AXIS_X, MotionEvent.AXIS_Y, 0.45f)
         if (croix.isNotEmpty() || stick.isNotEmpty()) utiliserManette(true)
-        tenir(-10, croix); if (!console.trois) tenir(-11, stick)
+        tenir(-10, croix); if (!console.stick) tenir(-11, stick)
         val d = maxOf(e.getAxisValue(MotionEvent.AXIS_RTRIGGER), e.getAxisValue(MotionEvent.AXIS_GAS)) > 0.5f
         val g = maxOf(e.getAxisValue(MotionEvent.AXIS_LTRIGGER), e.getAxisValue(MotionEvent.AXIS_BRAKE)) > 0.5f
         if (d != gachetteD) { gachetteD = d; if (rapide != d) accelerer(d) }
@@ -560,6 +578,7 @@ class JeuActivity : Activity(), LifecycleOwner {
         Console.SNES -> arrayOf(Variable("snes9x_aspect", "4:3"))
         Console.N3DS -> reglages3ds()
         Console.NDS -> reglagesDS()
+        Console.PSP -> reglagesPSP()
         else -> emptyArray()
     }
 
@@ -595,14 +614,15 @@ class JeuActivity : Activity(), LifecycleOwner {
         if (console.trois) {
             col.addView(choix("Finesse de l'image", listOf("x1", "x2", "x3", "x4"), prefs.getInt("finesse3ds", 1)) { prefs.edit().putInt("finesse3ds", it).apply(); jeu?.updateVariables(Variable("citra_resolution_factor", (it + 1).toString())) }, ligne())
         }
+        if (console == Console.PSP) col.addView(choix("Finesse de l'image", listOf("x1", "x2", "x3", "x4"), prefs.getInt("finessePSP", 1)) { prefs.edit().putInt("finessePSP", it).apply(); jeu?.updateVariables(Variable("ppsspp_internal_resolution", FINESSE_PSP[it])) }, ligne())
         if (console == Console.NDS) col.addView(choix("Accélérateur (au prochain lancement)", listOf("Non", "Oui"), if (prefs.getBoolean("jitDS", false)) 1 else 0) { prefs.edit().putBoolean("jitDS", it == 1).apply() }, ligne())
         if (console.deux) col.addView(choix("Téléphone couché", listOf("Un grand écran", "Côte à côte"), prefs.getInt("ecrans", 0)) { prefs.edit().putInt("ecrans", it).apply(); manette.ratioCouche = ratioCouche(); placer() }, ligne())
         col.addView(choix("Vibration des boutons", listOf("Non", "Oui"), if (manette.vibrer) 1 else 0) { manette.vibrer = it == 1; prefs.edit().putBoolean("vibrer", it == 1).apply() }, ligne())
-        col.addView(choix(if (console.six) "Manette : inverser les boutons" else if (console == Console.SMS) "Manette : inverser 1 et 2" else if (console.losange) "Manette : inverser A/B et X/Y" else "Manette : inverser A et B", listOf("Non", "Oui"), if (prefs.getBoolean("inverser", false)) 1 else 0) { prefs.edit().putBoolean("inverser", it == 1).apply() }, ligne())
+        col.addView(choix(if (console.six) "Manette : inverser les boutons" else if (console == Console.SMS) "Manette : inverser 1 et 2" else if (console == Console.PSP) "Manette : inverser les boutons" else if (console.losange) "Manette : inverser A/B et X/Y" else "Manette : inverser A et B", listOf("Non", "Oui"), if (prefs.getBoolean("inverser", false)) 1 else 0) { prefs.edit().putBoolean("inverser", it == 1).apply() }, ligne())
         col.addView(texte("Sur une manette : R2 accélère, L2 ouvre ce menu", gras, 12.5f).apply { setTextColor(GRIS); setPadding(px(4), px(10), 0, px(8)) })
         var sur = false
         lateinit var recommencer: TextView
-        recommencer = bouton("Recommencer le jeu") { if (!sur) { sur = true; recommencer.text = "Touche encore pour confirmer" } else { if (console.trois) enJeu("Redémarrage…") { v -> withContext(Dispatchers.IO) { v.reset() } } else { jeu?.reset(); fermerMenu() } } }
+        recommencer = bouton("Recommencer le jeu") { if (!sur) { sur = true; recommencer.text = "Touche encore pour confirmer" } else { if (console.graphique) enJeu("Redémarrage…") { v -> withContext(Dispatchers.IO) { v.reset() } } else { jeu?.reset(); fermerMenu() } } }
         col.addView(recommencer, ligne())
         val garde = Fichiers.telecharge(this, cle, console).length()
         if (garde > 50L shl 20) {
@@ -671,6 +691,7 @@ class JeuActivity : Activity(), LifecycleOwner {
     companion object {
         private const val TAG = "KoalaRetro"
         private fun java.io.InputStream.readNBytes2(n: Int): ByteArray { val b = ByteArray(n); var p = 0; while (p < n) { val r = read(b, p, n - p); if (r < 0) break; p += r }; return b.copyOf(p) }
+        private val FINESSE_PSP = listOf("480x272", "960x544", "1440x816", "1920x1088")
         private val CASES = listOf("1er objet", "1re Ball", "Magasin", "Prochain Pokémon")
         private const val NINTENDO = 0x057e
         const val GRIS = 0xFFD5DCFF.toInt()

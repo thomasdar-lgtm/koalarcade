@@ -16,15 +16,23 @@ enum class Console(val id: String, val moteur: String, val largeur: Int, val hau
     MD("md", "libgenesis_plus_gx_libretro_android.so", 64, 49, false, "Sega_-_Mega_Drive_-_Genesis"),
     SMS("sms", "libgenesis_plus_gx_libretro_android.so", 32, 21, false, "Sega_-_Master_System_-_Mark_III"),
     N3DS("3ds", "libazahar_libretro_android.so", 5, 6, true, "Nintendo_-_Nintendo_3DS"),
-    NDS("nds", "libmelonds_libretro_android.so", 2, 3, true, "Nintendo_-_Nintendo_DS");
+    NDS("nds", "libmelonds_libretro_android.so", 2, 3, true, "Nintendo_-_Nintendo_DS"),
+    PSP("psp", "libppsspp_libretro_android.so", 30, 17, true, "Sony_-_PlayStation_Portable");
 
     /** Nintendo 3DS : deux écrans dont un tactile, un stick, des jeux très lourds et un moteur qui range lui-même ses sauvegardes. */
     val trois get() = this == N3DS
     /** Consoles à deux écrans dont un tactile. */
     val deux get() = this == N3DS || this == NDS
 
+    /** Jeux de centaines de mégaoctets : reconnus à leur nom, copiés une seule fois. */
+    val gros get() = deux || this == PSP
+    /** Consoles avec un stick. */
+    val stick get() = trois || this == PSP
+    /** Moteurs qui dessinent avec la carte graphique : leurs états ne se font que pendant que le jeu tourne. */
+    val graphique get() = trois || this == PSP
+
     /** Quatre boutons en losange (A, B, X, Y) au lieu de deux. */
-    val losange get() = this == SNES || deux
+    val losange get() = this == SNES || gros
 
     /** Six boutons : A B C en bas (Y, B et A pour le moteur), X Y Z au-dessus (L, X et R). */
     val six get() = this == MD
@@ -34,7 +42,7 @@ enum class Console(val id: String, val moteur: String, val largeur: Int, val hau
 
     companion object {
         fun parId(id: String?) = entries.firstOrNull { it.id == id }
-        fun parFichier(nom: String) = when (val e = nom.substringAfterLast('.', "").lowercase()) { "sfc", "smc" -> SNES; "nes" -> NES; "gen", "smd", "bin" -> MD; "cci", "cxi", "zcci", "zcxi", "3dsx", "z3dsx" -> N3DS; "snes" -> null; else -> parId(e) }
+        fun parFichier(nom: String) = when (val e = nom.substringAfterLast('.', "").lowercase()) { "sfc", "smc" -> SNES; "nes" -> NES; "gen", "smd", "bin" -> MD; "cci", "cxi", "zcci", "zcxi", "3dsx", "z3dsx" -> N3DS; "iso", "cso", "pbp" -> PSP; "snes" -> null; else -> parId(e) }
     }
 }
 
@@ -43,6 +51,8 @@ object Fichiers {
     /** Début des clés des jeux 3DS : leurs états, trop lourds, ne partent pas dans les sauvegardes partagées. */
     const val CLE_3DS = "T"
     const val CLE_DS = "S"
+    const val CLE_PSP = "U"
+    private fun lourde(cle: String) = cle.startsWith(CLE_3DS) || cle.startsWith(CLE_DS) || cle.startsWith(CLE_PSP)
     /** Mémoire de la 3DS (sauvegardes des jeux, données système). */
     fun console3ds(c: Context) = dossier(c.noBackupFilesDir, "retro/3ds")
 
@@ -65,10 +75,10 @@ object Fichiers {
     }
 
     fun pile(c: Context, cle: String) = File(dossier(c.filesDir, "retro/saves"), "$cle.srm")
-    fun etat(c: Context, cle: String, n: Int) = File(dossier(c.noBackupFilesDir, if (cle.startsWith(CLE_3DS) || cle.startsWith(CLE_DS)) "retro/states3ds" else "retro/states"), if (n == 0) "$cle.auto" else "$cle.$n")
+    fun etat(c: Context, cle: String, n: Int) = File(dossier(c.noBackupFilesDir, if (lourde(cle)) "retro/states3ds" else "retro/states"), if (n == 0) "$cle.auto" else "$cle.$n")
 
-    /** Tout ce qui fait une partie : sauvegarde du jeu, reprise automatique et trois emplacements (trop lourds sur DS : seule la sauvegarde du jeu est partagée). */
-    fun partie(c: Context, cle: String) = if (cle.startsWith(CLE_DS)) mapOf("pile" to pile(c, cle)) else mapOf("pile" to pile(c, cle), "auto" to etat(c, cle, 0), "1" to etat(c, cle, 1), "2" to etat(c, cle, 2), "3" to etat(c, cle, 3))
+    /** Tout ce qui fait une partie : sauvegarde du jeu, reprise automatique et trois emplacements (trop lourds sur DS et PSP : seule la sauvegarde du jeu est partagée). */
+    fun partie(c: Context, cle: String) = if (cle.startsWith(CLE_DS) || cle.startsWith(CLE_PSP)) mapOf("pile" to pile(c, cle)) else mapOf("pile" to pile(c, cle), "auto" to etat(c, cle, 0), "1" to etat(c, cle, 1), "2" to etat(c, cle, 2), "3" to etat(c, cle, 3))
     fun parties(c: Context): Set<String> = listOf(pile(c, "x"), etat(c, "x", 0)).flatMap { it.parentFile?.list()?.toList() ?: emptyList() }
         .filter { !it.endsWith(".tmp") }.map { it.substringBefore('.') }.toSet()
 

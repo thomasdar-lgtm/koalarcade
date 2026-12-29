@@ -30,7 +30,7 @@ jobs:
         run: |
           CORES=https://raw.githubusercontent.com/Swordfish90/LemuroidCores/88369275e5dd705603cbe3df29cb659fe966ebb2
           D=android/app/src/main/jniLibs/x86_64; mkdir -p $D roms
-          for m in mgba gambatte fceumm snes9x genesis_plus_gx melonds; do curl --retry 6 --retry-all-errors --retry-delay 5 -fsSL -o $D/lib${m}_libretro_android.so $CORES/lemuroid_core_$m/src/main/jniLibs/x86_64/lib${m}_libretro_android.so; done
+          for m in mgba gambatte fceumm snes9x genesis_plus_gx melonds ppsspp; do curl --retry 6 --retry-all-errors --retry-delay 5 -fsSL -o $D/lib${m}_libretro_android.so $CORES/lemuroid_core_$m/src/main/jniLibs/x86_64/lib${m}_libretro_android.so; done
           git clone -q --depth 1 -b moteur-3ds-fini https://github.com/${{ github.repository }}.git moteur3ds; cp moteur3ds/libazahar_libretro_android.so $D/
           (cd android && gradle assembleRelease -Pabi=x86_64 -Paccueil=http://localhost:8000/ -Psynchro=http://localhost:8001 --no-daemon 2>&1 | tail -5)
           cp android/app/build/outputs/apk/release/app-release.apk app.apk
@@ -42,7 +42,7 @@ jobs:
           curl --retry 6 --retry-all-errors -fsSL -o roms/Thwaite.nes https://github.com/pinobatch/thwaite-nes/releases/download/v0.04/thwaite.nes
           curl --retry 6 --retry-all-errors -fsSL -o roms/ucity.gbc https://github.com/AntonioND/ucity/releases/download/v1.3/ucity.gbc
           curl --retry 6 --retry-all-errors -fsSL -o roms/ctrltest.sfc https://raw.githubusercontent.com/bbbradsmith/SNES_stuff/HEAD/ctrltest/ctrltest.sfc
-          python3 android/essai/roms_sega.py roms; cp android/essai/KoalaCodes.gba roms/; cp moteur3ds/KoalaTroisDS.3dsx roms/; cp android/essai/KoalaCartouche.nds roms/; python3 -c "d=bytearray(200000);d[0x100:0x104]=b'NCSD';d[0x120]=0x20;d[0x4100:0x4104]=b'NCCH';open('roms/Jeu verrouille.3ds','wb').write(d)"; echo '# un texte' > roms/lisezmoi.md
+          python3 android/essai/roms_sega.py roms; cp android/essai/KoalaCodes.gba roms/; cp moteur3ds/KoalaTroisDS.3dsx roms/; cp android/essai/KoalaCartouche.nds android/essai/KoalaPSP.iso roms/; python3 -c "d=bytearray(200000);d[0x100:0x104]=b'NCSD';d[0x120]=0x20;d[0x4100:0x4104]=b'NCCH';open('roms/Jeu verrouille.3ds','wb').write(d)"; echo '# un texte' > roms/lisezmoi.md
           # Faux Drive : le dossier « Roms » d'un autre émulateur, avec « Jeux Rétro » et « Doublons » au milieu
           R="android/nuage/src/main/assets/drive/Roms"; mkdir -p "$R/nand/a/b" "$R/sdmc" "$R/config" "$R/Doublons/NES" "$R/Jeux Rétro/"{"Game Boy","Game Boy Color","Game Boy Advance",NES,"Super Nintendo","Mega Drive"}
           echo x > "$R/config/a.ini"; echo x > "$R/nand/a/b/c.bin"; echo x > "$R/sdmc/d.bin"; echo x > "$R/Jeux Rétro/Mega Drive/Sonique.md"
@@ -52,8 +52,8 @@ jobs:
           ls -la roms app.apk nuage.apk
 
       - name: Essai court ?
-        if: contains(github.event.head_commit.message, '[3ds]') || contains(github.event.head_commit.message, '[nes]') || contains(github.event.head_commit.message, '[nds]') || contains(github.event.head_commit.message, '[suite]')
-        run: python3 android/essai/court.py ${{ contains(github.event.head_commit.message, '[suite]') && 'suite' || contains(github.event.head_commit.message, '[nes]') && 'nes' || contains(github.event.head_commit.message, '[nds]') && 'nds' || '3ds' }}; python3 -m py_compile android/essai/essai.py; wc -l android/essai/essai.py
+        if: contains(github.event.head_commit.message, '[3ds]') || contains(github.event.head_commit.message, '[nes]') || contains(github.event.head_commit.message, '[nds]') || contains(github.event.head_commit.message, '[suite]') || contains(github.event.head_commit.message, '[psp]')
+        run: python3 android/essai/court.py ${{ contains(github.event.head_commit.message, '[psp]') && 'psp' || contains(github.event.head_commit.message, '[suite]') && 'suite' || contains(github.event.head_commit.message, '[nes]') && 'nes' || contains(github.event.head_commit.message, '[nds]') && 'nds' || '3ds' }}; python3 -m py_compile android/essai/essai.py; wc -l android/essai/essai.py
 
       - name: KVM
         run: |

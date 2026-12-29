@@ -135,7 +135,7 @@ def lancer(nom, m, encore=True):
     presente()
     tape('^Chercher un jeu$'); time.sleep(1); sh('input text ' + m); time.sleep(2); sh('input keyevent KEYCODE_ESCAPE')
     adb('logcat', '-c'); time.sleep(1); photo('cherche-' + nom); touche = toucheJeu(m)
-    ok = touche and bool(log('PRET (\\w+) reprise=false', 60 if '3ds' in nom else 25))
+    ok = touche and bool(log('PRET (\\w+) reprise=false', 60 if '3ds' in nom or 'psp' in nom else 25))
     if not ok and encore and 'com.koala.arcade' not in sh('dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity"') and not adb('logcat', '-d', '-b', 'crash').count('com.koala.arcade'): return lancer(nom, m, False)
     verif(nom + ' démarre', ok)
     if not ok: open(f'{OUT}/echec-{nom}.txt', 'w').write(adb('logcat', '-d', '-b', 'crash') + '\n=====\n' + '\n'.join(l for l in adb('logcat', '-d').split('\n') if not re.search('Phenotype|NamespaceManager|gms|SearchService', l))[-400000:])
@@ -178,7 +178,7 @@ def pres(a, b): return all(abs(x - y) < 28 for x, y in zip(a, b))
 def tenu(x, y, x2, y2, ms=5000):
     import threading
     th = threading.Thread(target=lambda: sh(f'input swipe {x} {y} {x2} {y2} {ms}')); th.start(); return th
-def essai3ds(nom, haut, bas, stick=True):
+def essai3ds(nom, haut, bas, stick=True, stylet=True):
     """haut et bas : où se trouvent les deux écrans dans l'image (gauche, haut, droite, bas, de 0 à 1)"""
     B, st, ray, (g, t, d, b) = ecran3ds(); W, H = d - g, b - t
     P = lambda z, u, v: (int(g + W * (z[0] + (z[2] - z[0]) * u)), int(t + H * (z[1] + (z[3] - z[1]) * v)))
@@ -188,7 +188,7 @@ def essai3ds(nom, haut, bas, stick=True):
     if stick:
      for l, dx, dy, voulu in (('droite', 1, 0, (160, 80, 0)), ('gauche', -1, 0, (0, 80, 160)), ('haut', 0, -1, (160, 0, 80)), ('bas', 0, 1, (80, 160, 80))):
         th = tenu(*st, int(st[0] + dx * ray * 2), int(st[1] + dy * ray * 2), 4000); time.sleep(3.6); c = pixels(mh)[0]; photo(f'{nom}-stick-{l}'); th.join(); time.sleep(.6); print(nom, 'stick', l, c); verif(f'{nom} stick {l}', pres(c, voulu))
-    for u, v in ((.25, .3), (.8, .75)):
+    for u, v in ((.25, .3), (.8, .75)) if stylet else ():
         q = P(bas, u, v); autre = P(bas, 1 - u, 1 - v); th = tenu(*q, *q); time.sleep(2.2); c, a = pixels(q, autre); photo(f'{nom}-stylet'); th.join(); time.sleep(.6); print(nom, 'stylet', c, a); verif(f'{nom} stylet {u}', min(c) > 200 and a[0] < 60)
 DEBOUT = ((0, 0, 1, .5), (.1, .5, .9, 1))
 if lancer('3ds', 'KoalaTroisDS'):
@@ -208,6 +208,24 @@ tape('^Chercher un jeu$'); time.sleep(1); sh('input text verrouille'); time.slee
 for nd in re.findall(r'<node [^>]*class="android.widget.Button"[^>]*>', x):
     if 'verrouille' in nd: q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); sh(f'input tap {(q[0]+q[2])//2} {(q[1]+q[3])//2}'); break
 verif('3ds : jeu chiffré expliqué', bool(log(r'ECHEC (Ce jeu 3DS est encore chiffré.*)', 20))); time.sleep(3); tape('^Chercher un jeu$'); time.sleep(1)
+
+# PlayStation Portable : même jeu de couleurs, depuis une image de disque, avec une sauvegarde sur la carte mémoire
+if lancer('psp', 'KoalaPSP'):
+    PSP = ((0, 0, 1, .5), (0, .5, 1, 1)); psp = lambda: (lambda g, t, d, b: pixels(((g + d) // 2, t + (b - t) // 4), ((g + d) // 2, t + (b - t) * 3 // 4)))(*ecran3ds()[3])
+    print('psp au lancement', psp()); verif('psp premier lancement', psp()[1][2] < 60); essai3ds('psp', *PSP, True, False)
+    sh('wm user-rotation lock 1'); time.sleep(6); photo('psp-paysage'); essai3ds('psp-couche', *PSP, True, False); sh('wm user-rotation lock 0'); time.sleep(5)
+    sh('input keyevent KEYCODE_BACK'); time.sleep(1); photo('psp-menu'); tape("^Finesse de l'image"); time.sleep(1); sh('input keyevent KEYCODE_BACK'); time.sleep(3); print('psp plus fin', psp()); verif('psp : finesse changée en jeu', pres(psp()[0], (40, 40, 40))); photo('psp-finesse')
+    sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Sauver$'); time.sleep(6); photo('psp-sauve'); print(adb('logcat', '-d', '-s', 'KoalaRetro')[-600:]); verif('psp : vivant après sauver', actif() and pres(psp()[0], (40, 40, 40)))
+    sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Charger$'); time.sleep(6); verif('psp : vivant après charger', actif() and pres(psp()[0], (40, 40, 40)))
+    sh('input keyevent KEYCODE_HOME'); time.sleep(4); sh('am start -n com.koala.arcade/.MainActivity'); time.sleep(5); print('psp retour', psp()); verif("psp : revient de l'arrière-plan", actif() and pres(psp()[0], (40, 40, 40)))
+    th = tenu(*ecran3ds()[0][97], *ecran3ds()[0][97]); time.sleep(2.2); verif('psp : boutons encore vivants au retour', pres(psp()[0], (220, 0, 0))); th.join()
+    sh('input keyevent KEYCODE_BACK'); time.sleep(1); adb('logcat', '-c'); tape('^Quitter$'); g2 = log(r'SAUVE (\w+ taille=\d+)', 30); print('PSP', g2); verif('psp : état gardé en quittant', bool(g2)); time.sleep(4)
+    adb('logcat', '-c'); toucheJeu('KoalaPSP'); verif('psp : reprise', bool(log(r'PRET (\w+) reprise=true', 60))); time.sleep(3); photo('psp-reprise'); print('psp reprise', psp()); verif('psp : image après reprise', pres(psp()[0], (40, 40, 40)))
+    sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Recommencer le jeu$'); time.sleep(1); tape('Touche encore'); time.sleep(9); photo('psp-recommence'); print('psp recommencé', psp()); verif('psp : la sauvegarde du jeu a survécu', psp()[1][2] > 80)
+    # Comme sur un second appareil : seule la pile est là, ni carte mémoire ni reprise
+    sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Quitter$'); time.sleep(5); D = '/data/data/com.koala.arcade'; print(sh(f'su 0 sh -c "ls -la {D}/files/retro/saves; find {D}/no_backup/retro/psp/cartes -type f; ls -la {D}/no_backup/retro/states3ds"'))
+    sh(f'su 0 sh -c "rm -r {D}/no_backup/retro/psp/cartes; rm {D}/no_backup/retro/states3ds/U*"'); adb('logcat', '-c'); toucheJeu('KoalaPSP'); verif('psp : départ sans reprise', bool(log(r'PRET (\w+) reprise=false', 60))); time.sleep(6); print('psp pile seule', psp()); verif('psp : sauvegarde relue seule', psp()[1][2] > 80)
+quitter(); time.sleep(3)
 
 # Nintendo DS : même jeu de couleurs, avec une vraie mémoire de cartouche
 if lancer('nds', 'KoalaCartouche'):

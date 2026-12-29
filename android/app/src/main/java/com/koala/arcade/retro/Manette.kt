@@ -119,7 +119,7 @@ class Manette(
             }
         }
         coque.set(-dp, -dp, l + dp, h + dp)
-        if (console.deux) return placer3ds(l, h, haut, bas, x0, x1, ::poser)
+        if (console.gros) return placer3ds(l, h, haut, bas, x0, x1, ::poser)
         if (!paysage) {
             val y = maxOf(haut.toFloat(), 14 * s) + 16 * s
             val lj = min(l - 44 * s, h * 0.5f * console.ratio)
@@ -174,12 +174,13 @@ class Manette(
             val lj = min(l - 44 * s, maxOf(reste - 306 * s, reste * 0.42f) * ratio)
             ecran.set((l - lj) / 2, y, (l + lj) / 2, y + lj / ratio)
             cadre.set(ecran.left - 7 * s, ecran.top - 9 * s, ecran.right + 7 * s, ecran.bottom + 39 * s)
-            val zh = cadre.bottom; val z = h - bas - zh
+            // Sur PSP, l'image est bien moins haute : les commandes restent groupées au milieu de la place libre.
+            val libre = h - bas - cadre.bottom; val z = min(libre, 400 * s); val zh = cadre.bottom + (libre - z) * 0.45f
             k = (z / (306 * s)).coerceIn(0.7f, 1.12f) * 0.94f
             fun v(u: Float) = zh + z * u / 306f
             poser(KeyEvent.KEYCODE_BUTTON_L1, x0 + 58 * s, v(27f), 88f, 42f, 0.92f); poser(KeyEvent.KEYCODE_BUTTON_R1, x1 - 58 * s, v(27f), 88f, 42f, 0.92f)
             poser(MENU, l / 2f - 27 * s, v(27f), 46f, 42f, 0.92f); poser(RAPIDE, l / 2f + 27 * s, v(27f), 46f, 42f, 0.92f)
-            if (console.trois) { rond(puits, x0 + 84 * s, v(108f), 50 * s * k); rond(croix, x0 + 84 * s, v(219f), 56 * s * k) }
+            if (console.stick) { rond(puits, x0 + 84 * s, v(108f), 50 * s * k); rond(croix, x0 + 84 * s, v(219f), 56 * s * k) }
             else rond(croix, x0 + 90 * s, v(156f), 74 * s * k)
             losange(x1 - 98 * s, v(150f))
             poser(KeyEvent.KEYCODE_BUTTON_SELECT, x1 - 142 * s, v(268f), 88f, 34f, 0.88f); poser(KeyEvent.KEYCODE_BUTTON_START, x1 - 56 * s, v(268f), 88f, 34f, 0.88f)
@@ -193,7 +194,7 @@ class Manette(
             fun v(u: Float) = b + u * e * s
             poser(KeyEvent.KEYCODE_BUTTON_L1, x0 + 48 * s, v(30f), 88f, 42f, 0.84f * e); poser(KeyEvent.KEYCODE_BUTTON_R1, x1 - 48 * s, v(30f), 88f, 42f, 0.84f * e)
             poser(MENU, x0 + 115 * s, v(30f), 46f, 42f, 0.84f * e); poser(RAPIDE, x1 - 115 * s, v(30f), 46f, 42f, 0.84f * e)
-            if (console.trois) { rond(puits, x0 + 76 * s, v(110f), 52 * s * k); rond(croix, x0 + 76 * s, v(236f), 74 * s * k) }
+            if (console.stick) { rond(puits, x0 + 76 * s, v(110f), 52 * s * k); rond(croix, x0 + 76 * s, v(236f), 74 * s * k) }
             else rond(croix, x0 + 77 * s, v(170f), 80 * s * k)
             losange(x1 - 77 * s, v(160f))
             poser(KeyEvent.KEYCODE_BUTTON_SELECT, x1 - 114 * s, v(296f), 88f, 34f, 0.8f * e); poser(KeyEvent.KEYCODE_BUTTON_START, x1 - 40 * s, v(296f), 88f, 34f, 0.8f * e)
@@ -204,7 +205,7 @@ class Manette(
     private fun finir(): RectF {
         trou.rewind(); trou.addRoundRect(ecran, 6 * s, 6 * s, Path.Direction.CW)
         lumiere = null
-        android.util.Log.d("KoalaRetro", "BOUTONS " + boutons.joinToString(" ") { "${it.code}=${it.zone.centerX().toInt()},${it.zone.centerY().toInt()}" } + " droite=${(croix.right - croix.width() / 6).toInt()},${croix.centerY().toInt()} gauche=${(croix.left + croix.width() / 6).toInt()},${croix.centerY().toInt()}" + if (console.deux) " stick=${puits.centerX().toInt()},${puits.centerY().toInt()} rayon=${(puits.width() / 2).toInt()} ecran=${ecran.left.toInt()},${ecran.top.toInt()},${ecran.right.toInt()},${ecran.bottom.toInt()}" else "")
+        android.util.Log.d("KoalaRetro", "BOUTONS " + boutons.joinToString(" ") { "${it.code}=${it.zone.centerX().toInt()},${it.zone.centerY().toInt()}" } + " droite=${(croix.right - croix.width() / 6).toInt()},${croix.centerY().toInt()} gauche=${(croix.left + croix.width() / 6).toInt()},${croix.centerY().toInt()}" + if (console.gros) " stick=${puits.centerX().toInt()},${puits.centerY().toInt()} rayon=${(puits.width() / 2).toInt()} ecran=${ecran.left.toInt()},${ecran.top.toInt()},${ecran.right.toInt()},${ecran.bottom.toInt()}" else "")
         tout()
         return ecran
     }
@@ -242,7 +243,7 @@ class Manette(
         val fini = e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL
         val leve = if (e.actionMasked == MotionEvent.ACTION_POINTER_UP) e.actionIndex else -1
         val neufs = HashSet<Int>()
-        if (console.deux) analogique(e, fini, leve)
+        if (console.gros) analogique(e, fini, leve)
         if (!fini) for (i in 0 until e.pointerCount) if (i != leve && e.getPointerId(i).let { it != doigtStick && it != doigtEcran }) neufs += sous(e.getX(i), e.getY(i))
         // Menu et vitesse : seulement sur un vrai appui, pas en glissant dessus.
         if (e.actionMasked == MotionEvent.ACTION_DOWN || e.actionMasked == MotionEvent.ACTION_POINTER_DOWN) {
@@ -256,7 +257,7 @@ class Manette(
     private fun analogique(e: MotionEvent, fini: Boolean, leve: Int) {
         if (e.actionMasked == MotionEvent.ACTION_DOWN || e.actionMasked == MotionEvent.ACTION_POINTER_DOWN) {
             val i = e.actionIndex; val x = e.getX(i); val y = e.getY(i)
-            if (console.trois && doigtStick < 0 && hypot(x - puits.centerX(), y - puits.centerY()) < puits.width() / 2 + 8 * dp) { doigtStick = e.getPointerId(i); if (vibrer) coup() }
+            if (console.stick && doigtStick < 0 && hypot(x - puits.centerX(), y - puits.centerY()) < puits.width() / 2 + 8 * dp) { doigtStick = e.getPointerId(i); if (vibrer) coup() }
             else if (doigtEcran < 0 && tactile(x, y)) doigtEcran = e.getPointerId(i)
         }
         val parti = if (leve >= 0) e.getPointerId(leve) else -1
@@ -278,6 +279,7 @@ class Manette(
 
     /** Seul l'écran du bas est tactile ; ailleurs, le moteur croirait à un appui au dernier endroit touché. */
     private fun tactile(x: Float, y: Float): Boolean {
+        if (!console.deux) return false
         val u = (x - ecran.left) / ecran.width(); val v = (y - ecran.top) / ecran.height()
         if (console == Console.NDS) return if (!paysage) u in 0f..1f && v in 0.5f..1f else if (ratioCouche > 2.5f) u in 0.5f..1f && v in 0f..1f else u in 2f / 3..1f && v in 0.5f..1f
         return if (!paysage) u in 0.1f..0.9f && v in 0.5f..1f
@@ -288,7 +290,7 @@ class Manette(
     private fun pousser(x: Float, y: Float) { if (pousse.x != x || pousse.y != y) { pousse.set(x, y); stick(x, y); touches.invalidate() } }
 
     fun relacher() {
-        if (console.deux) { if (doigtStick >= 0) pousser(0f, 0f); if (doigtEcran >= 0) stylet(-1f, -1f); doigtStick = -1; doigtEcran = -1 }
+        if (console.gros) { if (doigtStick >= 0) pousser(0f, 0f); if (doigtEcran >= 0) stylet(-1f, -1f); doigtStick = -1; doigtEcran = -1 }
         changer(emptySet())
     }
 
@@ -336,8 +338,8 @@ class Manette(
         val v = (if (KeyEvent.KEYCODE_DPAD_UP in appuyes) 1 else 0) - (if (KeyEvent.KEYCODE_DPAD_DOWN in appuyes) 1 else 0)
         val g = (if (KeyEvent.KEYCODE_DPAD_RIGHT in appuyes) 1 else 0) - (if (KeyEvent.KEYCODE_DPAD_LEFT in appuyes) 1 else 0)
         val sens = arrayOf(arrayOf("bg", "b", "bd"), arrayOf("g", "n", "d"), arrayOf("hg", "h", "hd"))[v + 1][g + 1]
-        piece(cv, "croix_$sens", croix.centerX(), croix.centerY(), if (console.deux) croix.width() / (148 * s) else k)
-        if (console.trois) {
+        piece(cv, "croix_$sens", croix.centerX(), croix.centerY(), if (console.gros) croix.width() / (148 * s) else k)
+        if (console.stick) {
             val e = puits.width() / (120 * s)
             piece(cv, "puits", puits.centerX(), puits.centerY(), e)
             piece(cv, "molette", puits.centerX() + pousse.x * 17 * s * e, puits.centerY() + (pousse.y * 17 - 2) * s * e, e)
@@ -447,6 +449,7 @@ class Coque(val nom: String, clair: Long, corps: Long, bas: Long, sombre: Long, 
             Console.SNES -> Coque("Koala 16", 0xFFE9E7F5, 0xFFB9B6CC, 0xFF8F8CA6, 0xFF55526E, 0xFF23213A, 0xFFFFFFFF, 0xFFE0243A, 0xFF7E0F1C, 0xFFFFFFFF)
             Console.MD -> Coque("Koala Méga", 0xFF6A6C7A, 0xFF33343F, 0xFF1C1D25, 0xFF3A3B48, 0xFF08080D, 0xFFB9BCCB, 0xFFE0243A, 0xFF7E0F1C, 0xFFFFFFFF)
             Console.NDS -> Coque("Koala Duo", 0xFFA8F0C6, 0xFF2A9D5C, 0xFF1C7443, 0xFF176038, 0xFF062215, 0xFFD6FFE6, 0xFFE0243A, 0xFF7E0F1C, 0xFFFFFFFF)
+            Console.PSP -> Coque("Koala Pocket", 0xFFFFC49C, 0xFFDC4E06, 0xFFA63A02, 0xFF8A3003, 0xFF331202, 0xFFFFE2CF, 0xFFE0243A, 0xFF7E0F1C, 0xFFFFFFFF)
             Console.N3DS -> Coque("Koala 3D", 0xFFFF9CC0, 0xFFD4145A, 0xFFA00C42, 0xFF8C0E3C, 0xFF33041A, 0xFFFFD3E2, 0xFFE0243A, 0xFF7E0F1C, 0xFFFFFFFF)
             Console.SMS -> Coque("Koala Master", 0xFF8FC0FF, 0xFF2C72D8, 0xFF1A4FA6, 0xFF123C86, 0xFF041536, 0xFFC5DDFF, 0xFFE3182B, 0xFF7E0F1C, 0xFFFFFFFF)
         }
