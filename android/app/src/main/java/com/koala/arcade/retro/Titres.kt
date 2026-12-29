@@ -118,7 +118,7 @@ class Titres(lignes: Sequence<String>, private val voisin: Titres? = null, priva
 
     companion object {
         private val REGIONS = listOf("France", "Europe", "World", "USA")
-        private val EXTRAS = listOf("(Beta", "(Proto", "(Demo", "(Sample", "(Pirate", "(Unl", "Virtual Console", "Hack", "Collection)", "Mini)")
+        private val EXTRAS = listOf("(Beta", "(Proto", "(Demo", "Demo)", "(Kiosk", "Broadcast)", "(Sample", "(Pirate", "(Unl", "Virtual Console", "Hack", "Collection)", "Mini)")
         private val BALISES = Regex("""\s*[(\[][^)\]]*[)\]]""")
         private val ACCENTS = Regex("""\p{M}+""")
         private val AUTRES = Regex("""[^a-z0-9]+""")
