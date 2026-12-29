@@ -11,6 +11,7 @@
 - Moteurs déjà compilés (sauf Azahar), repris de https://github.com/Swordfish90/LemuroidCores (révision 8836927)
 - Noms des jeux : base de https://github.com/Swordfish90/Lemuroid (GPL-3.0), d'après libretro-database
 - Codes de triche : https://github.com/libretro/libretro-database (dossier cht, révision a5a2ece, CC BY-SA 4.0), descriptions traduites et codes triés par `outils/codes`
+- Noms français des Pokémon, objets et attaques dans les codes DS : https://github.com/PokeAPI/pokeapi (BSD-3-Clause)
 - Jaquettes téléchargées à la demande depuis https://github.com/libretro-thumbnails
 
 Le code de l'appli Android Koalarcade est donc distribué sous GPL-3.0. Aucun jeu n'est fourni.

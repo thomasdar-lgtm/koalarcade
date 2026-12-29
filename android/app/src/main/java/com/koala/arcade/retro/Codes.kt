@@ -11,14 +11,17 @@ import java.util.zip.CRC32
 import java.util.zip.GZIPInputStream
 
 /**
- * Codes de triche. Ils viennent d'une base publique (fichiers fabriqués par outils/codes) et d'une liste relue pour les Pokémon français.
+ * Codes de triche. Ils viennent d'une base publique (fichiers fabriqués par outils/codes ; ds.py pour la DS) et d'une liste relue pour les Pokémon français.
  * [fichier] ouvre un des fichiers livrés dans assets/retro/codes.
  */
 class Codes(private val console: Console, private val fichier: (String) -> InputStream) {
     /** [avant] : code technique à appliquer avec celui-ci. [attente] : valeurs que la mémoire doit contenir avant de l'appliquer. */
-    data class Code(val nom: String, val code: String, val vo: String = "", val avant: String = "", val attente: String = "")
-    /** [sure] : ces codes sont donnés pour la version exacte du jeu ouvert. */
-    data class Section(val version: String, val sure: Boolean, val codes: List<Code>)
+    data class Code(val nom: String, val code: String, val vo: String = "", val avant: String = "", val attente: String = "", val groupe: String = "") {
+        /** Nom qui se comprend hors de sa rubrique : « Pokémon de départ n° 1 (génération 1) : Bulbizarre ». */
+        val entier get() = if (groupe.isEmpty() || groupe.startsWith("Divers")) nom else "$groupe : $nom"
+    }
+    /** [proche] : même code inscrit et même révision que le jeu ouvert, mais fichier différent de l'officiel. [sure] : ces codes sont donnés pour la version exacte du jeu ouvert. */
+    data class Section(val version: String, val sure: Boolean, val codes: List<Code>, val proche: Boolean = false)
     data class Actif(val nom: String, val code: String, val actif: Boolean, val main: Boolean = false, val avant: String = "", val attente: String = "") {
         fun json(): JSONObject = JSONObject().put("n", nom).put("c", code).put("a", actif).put("m", main).put("p", avant).put("w", attente)
     }
@@ -28,6 +31,7 @@ class Codes(private val console: Console, private val fichier: (String) -> Input
      * [marque] : code inscrit dans les jeux Game Boy Advance (BPEF = Émeraude française), présent aussi dans les versions de fans.
      */
     fun pour(exact: String?, noms: List<String>, marque: String = ""): List<Section> {
+        if (console == Console.NDS) return pourDS(exact, noms, marque)
         val cles = (if (exact != null) listOf(exact) else noms).map(::cle).filter { it.isNotEmpty() }.distinct()
         val version = exact?.let(::version)
         val francais = fichier("francais.txt").bufferedReader().readLines()
@@ -49,25 +53,41 @@ class Codes(private val console: Console, private val fichier: (String) -> Input
         return sections.map { s -> s.copy(codes = s.codes.filter { vus.add(it.code) }) }.filter { it.codes.isNotEmpty() }.sortedBy { if (it.sure) 0 else 1 }
     }
 
+    /** DS : [marque] = code inscrit dans la cartouche suivi de sa révision (« CPUF0 »). Un même jeu porte un titre différent selon le pays. */
+    private fun pourDS(exact: String?, noms: List<String>, marque: String): List<Section> {
+        val sommaire = fichier("nds.txt").bufferedReader().useLines { l -> l.associate { it.substringBefore('\t') to it.substringAfter('\t') } }
+        val famille = if (marque.length < 5) emptyList() else fichier("nds-jeux.txt").bufferedReader().useLines { l -> l.filter { it.startsWith(marque.take(3)) }.map { it.split('\t') }.toList() }
+        val propres = famille.filter { it[0] == marque.take(4) }
+        val mien = exact ?: (propres.filter { it[1] == marque.drop(4) }.ifEmpty { propres }).firstOrNull()?.get(2)
+        val version = mien?.let(::version)
+        val freres = famille.sortedBy { "PFE".indexOf(it[0][3]).let { i -> if (i < 0) 9 else i } }.map { cle(it[2]) }
+        val k = (listOfNotNull(mien).map(::cle) + (if (mien == null) noms.map(::cle) else emptyList()) + freres).firstOrNull { it in sommaire } ?: return emptyList()
+        val vus = HashSet<String>()
+        return GZIPInputStream(fichier("nds-${sommaire[k]}.bin")).bufferedReader().useLines { decouper(bloc(it, k), if (exact != null) version else null) }
+            .map { s -> s.copy(codes = s.codes.filter { vus.add(it.code) }, proche = !s.sure && mien != null && cle(mien) == k && s.version == version) }
+            .filter { it.codes.isNotEmpty() }.sortedBy { if (it.sure || it.proche) 0 else 1 }
+    }
+
     private fun bloc(lignes: Sequence<String>, k: String): List<String> = lignes.dropWhile { it != "=$k" }.drop(1).takeWhile { !it.startsWith("=") }.toList()
 
     private fun decouper(lignes: List<String>, version: String?): List<Section> {
         val r = ArrayList<Section>()
-        var v = ""; var avant = ""; var attente = ""; var l = ArrayList<Code>()
+        var v = ""; var groupe = ""; var avant = ""; var attente = ""; var l = ArrayList<Code>()
         fun clore() { if (l.isNotEmpty()) r += Section(v, v.isNotEmpty() && v == version, l); l = ArrayList() }
         for (x in lignes) when {
-            x.startsWith("#") -> { clore(); v = x.substring(1); avant = ""; attente = "" }
+            x.startsWith("#") -> { clore(); v = x.substring(1); avant = ""; attente = ""; groupe = "" }
+            x.startsWith("*") -> groupe = x.substring(1).ifEmpty { "Général" }
             x.startsWith("!") -> avant = x.substring(1)
             x.startsWith("@") -> attente = x.substring(1)
             x.startsWith("&") -> {}
-            else -> { val t = x.split('\t'); if (t.size > 1) l += Code(t[0], t[1], t.getOrElse(2) { "" }, avant, attente) }
+            else -> { val t = x.split('\t'); if (t.size > 1) l += Code(t[0], t[1], t.getOrElse(2) { "" }, avant, attente, groupe) }
         }
         clore()
         return r
     }
 
     companion object {
-        fun prise(c: Console) = c == Console.GB || c == Console.GBC || c == Console.GBA || c == Console.NES || c == Console.SNES
+        fun prise(c: Console) = c == Console.GB || c == Console.GBC || c == Console.GBA || c == Console.NES || c == Console.SNES || c == Console.NDS
         fun depuis(c: Context, console: Console) = Codes(console) { c.assets.open("retro/codes/$it") }
 
         private val ACCENTS = Regex("""\p{M}+""")
@@ -97,7 +117,7 @@ class Codes(private val console: Console, private val fichier: (String) -> Input
         fun propre(console: Console, saisie: String): String? {
             val morceaux = saisie.uppercase().replace('–', '-').split(Regex("[+;,\\s]+")).filter { it.isNotEmpty() }
             if (morceaux.isEmpty()) return null
-            if (console != Console.GBA) {
+            if (console != Console.GBA && console != Console.NDS) {
                 val f = when (console) { Console.GB, Console.GBC -> GB; Console.NES -> NES; Console.SNES -> SNES; else -> return null }
                 return morceaux.takeIf { l -> l.all(f::matches) }?.joinToString("+") {
                     // Le moteur Game Boy n'applique que le type 01 ; 80, 90 et 91 visent la même mémoire tant que la banque est la première.
@@ -106,8 +126,32 @@ class Codes(private val console: Console, private val fichier: (String) -> Input
             }
             val l = morceaux.flatMap { if (it.length == 12 || it.length == 16) listOf(it.take(8), it.drop(8)) else listOf(it) }
             if (l.size % 2 != 0 || l.any { x -> x.any { it !in "0123456789ABCDEF" } }) return null
-            return l.chunked(2).map { (a, b) -> if (a.length != 8 || (b.length != 4 && b.length != 8)) return null else "$a $b" }.joinToString("+")
+            return l.chunked(2).map { (a, b) -> if (a.length != 8 || (b.length != 8 && (b.length != 4 || console == Console.NDS))) return null else "$a $b" }.joinToString("+")
         }
+
+        private val TOUCHES = listOf(0x200 to "L", 0x100 to "R", 0x40 to "Haut", 0x80 to "Bas", 0x20 to "Gauche", 0x10 to "Droite", 0x1 to "A", 0x2 to "B", 0x8 to "Start", 0x4 to "Select")
+        /** Combinaisons à presser pour que le code DS agisse, lues dans ses conditions (« L + R »). Vide s'il agit tout seul. */
+        fun touches(code: String): List<String> {
+            val r = LinkedHashSet<String>(); var suite = LinkedHashSet<String>()
+            fun clore() { if (suite.isNotEmpty()) r += suite.joinToString(" + "); suite = LinkedHashSet() }
+            for (p in code.split('+')) {
+                val a = p.substringBefore(' ').toLongOrNull(16) ?: continue; val b = p.substringAfter(' ').toLongOrNull(16) ?: continue
+                val adresse = (a and 0x0FFFFFFF).toInt()
+                val bas = if (a shr 28 == 9L) ((b shr 16).toInt().inv() and 0xFFFF) and (b.toInt() and 0xFFFF).inv() else 0 // un bouton pressé se lit 0
+                when {
+                    a shr 28 != 9L -> clore()
+                    adresse == 0x4000130 -> TOUCHES.filter { bas and it.first != 0 }.forEach { suite += it.second }
+                    adresse == 0x4000136 -> { if (bas and 1 != 0) suite += "X"; if (bas and 2 != 0) suite += "Y" }
+                    adresse and 0xFFFFF == 0xFFFA8 -> { if (bas and 0x400 != 0) suite += "X"; if (bas and 0x800 != 0) suite += "Y" }
+                    else -> clore()
+                }
+            }
+            clore()
+            return r.toList()
+        }
+
+        /** Deux codes DS qui écrivent aux mêmes endroits, avec d'autres valeurs : un seul peut agir. */
+        fun rivaux(a: String, b: String) = a != b && a.length == b.length && a.split('+').map { it.substringBefore(' ') } == b.split('+').map { it.substringBefore(' ') }
 
         /** Codes à donner au moteur, dans l'ordre. Tant que [memoire] ne contient pas les valeurs attendues, seul le code technique est posé. */
         fun aPoser(console: Console, codes: List<Actif>, memoire: () -> ByteArray?): Pair<List<String>, Boolean> {
@@ -135,6 +179,7 @@ class Codes(private val console: Console, private val fichier: (String) -> Input
             var marque = ""
             RandomAccessFile(jeu, "r").use { f ->
                 if (console == Console.GBA && jeu.length() > 0xB0) { f.seek(0xAC); val b = ByteArray(4); f.readFully(b); marque = String(b, Charsets.ISO_8859_1).takeIf { s -> s.all { it in 'A'..'Z' || it in '0'..'9' } } ?: "" }
+                if (console == Console.NDS && jeu.length() > 0x200) { f.seek(0); val b = ByteArray(0x20); f.readFully(b); marque = String(b, 0xC, 4, Charsets.ISO_8859_1).takeIf { s -> s.all { it in 'A'..'Z' || it in '0'..'9' } }?.plus(b[0x1E].toInt() and 0xFF) ?: "" }
                 f.seek(0)
                 val b = ByteArray(1 shl 16); var pos = 0L
                 while (true) {
@@ -144,6 +189,7 @@ class Codes(private val console: Console, private val fichier: (String) -> Input
                 }
             }
             val voulus = setOf("C%08X".format(tout.value), "C%08X".format(nu.value))
+            if (console == Console.NDS) return c.assets.open("retro/codes/nds-jeux.txt").bufferedReader().useLines { x -> x.map { it.split('\t') }.firstOrNull { "C" + it[3] in voulus } }?.get(2) to marque
             for (l in if (console == Console.GB || console == Console.GBC) listOf(console.id, if (console == Console.GB) "gbc" else "gb") else listOf(console.id))
                 c.assets.open("retro/$l.txt").bufferedReader().useLines { x -> x.firstOrNull { it.length > 9 && it.startsWith("C") && it.substring(0, 9) in voulus } }?.let { return it.substring(9) to marque }
             return null to marque

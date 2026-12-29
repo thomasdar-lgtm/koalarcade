@@ -66,6 +66,28 @@ class CodesTest {
         assertTrue(fr.filter { '\t' in it }.all { l -> val x = l.split('\t')[1]; Console.entries.filter(Codes::prise).any { Codes.propre(it, x) == x } })
     }
 
+    @Test fun nintendoDS() {
+        val ds = c(Console.NDS)
+        val p = montre(ds.pour("Pokemon - Version Platine (France)", emptyList(), "CPUF0")); assertTrue(p.single().sure); assertEquals("France", p[0].version)
+        assertTrue(p[0].codes.any { it.nom == "Bulbizarre" && it.entier == "Pokémon de départ n° 1 (génération 1) : Bulbizarre" })
+        val m = p[0].codes.first { it.nom == "Argent au maximum" }; assertEquals(listOf("Select"), Codes.touches(m.code))
+        // Copie différente de l'officielle : reconnue par le code inscrit, sans être annoncée comme sûre ; la révision compte.
+        val d = montre(ds.pour(null, listOf("Pokemon Diamant"), "ADAF5")).first(); assertTrue(d.proche && !d.sure); assertEquals("France, révision 5", d.version)
+        assertTrue(montre(ds.pour(null, listOf("Mario Kart DS"), "AMCP0"))[0].proche)
+        assertTrue(montre(ds.pour(null, listOf("Mario Kart DS"), "")).none { it.proche || it.sure })
+        assertTrue(ds.pour(null, listOf("Mon jeu maison"), "####0").isEmpty())
+        assertTrue(p[0].codes.none { Regex("piracy|WFC", RegexOption.IGNORE_CASE).containsMatchIn(it.nom + it.vo) })
+    }
+
+    @Test fun touchesDS() {
+        assertEquals(listOf("L + R"), Codes.touches("94000130 FCFF0000+0200D000 00000001+D2000000 00000000"))
+        assertEquals(listOf("R + B", "L + B"), Codes.touches("94000130 FCFD0200+12060CC4 00000200+D2000000 00000000+94000130 FCFD0100+12060CC4 00001C20+D2000000 00000000"))
+        assertEquals(listOf("Select + X"), Codes.touches("94000130 FFFB0000+927FFFA8 FBFF0000+02000000 00000001"))
+        assertEquals(emptyList<String>(), Codes.touches("520D3F5C 00000001+020D3F5C 00000002"))
+        assertTrue(Codes.rivaux("120740E0 00002400", "120740E0 00002401")); assertFalse(Codes.rivaux("120740E0 00002400", "120740E2 00002401"))
+        assertEquals("94000130 FFFB0000+02000000 00000001", Codes.propre(Console.NDS, "94000130 fffb0000\n0200000000000001")); assertNull(Codes.propre(Console.NDS, "94000130 FFFB"))
+    }
+
     @Test fun ordreEtAttente() {
         val a = Codes.Actif("a", "D935946C D758DF54", true, false, "TECH", "02025A00 02024A54"); val b = Codes.Actif("b", "82025BC4 423F", true, true); val off = Codes.Actif("c", "X", false, true)
         val m = ByteArray(64); fun mot(i: Int, v: Int) { for (k in 0..3) m[i + k] = (v shr (8 * k)).toByte() }

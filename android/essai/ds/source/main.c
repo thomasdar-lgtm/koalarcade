@@ -2,6 +2,8 @@
 // le doigt est posé, et la mémoire de la cartouche (comme dans un vrai jeu) dit si la sauvegarde a survécu.
 #include <nds.h>
 static void plein(u16 *e, u16 c) { for (int i = 0; i < 256 * 192; i++) e[i] = c | BIT(15); }
+// Case mémoire que les codes de triche de l'essai viennent remplir : on la retrouve grâce au mot qui la précède.
+volatile u32 __attribute__((used)) triche[2] = {0x4B54524B, 0};
 int main(void) {
     videoSetMode(MODE_FB0); vramSetBankA(VRAM_A_LCD);
     videoSetModeSub(MODE_5_2D); vramSetBankC(VRAM_C_SUB_BG);
@@ -13,7 +15,7 @@ int main(void) {
     int deja = lu[0] == 'K' && lu[1] == 'O' && lu[2] == 'A' && lu[3] == 'L', ecrit = deja;
     while (1) {
         swiWaitForVBlank(); scanKeys(); u32 k = keysHeld(); touchPosition t; touchRead(&t);
-        u16 c = RGB15(5, 5, 5);
+        u16 c = triche[0] && triche[1] ? triche[1] : RGB15(5, 5, 5);
 #define S(m, R, V, B) if (k & (m)) c = RGB15(R, V, B);
         S(KEY_UP, 11, 0, 0) S(KEY_DOWN, 0, 11, 0) S(KEY_LEFT, 0, 0, 11) S(KEY_RIGHT, 11, 11, 0)
         S(KEY_A, 0, 27, 0) S(KEY_B, 27, 0, 0) S(KEY_X, 0, 0, 27) S(KEY_Y, 27, 27, 0) S(KEY_L, 27, 0, 27) S(KEY_R, 0, 27, 27) S(KEY_START, 30, 30, 30) S(KEY_SELECT, 30, 16, 0)

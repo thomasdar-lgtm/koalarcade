@@ -1,0 +1,2933 @@
+A2DE	0	New Super Mario Bros. (USA, Australia)	0197576A
+A2DP	0	New Super Mario Bros. (Europe) (En,Fr,De,Es,It)	F443F9BF
+A2GE	0	Phoenix Wright - Ace Attorney - Justice for All (USA)	ED50C3E6
+A2GP	0	Phoenix Wright - Ace Attorney - Justice for All (Europe) (En,Fr,De)	5082B5C0
+A2GX	0	Phoenix Wright - Ace Attorney - Justice for All (Europe) (Es,It)	877728B5
+A2LE	0	Anno 1701 - Dawn of Discovery (USA) (En,Fr,Es)	3877D3D3
+A2LP	0	Anno 1701 - Dawn of Discovery (Europe) (En,Fr,De,Es,It,Nl)	CF98C24F
+A2ME	0	Arthur and the Invisibles - The Game (USA) (En,Fr,Es)	B3422859
+A2MP	0	Arthur and the Minimoys (Europe) (En,Fr,De,Es,It,Nl)	C985BEB9
+A2OE	0	Prey the Stars (USA)	99C2554E
+A2OP	0	Prey the Stars - Gabu Gabu Planet (Europe) (En,Fr,De,Es,It)	C7035800
+A2SE	0	Dragon Ball Z - Supersonic Warriors 2 (USA)	4CC8DB8A
+A2TE	0	Top Spin 2 (USA) (En,Fr,De,Es,It)	69691C23
+A2TP	0	Top Spin 2 (Europe) (En,Fr,De,Es,It)	E92DD5F2
+A2VE	0	M&M's - Break 'em (USA)	94D49192
+A2VE	1	M&M's - Break 'em (USA) (Rev 1)	869FBCD7
+A2VP	0	M&M's - Break 'em (Europe) (En,Fr,De,Es,It)	C6D14872
+A2WE	0	Chronicles of Narnia, The - The Lion, the Witch and the Wardrobe (USA) (En,Fr,Es,It,Nl)	07330A62
+A2WX	0	Chronicles of Narnia, The - The Lion, the Witch and the Wardrobe (Europe) (En,Fr,Es,It,Nl)	EB182B25
+A2WY	0	Chronicles of Narnia, The - The Lion, the Witch and the Wardrobe (Europe) (En,De,Sv,Da)	DA3EBA32
+A3EE	0	Diner Dash - Sizzle & Serve (USA) (En,Fr,De,Es,It)	82E32697
+A3EE	1	Diner Dash - Sizzle & Serve (USA) (En,Fr,De,Es,It) (Rev 1)	7637DF33
+A3EP	0	Diner Dash (Europe) (En,Fr,De,Es,It)	67A04C56
+A3IE	0	Lux-Pain (USA)	B32936EF
+A3IP	0	Lux-Pain (Europe)	45F2849D
+A3ME	0	Dynasty Warriors DS - Fighter's Battle (USA)	C80ABC12
+A3MP	0	Dynasty Warriors DS - Fighter's Battle (Europe) (En,Fr,De,Es,It)	F3B4036A
+A3OE	0	Trioncube (USA)	C616B23E
+A3OP	0	Trioncube (Europe) (En,Fr,De,Es,It)	7CFB7EE5
+A3TE	0	EZ-Flash Vi (World) (Unl)	4EED2467
+A3TE	0	Tak - The Great Juju Challenge (USA)	F054717E
+A3TP	0	Tak - The Great Juju Challenge (Europe)	EEEF0815
+A3TX	0	Tak - The Great Juju Challenge (Europe) (En,Fr,De,Nl)	DB679A58
+A3VE	0	Digimon World - Dawn (USA)	75625E58
+A3XE	0	X-Men - The Official Game (USA)	075FDBA2
+A3XP	0	X-Men - The Official Game (Europe) (En,Fr,Es,It)	2F96964E
+A3XP	1	X-Men - The Official Game (Europe) (En,Fr,Es,It) (Rev 1)	80E01D63
+A3YE	0	Sonic Rush Adventure (USA) (En,Ja,Fr,De,Es,It)	B4635E22
+A3YP	0	Sonic Rush Adventure (Europe) (En,Ja,Fr,De,Es,It)	0131034B
+A3YP	1	Sonic Rush Adventure (Europe) (En,Ja,Fr,De,Es,It) (Rev 1)	A546E16A
+A4CE	0	Imagine - Master Chef (USA) (En,Fr,De,Es,It)	9F4AD21B
+A4CP	0	Imagine - Happy Cooking (Europe) (En,Fr,De,Es,It)	6D8669CE
+A4CX	0	Imagine - Happy Cooking (Europe) (En,Fr,De,Es,It,Nl)	48BEBF2D
+A4CX	1	Imagine - Happy Cooking (Europe) (En,Fr,De,Es,It,Nl) (Rev 1)	AB4BF415
+A4OE	0	Sims 2, The - Pets (USA) (En,Fr,De,Es,It,Nl)	BFE20EFE
+A4OP	0	Sims 2, The - Pets (Europe) (En,Fr,De,Es,It,Nl)	D1D56948
+A4PE	0	Asphalt - Urban GT 2 (USA) (En,Fr,Es)	02D209BB
+A4PP	0	Asphalt - Urban GT 2 (Europe) (En,Fr,De,Es,It)	F830431E
+A4ZE	0	Touch Darts (USA)	5B599A4F
+A4ZP	0	SEGA Presents - Touch Darts (Europe)	4E4AE26B
+A5AE	0	Golden Compass, The (USA) (En,Fr,De,Es,It)	1F6635CA
+A5AP	0	Golden Compass, The - The Official Videogame (Europe) (En,Fr,De,Es,It)	95F32631
+A5AX	0	Golden Compass, The - The Official Videogame (Europe) (En,Nl,Sv,No,Da)	C18AD7EE
+A5FE	0	Professor Layton and the Curious Village (USA, Australia)	08DAC15E
+A5FP	0	Professor Layton and the Curious Village (Europe) (En,Fr,De,Es,It)	B1BB205B
+A5IE	0	Interactive Storybook DS - Series 3 (USA)	D99D6127
+A5LE	0	Dragon Ball Z - Harukanaru Densetsu (USA)	51F6DD56
+A5LP	0	Dragon Ball Z - Goku Densetsu (Europe) (En,Fr,De,Es,It)	1D6C33A5
+A5OE	0	Ed, Edd n Eddy - Scam of the Century (USA)	94E976F3
+A5OP	0	Ed, Edd n Eddy - Scam of the Century (Europe) (En,Fr,De,Es,It)	C30DC38C
+A5PE	0	Harry Potter and the Order of the Phoenix (USA)	68569F36
+A5PP	0	Harry Potter and the Order of the Phoenix (United Kingdom)	50B0B91E
+A5PX	0	Harry Potter and the Order of the Phoenix (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da)	BF1DE616
+A5TE	0	Mega Man Battle Network 5 - Double Team DS (USA)	16F03F13
+A5TP	0	Mega Man Battle Network 5 - Double Team DS (Europe) (En,Fr,De,Es,It)	D239E4E7
+A5UE	0	Madden NFL 08 (USA)	C34E2E1D
+A5UP	0	Madden NFL 08 (Europe)	65F7564A
+A6AE	0	Mega Man Star Force - Pegasus (USA)	259E37A9
+A6AP	0	Mega Man Star Force - Pegasus (Europe) (En,Fr,De,Es,It)	01EE17C6
+A6BE	0	Mega Man Star Force - Leo (USA)	E00F1598
+A6BP	0	Mega Man Star Force - Leo (Europe) (En,Fr,De,Es,It)	A4D3AF9B
+A6CE	0	Mega Man Star Force - Dragon (USA)	26EC600D
+A6CP	0	Mega Man Star Force - Dragon (Europe) (En,Fr,De,Es,It)	56869D2D
+A6FE	0	Final Fantasy Tactics A2 - Grimoire of the Rift (USA) (En,Fr,Es)	5826B0B0
+A6FP	0	Final Fantasy Tactics A2 - Grimoire of the Rift (Europe) (En,Fr,De,Es)	ADB2D534
+A6KE	0	Dinosaur King (USA)	AAD37F96
+A6KP	0	Dinosaur King (Europe) (En,Fr,De,Es,It)	1BEFEB3C
+A6NE	0	Rune Factory 2 - A Fantasy Harvest Moon (USA)	75B65AFD
+A6NP	0	Rune Factory 2 - A Fantasy Harvest Moon (Europe) (En,De)	3109EA8C
+A6RE	0	Digimon World - Dusk (USA)	C04136FF
+A6SE	0	Legend of Spyro, The - A New Beginning (USA)	83BF699A
+A6SP	0	Legend of Spyro, The - A New Beginning (Europe) (En,Fr,De,Es,It,Nl)	9AF08914
+A6TE	0	Legend of Spyro, The - The Eternal Night (USA)	DB86780F
+A6TP	0	Legend of Spyro, The - The Eternal Night (Europe) (En,Fr,De,Es,It,Nl)	8831389D
+A6WE	0	2006 FIFA World Cup - Germany 2006 (USA) (En,Fr,De,Es,It)	49DD142D
+A6WP	0	2006 FIFA World Cup - Germany 2006 (Europe) (En,Fr,De,Es,It)	08E8E997
+A8CE	0	Hi! Hamtaro - Ham-Ham Challenge (USA)	2F39D4AF
+A8CP	0	Hi! Hamtaro - Ham-Ham Challenge (Europe) (En,Fr,De,Es,It)	97E127E9
+A8DP	0	Animal Paradise (Europe) (En,Fr,De,Es,It,Nl)	1BD192BD
+A8NE	0	Planet Puzzle League (USA)	E26F344A
+A8NP	0	Puzzle League DS (Europe) (En,Fr,De,Es,It)	D5CF9C99
+A8NP	1	Puzzle League DS (Europe) (En,Fr,De,Es,It) (Rev 1)	9EABB5ED
+A8QE	0	Theme Park (USA) (En,Ja,Fr,De,Es,It)	6C26EFAE
+A8QP	0	Theme Park (Europe) (En,Ja,Fr,De,Es,It)	E41DA1FF
+A8TE	0	Mario Party DS (USA)	4FFC3B2F
+A8TE	1	Mario Party DS (USA) (Rev 1)	4C18DA27
+A8TE	2	Mario Party DS (USA) (Rev 2)	4FCBB5C3
+A8TP	0	Mario Party DS (Europe) (En,Fr,De,Es,It)	4E7A446C
+A8TP	1	Mario Party DS (Europe) (En,Fr,De,Es,It) (Rev 1)	9E821492
+AB2E	0	Battles of Prince of Persia (USA) (En,Fr,De,Es,It,Nl)	52B7BF37
+AB2P	0	Battles of Prince of Persia (Europe) (En,Fr,De,Es,It,Nl)	3A08DF5F
+AB3E	0	Mario Hoops 3 on 3 (USA)	DC181C6E
+AB3P	0	Mario Slam Basketball (Europe) (En,Ja,Fr,De,Es,It)	84473CAF
+AB4E	0	Harvest Moon DS Cute (USA)	BA6B3F95
+AB6E	0	Bubble Bobble Revolution (USA)	C434664F
+AB6E	1	Bubble Bobble Revolution (USA) (Rev 1)	77ADDA54
+AB6P	0	Bubble Bobble Revolution (Europe) (En,Fr,De,Es,It)	345FA696
+AB8E	0	Super Black Bass Fishing (USA)	CE4700BD
+AB8P	0	Super Black Bass Fishing (Europe) (En,Fr,De)	30A6FE7F
+ABAE	0	Shamu's Deep Sea Adventures (USA)	2C56F0F5
+ABAP	0	Shamu's Deep Sea Adventures (Europe)	236CC32B
+ABCE	0	Harvest Moon DS (USA)	9590E91C
+ABCE	1	Harvest Moon DS (USA) (Rev 1)	CEA0FDCD
+ABCP	0	Harvest Moon DS (Europe) (En,Fr,De,Es,It)	ECCE83F6
+ABCP	1	Harvest Moon DS (Europe) (En,Fr,De,Es,It) (Rev 1)	0C2F12C7
+ABDE	0	Blades of Thunder II (USA)	C4353437
+ABHE	0	Resident Evil - Deadly Silence (USA)	DE3E278C
+ABHP	0	Resident Evil - Deadly Silence (Europe) (En,Fr,De,Es,It)	A7DB026D
+ABJE	0	Harvest Moon DS - Island of Happiness (USA)	CC67E8F9
+ABJP	0	Harvest Moon DS - Island of Happiness (Europe) (En,Fr,De,Es,It)	72906404
+ABKE	0	Chameleon - To Dye For! (USA)	7810C376
+ABKP	0	Kameleon (Europe)	E4268230
+ABLE	0	Bleach - The Blade of Fate (USA)	FB4E3BC0
+ABLP	0	Bleach - The Blade of Fate (Europe) (En,Fr,De,Es,It)	2A0A9C96
+ABME	0	Bomberman (USA)	4A51692E
+ABMP	0	Bomberman (Europe) (En,Fr,De,Es,It)	B82C1A95
+ABNP	0	Bomberman Story DS (Europe) (En,Fr,De,Es,It)	E194A34B
+ABOE	0	Burnout Legends (USA) (En,Fr,Es)	13223C5A
+ABOP	0	Burnout Legends (Europe) (En,Fr,De,Es,It,Nl)	6C7EBCE5
+ABRE	0	Dragon Booster (USA)	66463E57
+ABRP	0	Dragon Booster (Europe) (En,Fr,De,Es,It)	E2312E7B
+ABTE	0	Bust-A-Move DS (USA)	D9E6920F
+ABTP	0	Bust-A-Move DS (Europe)	E6C12FBF
+ABUE	0	DK - Jungle Climber (USA)	038EED18
+ABUP	0	Donkey Kong - Jungle Climber (Europe) (En,Fr,De,Es,It)	26FEA497
+ABXE	0	Bomberman Land Touch! (USA)	76D375F6
+ABXP	0	Bomberman Land Touch! (Europe) (En,Fr,De,Es,It)	7A3B375D
+ABZE	0	Bleach - Dark Souls (USA)	AFD3B264
+ABZP	0	Bleach - Dark Souls (Europe) (En,Fr,De,Es,It)	58582FF3
+AC2E	0	Pirates of the Caribbean - Dead Man's Chest (USA) (En,Fr,De,Es,It)	21967689
+AC2P	0	Pirates of the Caribbean - Dead Man's Chest (Europe) (En,Fr,De,Es,It)	195E6918
+AC3E	0	SimCity DS (USA) (En,Fr,De,Es,It,Nl)	35956FD2
+AC3P	0	SimCity DS (Europe) (En,Fr,De,Es,It,Nl)	B8A956A7
+AC6D	0	Scooby-Doo! - Wer Schaut Wem Zu (Germany)	57D155E5
+AC6E	0	Scooby-Doo! - Who's Watching Who (USA)	9DAE30E8
+AC6P	0	Scooby-Doo! - Who's Watching Who (Europe)	5E27D130
+AC6X	0	Scooby-Doo! - Qui Regarde Qui (France) (En,Fr)	9CC71616
+AC6Y	0	Scooby-Doo! - Who's Watching Who (Europe) (Es,It)	77357A51
+AC7E	0	Catz (USA)	1C163942
+AC7P	0	Catz (Europe) (En,Fr,De,Es,It)	E80FA8A2
+AC9D	0	Spider-Man - Battle for New York (Germany)	ABDFD260
+AC9E	0	Spider-Man - Battle for New York (USA)	00D3D0D0
+AC9F	0	Spider-Man - Bataille pour New York (France)	4C406EEC
+AC9I	0	Spider-Man - Battle for New York (Italy)	BA058B84
+AC9P	0	Spider-Man - Battle for New York (Europe)	5CD3C8CB
+AC9S	0	Spider-Man - Battle for New York (Spain)	F8438666
+ACAE	0	SEGA Casino (USA) (En,Fr,De,Es,It)	F4063C97
+ACAP	0	SEGA Casino (Europe) (En,Fr,De,Es,It)	D5E1A08D
+ACBE	0	Castlevania - Portrait of Ruin (USA)	96DF4C4D
+ACBP	0	Castlevania - Portrait of Ruin (Europe) (En,Fr,De,Es,It)	772BA12A
+ACCE	0	Cooking Mama (USA)	7FE24E59
+ACCP	0	Cooking Mama (Europe) (En,Fr,It)	AD7377C7
+ACCX	0	Cooking Mama (Europe) (De,Es,It)	F7541D3F
+ACFE	0	Crash Boom Bang! (USA)	4F7705E9
+ACFP	0	Crash Boom Bang! (Europe) (En,Fr,De,Es,It)	268EF389
+ACHP	0	Freshly-Picked - Tingle's Rosy Rupeeland (Europe) (En,Fr,De,Es,It)	375A93D7
+ACIE	0	Cookie Shop - Create Your Dream Shop (USA) (En,Fr,Es)	9EC81382
+ACIP	0	Cookie Shop - Create Your Dream Shop (Europe) (En,Fr)	11F94FFD
+ACIS	0	Cookie Shop - Crea la Tienda de tus Suenos (Spain)	02C2518F
+ACJE	0	Charlotte's Web (USA) (En,Fr,De,Es,It)	402AD3BE
+ACJP	0	Charlotte's Web (Europe) (En,Fr,De,Es,It)	625AD315
+ACLE	0	Custom Robo Arena (USA)	0EB1B51B
+ACLP	0	Custom Robo Arena (Europe) (En,Fr,De,Es,It)	EF991CB6
+ACME	0	Labyrinth (USA)	3736FA11
+ACMP	0	Labyrinth (Europe) (En,Fr,De,Es,It)	F5BF8EB9
+ACOE	0	Contact (USA)	36DFAB8A
+ACOP	0	Contact (Europe) (En,Fr,De,Es,It)	6C1B1EDE
+ACRE	0	Sprung - A Game Where Everyone Scores (USA)	441C4158
+ACRP	0	Sprung - The Dating Game (Europe)	5F353D08
+ACTE	0	Cocoto - Kart Racer (USA) (En,Fr,Es)	115483A3
+ACTP	0	Cocoto - Kart Racer (Europe) (En,Fr,De,Es,It)	6EBF287C
+ACUE	0	Tenchu - Dark Secret (USA)	F838BBDE
+ACUX	0	Tenchu - Dark Secret (Europe) (En,Fr,De)	636CC455
+ACUY	0	Tenchu - Dark Secret (Europe) (En,Es,It)	120CC965
+ACVE	0	Castlevania - Dawn of Sorrow (USA)	135737F6
+ACVP	0	Castlevania - Dawn of Sorrow (Europe) (En,Fr,De,Es,It)	E0146A34
+ACXE	0	Konami Classics Series - Arcade Hits (USA) (En,Ja)	63B5EA85
+ACXP	0	Konami Arcade Classics (Europe) (En,Ja,Fr,De,Es,It)	C3A0E93C
+ACZD	0	Cars (Germany)	A8A4D553
+ACZE	0	Cars (USA)	2008B898
+ACZI	0	Cars - Motori Ruggenti (Italy)	4E632351
+ACZP	0	Cars (Europe)	22DBC13E
+ACZX	0	Cars (Europe) (Fr,Nl)	F3CD60D8
+ACZY	0	Cars (Europe) (Es,Pt)	755CEBCA
+ACZZ	0	Cars (Europe) (Sv,No,Da,Fi)	5E74EED2
+AD2E	0	Nintendogs - Chihuahua & Friends (USA)	C9549D69
+AD2P	0	Nintendogs - Chihuahua & Friends (Europe) (En,Fr,De,Es,It)	7F9656C3
+AD3E	0	Nintendogs - Lab & Friends (USA, Australia)	616F5D3F
+AD3P	0	Nintendogs - Labrador & Friends (Europe) (En,Fr,De,Es,It)	78678FEF
+AD5E	0	Nintendogs - Best Friends (USA)	3FC11D45
+AD7E	0	Nintendogs - Dalmatian & Friends (USA, Australia) (En,Fr,Es)	83F4B406
+AD7P	0	Nintendogs - Dalmatian & Friends (Europe) (En,Fr,De,Es,It)	42543386
+AD9E	0	Draglade (USA)	BA576BF0
+AD9P	0	Draglade (Europe) (En,Fr,De,Es,It)	0D6C64A7
+ADAD	5	Pokemon - Diamant-Edition (Germany) (Rev 5)	87CF7B1F
+ADAE	5	Pokemon - Diamond Version (Europe) (Rev 5)	DCF7050B
+ADAE	5	Pokemon - Diamond Version (USA, Australia) (Rev 5)	84427823
+ADAF	5	Pokemon - Version Diamant (France) (Rev 5)	2E6901A8
+ADAI	5	Pokemon - Versione Diamante (Italy) (Rev 5)	1ED511AB
+ADAS	5	Pokemon - Edicion Diamante (Spain) (Rev 5)	AA3E6B39
+ADBP	0	Dragon Ball Z - Supersonic Warriors 2 (Europe) (En,Fr,De,Es,It)	0E001277
+ADCE	0	Dino Master - Dig, Discover, Duel (USA)	9583EB7C
+ADCP	0	Dino Master - Dig, Discover, Duel (Europe) (En,Fr,De,Es,It)	139578D9
+ADDE	0	Dig Dug - Digging Strike (USA)	908705DB
+ADDP	0	Dig Dug - Digging Strike (Europe)	7F379EC0
+ADFE	0	Touch the Dead (USA) (En,Fr,De,Es,It)	E5BB69F4
+ADFP	0	Dead'n'Furious (Europe) (En,Fr,De,Es,It)	C9A89267
+ADGE	0	Nintendogs - Dachshund & Friends (USA)	370D3376
+ADGP	0	Nintendogs - Dachshund & Friends (Europe) (En,Fr,De,Es,It)	8E7FAA00
+ADLE	0	Deep Labyrinth (USA)	7446C949
+ADLP	0	Deep Labyrinth (Europe)	A0963F31
+ADNE	0	Digimon World DS (USA)	B6F4762E
+ADQE	0	Dragon Quest Heroes - Rocket Slime (USA)	076053F0
+ADRE	0	Mr. Driller - Drill Spirits (USA)	E6BFA3BC
+ADRP	0	Mr. Driller - Drill Spirits (Europe)	5D20C3F3
+ADVE	0	Classic Action - Devilish (USA)	8E0861F9
+ADVP	0	Devilish (Europe)	15F55FE8
+ADZE	0	Meteos - Disney Magic (USA)	21C5289C
+ADZP	0	Meteos - Disney Magic (Europe) (En,Fr,De,Es,It)	EE886E14
+AE3E	0	Time Ace (USA)	373BFC47
+AEAE	0	MechAssault - Phantom War (USA)	E04C5E3D
+AEAP	0	MechAssault - Phantom War (Europe) (En,Fr,De)	F1D44B14
+AEBE	0	Elf Bowling 1 & 2 (USA)	67561FBF
+AEFE	0	Bee Game, The (USA)	9E1A76C6
+AEFX	0	Biene Maja, Die - Klatschmohnwiese in Gefahr (Germany)	33F83F1B
+AEGE	0	Eragon (USA)	48877BE8
+AEGP	0	Eragon (Europe) (En,Fr,De,Es,It)	5631BAAC
+AEHE	0	Final Fantasy Fables - Chocobo Tales (USA)	A50DC69A
+AEHP	0	Final Fantasy Fables - Chocobo Tales (Europe) (En,Fr,De,Es,It)	459B836D
+AEKE	0	Age of Empires - The Age of Kings (USA)	F49A566E
+AEKP	0	Age of Empires - The Age of Kings (Europe) (En,Fr,De)	B5AECC63
+AEKX	0	Age of Empires - The Age of Kings (Europe) (En,Es,It)	8AEBC321
+AENE	0	Naruto Shippuden - Ninja Council 4 (USA) (En,Fr,Es)	2BA2E191
+AENP	0	Naruto Shippuden - Ninja Council 3 - European Version (Europe) (En,Fr,De,Es,It)	69876996
+AERE	0	Eco-Creatures - Save the Forest (USA)	0FEB8275
+AERP	0	Ecolis - Save the Forest (Europe) (En,Fr,De,Es,It)	D5AB4473
+AF3E	0	Ford Racing 3 (USA)	BADBBABA
+AF3P	0	Ford Racing 3 (Europe) (En,Fr,De,Es,It)	68D94B1A
+AF6E	0	FIFA Soccer 06 (USA)	E9EE9C7D
+AF6P	0	FIFA 06 (Europe) (En,Fr,De,Es,It,Nl)	75931EDF
+AF7E	0	FIFA Soccer 07 (USA) (En,Fr,De,Es,It,Nl)	F3A70EA4
+AF7P	0	FIFA 07 (Europe) (En,Fr,De,Es,It,Nl)	1CDBB270
+AFAE	0	Rondo of Swords (USA)	567CD3AE
+AFDE	0	Death Jr. and the Science Fair of Doom (USA)	426F4F3B
+AFDP	0	Death Jr. and the Science Fair of Doom (Europe) (En,Fr,De,Es,It)	8F9BEA00
+AFFE	0	Final Fantasy III (USA)	27883409
+AFFP	0	Final Fantasy III (Europe) (En,Fr,De,Es,It)	274D1180
+AFGE	0	Frogger - Helmet Chaos (USA)	512D11A9
+AFGP	0	Frogger - Helmet Chaos (Europe) (En,Fr,De,Es,It)	C095AC3C
+AFIP	0	My Animal Centre in Africa (Europe) (En,Fr,De,Es,It)	25504D9F
+AFIX	0	My Animal Centre in Africa (Europe) (Sv,No,Da,Fi)	D89FD0F4
+AFKP	0	Franklin's Great Adventures (Europe) (En,Fr,De,Es,It,Nl,Pt,Da)	D6BF0873
+AFLE	0	Franklin's Great Adventures (USA) (En,Fr,Es)	07C80BDE
+AFND	0	Findet Nemo - Flucht in den Ozean (Germany)	4D28165C
+AFNE	0	Finding Nemo - Escape to the Big Blue (USA)	AEE8B9D0
+AFNP	0	Finding Nemo - Escape to the Big Blue (Europe)	691DF35E
+AFNX	0	Finding Nemo - Escape to the Big Blue (Europe) (Fr,Nl)	11D657C9
+AFNY	0	Finding Nemo - Escape to the Big Blue (Europe) (Es,It)	810AFFC8
+AFOE	0	Front Mission (USA)	96B4F76B
+AFQE	0	Imagine - Figure Skater (USA) (En,Fr,De,Es,It)	F4666DB9
+AFQP	0	Imagine - Figure Skater (Europe) (En,Fr,De,Es,It)	E8021C0A
+AFSE	0	FIFA Street 2 (USA) (En,Fr,De)	EA31B9A6
+AFSP	0	FIFA Street 2 (Europe) (En,Fr,De)	EFC1F097
+AFTE	0	Super Fruit Fall (USA)	DF5772B2
+AFTP	0	Super Fruit Fall (Europe) (En,Fr,De,Es,It)	03212F36
+AFUE	0	Mystery Dungeon - Shiren the Wanderer (USA)	1A88EDD5
+AFUP	0	Mystery Dungeon - Shiren the Wanderer (Europe)	9297B5FE
+AFVE	0	Fantastic Four - Rise of the Silver Surfer (USA) (En,Fr,De,Es,It)	DD8788C6
+AFVP	0	Fantastic Four - Rise of the Silver Surfer (Europe) (En,Fr,De,Es,It)	C29E9EAA
+AFWE	0	Flipper Critters (USA) (En,Fr,De,Es,It)	66CAC783
+AFWP	0	Flipper Critters (Europe) (En,Fr,De,Es,It)	0DC5A531
+AFXE	0	Final Fantasy Crystal Chronicles - Ring of Fates (USA) (En,Es)	E16B9300
+AFXP	0	Final Fantasy Crystal Chronicles - Ring of Fates (Europe) (En,Fr,De,Es)	295A54EB
+AFYD	0	Transformers - Decepticons (Germany)	56D42CD8
+AFYE	0	Transformers - Decepticons (USA)	F819E12E
+AFYE	1	Transformers - Decepticons (USA) (Rev 1)	582F6509
+AFYF	0	Transformers - Decepticons (France)	574883C2
+AFYI	0	Transformers - Decepticons (Italy)	6B3DA19A
+AFYP	0	Transformers - Decepticons (Europe)	33E4712E
+AFYP	1	Transformers - Decepticons (Europe) (Rev 1)	52726280
+AFYS	0	Transformers - Decepticons (Spain)	CA91D270
+AFYS	1	Transformers - Decepticons (Spain) (Rev 1)	99C4EB29
+AFZD	0	Transformers - Autobots (Germany)	93395BF0
+AFZD	1	Transformers - Autobots (Germany) (Rev 1)	76BEA66F
+AFZE	0	Transformers - Autobots (USA)	B7C56B08
+AFZE	1	Transformers - Autobots (USA) (Rev 1)	ADACEC20
+AFZF	0	Transformers - Autobots (France)	74C07D7D
+AFZF	1	Transformers - Autobots (France) (Rev 1)	6653141C
+AFZI	0	Transformers - Autobots (Italy)	AEC9022B
+AFZI	1	Transformers - Autobots (Italy) (Rev 1)	43FA025C
+AFZP	0	Transformers - Autobots (United Kingdom)	33B102FD
+AFZP	1	Transformers - Autobots (United Kingdom) (Rev 1)	1B76D7E9
+AFZS	0	Transformers - Autobots (Spain)	9E3C503B
+AFZS	1	Transformers - Autobots (Spain) (Rev 1)	42B29726
+AG2E	0	Guilty Gear - Dust Strikers (USA)	A067D112
+AG2P	0	Guilty Gear - Dust Strikers (Europe) (En,Fr,De,Es,It)	02239155
+AG5E	0	Garfield's Nightmare (USA) (En,Fr,Es)	DF5DA6D7
+AG5P	0	Garfield's Nightmare (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da,Fi)	CAB704BA
+AG7E	0	Tamagotchi Connection - Corner Shop (USA)	83B0D264
+AG7P	0	Tamagotchi Connexion - Corner Shop (Europe) (En,Fr,De,Es,It)	33F85A7E
+AG8E	0	Tamagotchi Connection - Corner Shop 2 (USA)	A1D64835
+AG8P	0	Tamagotchi Connexion - Corner Shop 2 (Europe) (En,Fr,De,Es,It)	60A9AFD0
+AGCE	0	Apollo Justice - Ace Attorney (USA)	AD99478D
+AGCP	0	Apollo Justice - Ace Attorney (Europe)	9FB7A35A
+AGCX	0	Apollo Justice - Ace Attorney (Europe) (Fr,De)	607F0E7F
+AGCY	0	Apollo Justice - Ace Attorney (Europe) (Es,It)	6A3647EE
+AGEE	0	GoldenEye - Rogue Agent (USA)	BB881C67
+AGEE	0	Star Wars - The Force Unleashed (USA) (Video)	270E3F47
+AGEF	0	GoldenEye - Au Service du Mal (France)	6AB30AD2
+AGEP	0	GoldenEye - Rogue Agent (Europe)	EDDD4B97
+AGFE	0	True Swing Golf (USA) (En,Ja,Fr,De,Es,It)	F941572A
+AGFP	0	Nintendo Touch Golf - Birdie Challenge (Europe) (En,Ja,Fr,De,Es,It)	9EEFD91F
+AGLE	0	Point Blank DS (USA)	8497F1BF
+AGLP	0	Point Blank DS (Europe) (En,Fr,De,Es)	749F1CEF
+AGNE	0	Golden Nugget Casino DS (USA)	EC9DA3AB
+AGNP	0	Golden Nugget Casino DS (Europe) (En,Fr,De)	3AFA3E78
+AGRP	0	Guru Guru (Europe) (En,Fr,De,Es,It)	01FAA63B
+AGVE	0	Garfield - A Tail of Two Kitties (USA) (En,Fr,Es)	E3F404A1
+AGVP	0	Garfield 2 (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da,Fi)	D65D03FD
+AGWE	0	Freedom Wings (USA)	4AD124A8
+AGWP	0	Freedom Wings (Europe)	4C24CB2D
+AGXE	0	Greg Hastings' Tournament Paintball Max'd (USA)	0711F7A7
+AGXP	0	Greg Hastings' Tournament Paintball Max'd (Europe)	F269A297
+AGYE	0	Phoenix Wright - Ace Attorney (USA)	BE5FB8D8
+AGYP	0	Phoenix Wright - Ace Attorney (Europe) (En,Fr)	0DF2DEE2
+AGYX	0	Phoenix Wright - Ace Attorney (Europe) (De,Es,It)	80C7C813
+AH3E	0	Petz - Hamsterz Life 2 (USA)	B160EAD6
+AH3E	1	Petz - Hamsterz Life 2 (USA) (En,Fr,De,Es,It,Nl) (Rev 1)	5D9A9160
+AH3P	0	Hamsterz 2 (Europe)	34FB482E
+AH3X	1	Hamsterz 2 (Europe) (En,Fr,De,Es,It,Nl) (Rev 1)	8C1D070E
+AH3X	2	Hamsterz 2 (Europe) (En,Fr,De,Es,It,Nl) (Rev 2)	C5B5D7D1
+AH5D	0	Ab durch die Hecke (Germany)	ADFC811A
+AH5E	0	Bee Movie Game (USA) (Video)	433EB126
+AH5E	0	Over the Hedge (USA)	E5EC2E81
+AH5E	0	Over the Hedge (USA) (Video)	FB393EFC
+AH5F	0	Nos Voisins, les Hommes (France)	48162A99
+AH5H	0	Over the Hedge - Beesten bij de Buren (Netherlands)	AF7CFB5C
+AH5I	0	Gang del Bosco, La (Italy)	4C027743
+AH5P	0	Over the Hedge (Europe)	D5A360E2
+AH5S	0	Vecinos Invasores (Spain)	27A8B56B
+AH6E	0	Honeycomb Beat (USA)	729A12B5
+AH6P	0	Honeycomb Beat (Europe) (En,Fr,De,Es,It)	1CA239AA
+AH8E	0	Bionicle Heroes (USA)	821F4CE4
+AH8P	0	Bionicle Heroes (Europe) (En,Fr,De,Es,It,Da)	D9C306E5
+AH9E	0	Tony Hawk's American Sk8land (USA)	EAA5B049
+AH9P	0	Tony Hawk's American Sk8land (Europe) (En,Fr,De,Es,It)	EA283807
+AHBE	0	4 Game Fun Pack - Monopoly + Boggle + Yahtzee + Battleship (USA)	C9AEAA82
+AHBP	0	4 Game Fun Pack - Monopoly + Boggle + Yahtzee + Battleship (Europe)	E9EE3900
+AHDE	0	Jam Sessions - Sing and Play Guitar (USA) (En,Fr,De,Es,It,Nl)	A0359680
+AHDE	1	Jam Sessions - Sing and Play Guitar (USA) (En,Fr,De,Es,It,Nl) (Rev 1)	60CB0405
+AHDP	0	Jam Sessions - Sing & Play Guitar (Europe) (En,Fr,De,Es,It,Nl)	55008AF2
+AHEE	0	Heroes of Mana (USA)	962962EE
+AHEP	0	Heroes of Mana (Europe)	7F7FAEA0
+AHFE	0	Happy Feet (USA) (En,Fr)	C212DA20
+AHFP	0	Happy Feet (Europe) (En,Fr,De,Es,It)	5C99F91F
+AHHE	0	Hi Hi Puffy AmiYumi - The Genie & the Amp (USA)	FE190834
+AHHP	0	Hi Hi Puffy AmiYumi - The Genie & the Amp (Europe) (En,Fr,De,Es,It)	09A8C17A
+AHJE	0	Paws & Claws - Best Friends - Dogs & Cats (USA)	1A1B9CB4
+AHJP	0	Best Friends - Hunde & Katzen (Germany) (En,De)	3E79E123
+AHJX	0	My Best Friends - Cats & Dogs (Europe) (En,Fr,De,Es,It)	1FE176EA
+AHJY	0	Best Friends - Mijn Honden en Katten (Netherlands) (En,Nl)	A4F9C317
+AHKE	0	Hoshigami - Ruining Blue Earth - Remix (USA)	2CBB8849
+AHKF	0	Hoshigami (France)	1AEBE469
+AHKP	0	Hoshigami (Europe)	B64B393B
+AHNE	0	Hannah Montana (USA)	0428568B
+AHNP	0	Hannah Montana (Europe) (En,Fr,De,Es,It,Nl)	BEEE460A
+AHPE	0	Harry Potter and the Goblet of Fire (USA) (En,Fr,De,Es,It)	1FEA6117
+AHPP	0	Harry Potter and the Goblet of Fire (Europe) (En,Fr,De,Es,It)	1F500E4F
+AHRE	0	Fullmetal Alchemist - Dual Sympathy (USA)	FDBF059A
+AHRP	0	Fullmetal Alchemist - Dual Sympathy (Europe)	A3472B91
+AHSE	0	Izuna - Legend of the Unemployed Ninja (USA)	223E136F
+AHSP	0	Izuna - The Legend of the Ninja (Europe) (En,Fr,It)	5813B124
+AHTP	0	Miss Spider's Sunny Patch Friends - Harvest Time Hop and Fly (Europe) (En,Fr,De,Es,It,Nl)	267DC169
+AHTP	1	Miss Spider's Sunny Patch Friends - Harvest Time Hop and Fly (Europe) (En,Fr,De,Es,It,Nl) (Rev 1)	0FD1DCB8
+AHVE	0	Scurge - Hive (USA) (En,Fr,Es)	F677306F
+AHVP	0	Scurge - Hive (Europe) (En,Fr,De,Es,It)	1C53886F
+AHZE	0	Horsez (USA) (En,Fr,Es)	357C69B2
+AHZH	0	Pippa Funnell (Europe) (En,Fr,De,Es,Nl)	CC3CB56E
+AHZP	0	Pippa Funnell (Europe) (En,Fr,De,Es)	D3F9E7DB
+AI2E	0	High School Musical - Makin' the Cut! (USA) (En,Fr,De,Es,It)	F4EB7FC9
+AI2P	0	High School Musical - Makin' the Cut! (Europe) (En,Fr,De,Es,It)	1FFC42F8
+AI3P	0	Pferd & Pony - Mein Gestuet (Europe) (En,De)	5552E50D
+AI3W	0	Horse & Foal - My Riding Stables (Europe) (En,Sv,No,Da)	059D18C1
+AI3X	0	Paard & Pony - Mijn Paardenstal (Netherlands) (En,Nl)	4A252502
+AI3Y	0	Horse & Foal - My Riding Stables (Europe) (En,Fr,De)	FF0BDF0B
+AI3Z	0	Horse & Foal - My Riding Stables (Europe) (En,Es,It)	EF3959C9
+AI8E	0	Brothers in Arms DS (USA) (En,Fr,Es)	C1BB053C
+AI8P	0	Brothers in Arms DS (Europe) (En,Fr,De,Es,It)	16EE4E2A
+AIAE	0	Ice Age 2 - The Meltdown (USA)	B5A0DC62
+AIAP	0	Ice Age 2 - The Meltdown (Europe) (En,Fr,De,Es,It,Nl)	99FE2176
+AICE	0	Incredibles, The - Rise of the Underminer (USA)	95BFB104
+AICP	0	Incredibles, The - Rise of the Underminer (United Kingdom)	69540200
+AICX	0	Incredibles, The - Rise of the Underminer (Europe) (En,Fr,De,Es,It)	7ED82E28
+AISE	0	Space Invaders Revolution (USA) (En,Fr,De,Es,It)	DA6114B7
+AISP	0	Space Invaders Revolution (Europe) (En,Fr,De,Es,It)	2E863354
+AITE	0	Impossible Mission (USA)	20331040
+AITP	0	Impossible Mission (Europe) (En,Fr,De,Es,It)	1CE70899
+AIYE	0	InuYasha - Secret of the Divine Jewel (USA)	240EC6CE
+AJBE	0	Chibi-Robo! - Park Patrol (USA)	22B3DD77
+AJLE	0	Justice League Heroes (USA)	FA738FE3
+AJLP	0	Justice League Heroes (Europe) (En,Fr,De,Es,It)	13FE70E6
+AJNE	0	Master Jin Jin's IQ Challenge (USA)	F611AD0E
+AJNP	0	MinDStorm - Train Your Brain (Europe) (En,Fr,De,Es,It)	8979C29F
+AJPE	0	James Pond - Codename Robocod (USA)	73AA5EEB
+AJPP	0	James Pond - Codename Robocod (Europe) (En,Fr,De,Es,It)	6503DF52
+AJQE	0	Master of Illusion (USA, Australia)	35AA534A
+AJQP	0	Magic Made Fun - Perform Tricks That Will Amaze Your Friends! (Europe) (En,Fr,De,Es,It)	D0327B34
+AJRE	0	Dragon Quest Monsters - Joker (USA)	48C6C7D3
+AJRP	0	Dragon Quest Monsters - Joker (Europe) (En,Fr,De,Es,It)	BB656CAF
+AJTE	0	Tom and Jerry Tales (USA) (En,Fr,Es)	A90631AA
+AJTP	0	Tom and Jerry Tales (Europe) (En,Fr,De,Es,It)	F6143C42
+AK2E	0	LifeSigns - Surgical Unit (USA)	EFFC24A2
+AK2X	0	LifeSigns - Hospital Affairs (Europe) (En,Fr,De,Es,It)	E0DDE4FD
+AK3E	0	Cookie & Cream (USA)	BEF61FE4
+AK3P	0	Cookie & Cream (Europe) (En,Fr,De,Es,It)	8FB5A6B4
+AKAE	0	Rub Rabbits!, The (USA) (En,Ja,Fr,De,Es,It)	2A92566B
+AKAP	0	Rub Rabbits!, The (Europe) (En,Ja,Fr,De,Es,It)	8714020B
+AKDE	0	Trauma Center - Under the Knife (USA)	0622460A
+AKDP	0	Trauma Center - Under the Knife (Europe) (En,Fr,De,Es,It)	8D818387
+AKGE	0	Fossil League - Dino Tournament Championship (USA)	F7B0BC9B
+AKGP	0	Fossil League - Dino Tournament Championship (Europe)	23216EA6
+AKPE	0	Kim Possible - Kimmunicator (USA) (En,Fr)	D5C86213
+AKPP	0	Kim Possible - Kimmunicator (Europe) (En,Fr,De,Es,It)	13AAB60B
+AKQE	0	Peter Jackson's King Kong - The Official Game of the Movie (USA) (En,Fr,De,Es,It,Nl,Sv,No,Da,Fi)	2917FC11
+AKQE	1	Peter Jackson's King Kong - The Official Game of the Movie (USA) (En,Fr,De,Es,It,Nl,Sv,No,Da,Fi) (Rev 1)	72A68EAB
+AKQP	1	Peter Jackson's King Kong - The Official Game of the Movie (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da,Fi) (Rev 1)	CB3C5AC3
+AKUE	0	Cartoon Network Racing (USA) (En,Fr,Es)	64BE4C3C
+AKUP	0	Cartoon Network Racing (Europe) (En,Fr,De,Es,It,Sv,No,Da)	F330DC91
+AKWE	0	Kirby - Squeak Squad (USA)	5C90DF04
+AKWP	0	Kirby - Mouse Attack (Europe) (En,Fr,De,Es,It)	DF8258D2
+AKYE	0	Etrian Odyssey (USA)	7F723E35
+AKYP	0	Etrian Odyssey (Europe) (En,Fr,De,Es,It)	F6484AE2
+AL2E	0	Lost in Blue 2 (USA) (En,Ja,Fr,De,Es,It)	46A817F8
+AL2P	0	Lost in Blue 2 (Europe) (En,Fr,De,Es,It)	50E7D3F9
+AL3E	0	SpongeBob's Atlantis SquarePantis (USA)	7AF85F6A
+AL3P	0	SpongeBob's Atlantis SquarePantis (Europe) (En,Fr)	46E65DD4
+AL3X	0	SpongeBob's Atlantis SquarePantis (Europe) (De,El)	20DEAFA2
+AL3Y	0	SpongeBob's Atlantis SquarePantis (Europe) (Es,It)	28B74C7F
+AL5E	0	Code Lyoko (USA) (En,Fr,Es)	A3CB63B9
+AL5P	0	Code Lyoko (Europe) (En,Fr,Es,It)	FE54E1E5
+AL7E	0	LEGO Star Wars II - The Original Trilogy (USA)	6F4D9CBC
+AL7E	1	LEGO Star Wars II - The Original Trilogy (USA) (Rev 1)	5A3EB1E7
+AL7P	0	LEGO Star Wars II - The Original Trilogy (Europe) (En,Fr,De,Es,It,Da)	1E3FB88C
+AL8E	0	Lara Croft Tomb Raider - Legend (USA) (En,Fr,De,Es,It)	B844B99D
+AL8P	0	Lara Croft Tomb Raider - Legend (Europe) (En,Fr,De,Es,It)	1784E7DE
+ALCP	0	Animaniacs - Lights, Camera, Action! (Europe) (En,Fr,De,Es,It)	993BA22D
+ALCP	1	Animaniacs - Lights, Camera, Action! (Europe) (En,Fr,De,Es,It) (Rev 1)	D97FDF24
+ALDE	0	Tao's Adventure - Curse of the Demon Seal (USA)	451059DC
+ALDP	0	Tao's Adventure - Curse of the Demon Seal (Europe) (En,Fr,De,Es,It)	87AF8A5A
+ALHE	0	Flushed Away (USA)	0713A85D
+ALHP	0	Flushed Away (Europe)	57FCC4FA
+ALHX	0	Flushed Away (Europe) (Fr,Es)	F7BE10CF
+ALHY	0	Flushed Away (Europe) (De,It)	FCEA09CA
+ALJE	0	Pet Alien - An Intergalactic Puzzlepalooza (USA) (En,Fr,Es)	0E51204F
+ALJP	0	Pet Alien (Europe) (En,Fr,De,Es,It)	876AE0C0
+ALKE	0	Lunar Knights (USA) (En,Es)	B74EB813
+ALKP	0	Lunar Knights (Europe) (En,Fr,De,Es,It)	84953087
+ALNE	0	Lunar - Dragon Song (USA)	15C991C9
+ALTE	0	Lionel Trains - On Track (USA)	33575B73
+ALTP	0	Lionel Trains - On Track (Europe) (En,Fr,De,Es,It)	20AC99B8
+ALUP	0	Lunar - Genesis (Europe)	54F63F15
+ALVE	0	Hamsterz Life (USA)	085D1B2F
+ALVP	0	Hamsterz Life (Europe)	54F0CA65
+ALWD	0	Ratatouille (Germany)	B29C2CF8
+ALWE	0	Ratatouille (USA)	DA6230D3
+ALWP	0	Ratatouille (Europe) (En,Sv,No,Da)	F0C97BCD
+ALWU	0	Ratatouille (United Kingdom)	E0EA15B2
+ALWX	0	Ratatouille (Europe) (Fr,Nl)	B5C0471C
+ALWY	0	Ratatouille (Europe) (It,El)	E808993A
+ALWZ	0	Ratatouille (Europe) (Es,Pt)	DC3B47D9
+ALXE	0	Alex Rider - Stormbreaker (USA)	62CA01D6
+ALXP	0	Alex Rider - Stormbreaker (Europe)	96398140
+ALXX	0	Alex Rider - Stormbreaker (Europe) (En,Fr,De,Es)	51764CAA
+ALYD	0	Looney Tunes - Duck Amuck (Germany)	3B692027
+ALYE	0	Looney Tunes - Duck Amuck (USA)	DB35BEF2
+ALYF	0	Looney Tunes - Duck Amuck (France)	6702C20B
+ALYI	0	Looney Tunes - Duck Amuck (Italy)	27E3EF41
+ALYP	0	Looney Tunes - Duck Amuck (United Kingdom)	97DEEAE1
+ALYS	0	Looney Tunes - Duck Amuck (Spain)	0BA0AC1E
+AM6E	0	Madden NFL 06 (USA)	00204884
+AM6P	0	Madden NFL 06 (Europe)	94844D65
+AM7E	0	QuickSpot (USA)	ECBB6925
+AM8E	0	Monster House (USA) (En,Fr)	ACA42702
+AM8P	0	Monster House (United Kingdom)	FA3AC28F
+AM8X	0	Monster House (Europe) (En,Fr,De,Es,It,Sv,Da)	04BC52B3
+AM9E	0	LostMagic (USA) (En,Fr,De,Es)	65A05916
+AM9P	0	LostMagic (Europe) (En,Fr,De,Es)	0E34F28E
+AMCE	0	Mario Kart DS (USA, Australia) (En,Fr,De,Es,It)	D47555BE
+AMCP	0	Mario Kart DS (Europe) (En,Fr,De,Es,It)	94E8127E
+AMDE	0	Madden NFL 2005 (USA)	11A55C2C
+AMGD	0	Madagascar (Germany)	5F25CC1E
+AMGE	0	Madagascar (USA)	2EC117B7
+AMGF	0	Madagascar (France)	4986652F
+AMGH	0	Madagascar (Netherlands)	B8610E92
+AMGI	0	Madagascar (Italy)	422503AD
+AMGP	0	Madagascar (Europe)	9994C738
+AMGS	0	Madagascar (Spain)	BF7D7366
+AMHE	0	Metroid Prime - Hunters (USA, Australia)	7FE4554A
+AMHE	1	Metroid Prime - Hunters (USA) (Rev 1)	303E6FC4
+AMHP	0	Metroid Prime - Hunters (Europe) (En,Fr,De,Es,It)	DC075FD0
+AMHP	1	Metroid Prime - Hunters (Europe) (En,Fr,De,Es,It) (Rev 1)	8DC4D756
+AMOE	0	Super Monkey Ball - Touch & Roll (USA) (En,Fr,De,Es,It)	AD0C8379
+AMOP	0	Super Monkey Ball - Touch & Roll (Europe) (En,Fr,De,Es,It)	7394B0C2
+AMPE	0	Mage Knight - Destiny's Soldier (USA)	3A95A3A4
+AMQE	0	Mario vs. Donkey Kong 2 - March of the Minis (USA)	6399A545
+AMQP	0	Mario vs. Donkey Kong 2 - March of the Minis (Europe) (En,Fr,De,Es,It)	11652805
+AMTE	0	Meteos (USA)	E88BF82E
+AMTP	0	Meteos (Europe) (En,Fr,De,Es,It)	2ED041E2
+AMUE	0	Big Mutha Truckers (USA)	DED151F6
+AMUP	0	Big Mutha Truckers (Europe) (En,Fr,De,Es,It)	B7B718A5
+AMVE	0	Marvel Nemesis - Rise of the Imperfects (USA)	0C6EF6B3
+AMVP	0	Marvel Nemesis - Rise of the Imperfects (Europe) (En,Fr,De)	03D2B964
+AMWE	0	Micro Machines V4 (USA)	4E1300E2
+AMWP	0	Micro Machines V4 (Europe) (En,Fr,De,Es,It)	B4F05A0F
+AMXE	0	Monster Trucks DS (USA)	1EC21B14
+AMXP	0	Monster Trucks DS (Europe) (En,Fr,De)	F192781A
+AN4E	0	Naruto - Ninja Council 3 (USA)	550CD668
+AN4P	0	Naruto - Ninja Council - European Version (Europe) (En,Fr,De,Es,It)	30B51814
+AN6E	0	TMNT (USA) (En,Fr,De,Es,It)	7A5688F0
+AN6P	0	TMNT - Teenage Mutant Ninja Turtles (Europe) (En,Fr,De,Es,It,Nl)	DB6AAABD
+AN7E	0	Need for Speed Carbon - Own the City (USA) (En,Fr,De,Es,It)	9DEAFFAF
+AN7P	0	Need for Speed Carbon - Own the City (Europe) (En,Fr,De,Es,It)	D0517323
+AN8E	0	Princess Natasha - Student, Secret Agent, Princess (USA)	42597245
+AN8P	0	Princess Natasha - Student, Secret Agent, Princess (Europe) (En,Fr,De,Es,It)	BA1FB362
+AN9E	0	Little Mermaid, The - Ariel's Undersea Adventure (USA) (En,Fr,De,Es,It)	FE669FC8
+AN9P	0	Little Mermaid, The - Ariel's Undersea Adventure (Europe) (En,Fr,De,Es,It)	07BE0B46
+ANDE	0	Brain Age - Train Your Brain in Minutes a Day! (USA)	40BB7A81
+ANDE	1	Brain Age - Train Your Brain in Minutes a Day! (USA) (Rev 1)	10E8D76B
+ANDP	0	Dr Kawashima's Brain Training - How Old Is Your Brain (Europe) (En,Fr,De,Es,It,Nl)	FE158662
+ANFE	0	Madden NFL 07 (USA)	351EDFA2
+ANFP	0	Madden NFL 07 (Europe)	1D04964B
+ANGP	0	English Training - Have Fun Improving Your Skills (Europe) (Fr,De,Es,It,Nl)	DCBB82E7
+ANIE	0	Luminous Arc (USA)	A02C3FDC
+ANIP	0	Luminous Arc (Europe)	A5318B76
+ANJE	0	Teenage Mutant Ninja Turtles 3 - Mutant Nightmare (USA)	CFF70868
+ANJP	0	Teenage Mutant Ninja Turtles 3 - Mutant Nightmare (Europe) (En,Fr,De,Es,It)	B39AAF0E
+ANKE	0	Rhythm 'n Notes - Improve Your Music Skills (USA)	39C3485C
+ANKP	0	Rhythm 'n Notes (Europe) (En,Fr,Es,It)	9E53E020
+ANLE	0	Nacho Libre (USA)	B3AF0B75
+ANLP	0	Nacho Libre (Europe) (En,Fr,De)	87BD0C34
+ANME	0	Brain Age 2 - More Training in Minutes a Day! (USA) (En,Fr,Es)	FE57245D
+ANMP	0	More Brain Training from Dr Kawashima - How Old Is Your Brain (Europe) (En,Fr,De,Es,It,Nl)	1A6B940D
+ANOE	0	Trace Memory (USA)	A4367094
+ANOP	0	Another Code - Two Memories (Europe) (En,Fr,De,Es,It)	66A34884
+ANPE	0	Danny Phantom - Urban Jungle (USA)	00B88D1B
+ANPP	0	Danny Phantom - Urban Jungle (Europe) (En,Fr,De,Es)	2672B534
+ANRP	0	Naruto - Ninja Council 2 - European Version (Europe) (En,Fr,De,Es,It)	60400DB2
+ANSE	0	Nanostray (USA)	F0185769
+ANSP	0	Nanostray (Europe) (En,Fr,De)	1D3054E0
+ANTE	0	Naruto - Path of the Ninja 2 (USA) (En,Fr)	1E3E744F
+ANUE	0	Nicktoons Unite! (USA)	2F59F5E1
+ANUP	0	SpongeBob SquarePants and Friends Unite! (Europe) (En,Fr,De,Es,Nl)	0E01F2C9
+ANWE	0	Need for Speed - Most Wanted (USA)	D1B092EC
+ANWP	0	Need for Speed - Most Wanted (Europe) (En,Fr,De,Es,It)	7919F69F
+ANXE	0	Nanostray 2 (USA)	6A3C2E8F
+ANXP	0	Nanostray 2 (Europe) (En,Fr,De,Es,It)	D405B390
+ANYE	0	River King - Mystic Valley (USA)	5313BB9C
+ANYP	0	Harvest Fishing (Europe) (En,Fr,De,Es,It)	6DEED5E2
+ANZE	0	New Zealand Story Revolution (USA) (En,Fr,Es)	0F979955
+ANZP	0	New Zealand Story Revolution (Europe) (En,Fr,De,Es,It)	0F038F8B
+AO3E	0	Pogo Island (USA)	EAE99EC4
+AO3P	0	Pogo Island (Europe)	1C108C34
+AO6E	0	Ontamarama (USA)	FF4B80E0
+AO8E	0	TouchMaster (USA)	FC123ADF
+AO8E	1	TouchMaster (USA) (Rev 1)	6B7740C4
+AO8P	0	TouchMaster (Europe) (En,Fr,De,Es,It)	F2FEFF45
+AOSD	0	Elite Beat Agents (Germany)	65CD5BB0
+AOSE	0	Elite Beat Agents (USA)	26BC50A1
+AOSF	0	Elite Beat Agents (France)	BFC297D5
+AOSI	0	Elite Beat Agents (Italy)	CEC54D7E
+AOSP	0	Elite Beat Agents (Europe)	6F86D8CF
+AOSS	0	Elite Beat Agents (Spain)	E7B13369
+AOWE	0	Power Play Pool (USA)	718C4C80
+AOWP	0	Power Play Pool (Europe) (En,Fr,De,Es,It)	B975F850
+AOXP	0	Asterix & Obelix XXL 2 - Mission Wifix (Europe) (En,Fr,De,Es,It,Nl)	5F50B884
+AOYE	0	Cake Mania (USA)	74DD3A4B
+AOYP	0	Cake Mania (Europe) (En,Fr,De,Es,It)	EE4A5DE7
+AOZE	0	Touch Detective (USA)	C5D56B0F
+AOZF	0	Touch Detective (France)	6FFACF0E
+AOZI	0	Mystery Detective (Italy)	2B2881E0
+AOZP	0	Mystery Detective (Europe)	58BD1151
+AP2E	0	Metroid Prime Pinball (USA)	AE000914
+AP2P	0	Metroid Prime Pinball (Europe) (En,Fr,De,Es,It)	685897B3
+APAD	5	Pokemon - Perl-Edition (Germany) (Rev 5)	95A4FCAB
+APAE	5	Pokemon - Pearl Version (Europe) (Rev 5)	BA6D0397
+APAE	5	Pokemon - Pearl Version (USA) (Rev 5)	E2D87EBF
+APAF	5	Pokemon - Version Perle (France) (Rev 5)	3B0F21C6
+APAI	5	Pokemon - Versione Perla (Italy) (Rev 5)	C6EACC7D
+APAS	5	Pokemon - Edicion Perla (Spain) (Rev 5)	4B3E6450
+APCE	0	Pac-Pix (USA)	F6AF8061
+APCP	0	Pac-Pix (Europe) (En,Fr,De,Es,It)	652FE4BC
+APDE	0	Pokemon Dash (USA)	0D8B2B06
+APDP	0	Pokemon Dash (Europe) (En,Fr,De,Es,It)	59641A93
+APGE	0	Top Gun (USA)	F4C62F67
+APGP	0	Top Gun (Europe)	B41D8EC9
+APHE	0	Pokemon Mystery Dungeon - Blue Rescue Team (USA, Australia)	B6C4143E
+APHP	0	Pokemon Mystery Dungeon - Blue Rescue Team (Europe) (En,Fr,De,Es,It)	A28B5A7A
+APLE	0	Magnetica (USA)	AD5C0DD2
+APLE	0	Magnetica - Multiplayer (USA) (DS Broadcast)	49530655
+APLP	0	Actionloop (Europe) (En,Fr,De,Es,It)	C4F612F6
+APNE	0	Pac'n Roll (USA)	A9A1D018
+APNP	0	Pac'n Roll (Europe) (En,Fr,De,Es,It)	23A56CED
+APPD	0	Ping Pals (Germany)	5ACBD85E
+APPD	0	Ping Pals - Multiplayer (Germany) (DS Broadcast)	904CA5C8
+APPE	0	Ping Pals (USA)	7BBBABEE
+APPF	0	Ping Pals (France)	F9B5D247
+APPF	0	Ping Pals - Multiplayer (France) (DS Broadcast)	BEE5D2B4
+APPP	0	Ping Pals (United Kingdom)	E7326834
+APPP	0	Ping Pals - Multiplayer (Europe) (DS Broadcast)	A0F142A0
+APRE	0	EZ-Flash V (World) (Unl)	0634386D
+APRE	0	Feel the Magic - XY-XX (USA) (En,Ja)	662D929F
+APRP	0	Project Rub (Europe) (En,Ja,Fr,De,Es,It)	1915C4BB
+APTE	0	Pokemon Trozei! (USA)	ED8751A6
+APTP	0	Pokemon Link! (Europe) (En,Fr,De,Es,It)	B1458DA6
+APWE	0	Pac-Man World 3 (USA)	AB0FE036
+APWP	0	Pac-Man World 3 (Europe)	592757B9
+APYE	0	Puyo Pop Fever (USA) (En,Ja)	524CFD49
+APYP	0	Puyo Pop Fever (Europe) (En,Ja)	31DAE785
+AQ3D	0	Spider-Man 3 (Germany)	2DE67F89
+AQ3E	0	Spider-Man 3 (USA)	B07DB1EE
+AQ3F	0	Spider-Man 3 (France)	53473B24
+AQ3I	0	Spider-Man 3 (Italy)	FFBCDD75
+AQ3P	0	Spider-Man 3 (United Kingdom)	49EB3DD7
+AQ3S	0	Spider-Man 3 (Spain)	191F9AA3
+AQ4E	0	SpongeBob SquarePants - Creature from the Krusty Krab (USA)	68D7B50F
+AQ4P	0	SpongeBob SquarePants - Creature from the Krusty Krab (Europe) (En,Fr,De,Nl)	F7067D0B
+AQ5E	0	Spelling Challenges and More! (USA)	B32CF256
+AQ5P	0	Spellbound (Europe) (En,Fr,De,Es,It)	D09C3118
+AQ9E	0	Purr Pals (USA)	63CAC63F
+AQ9P	0	Purr Pals (Europe) (En,Es,It)	5B85A976
+AQ9X	0	Purr Pals (Europe) (En,Fr,De)	3FDD9B7C
+AQAE	0	Open Season (USA) (En,Fr,Es,Nl)	CF0AF834
+AQAP	0	Open Season (Europe) (En,Fr,Es,Nl)	7C12E2DA
+AQAX	0	Open Season (Europe) (En,Fr,De,Es,It,Sv,No,Da,Fi)	E8D9F024
+AQBE	0	Kurupoto - Cool Cool Stars (USA)	FE3963D8
+AQBP	0	Starz (Europe) (En,Fr,Es,It)	C3C852BD
+AQIE	0	MySims (USA) (En,Fr,Es)	B97162A2
+AQIP	0	MySims (Europe) (En,Fr,De,Es,It,Nl)	57EC9D99
+AQJE	0	Crash of the Titans (USA)	ED0B8BE6
+AQJP	0	Crash of the Titans (Europe) (En,Fr,De,Es,It,Nl)	FF19049B
+AQLE	0	March of the Penguins (USA)	FF2B6EA8
+AQLP	0	March of the Penguins (Europe) (En,Fr,De,Es,It)	A3C3AE10
+AQME	0	Sudoku Mania - Enhance Your Critical Thinking Skills! (USA)	EC9C9B33
+AQMF	0	Sudokumaniacs (France)	F2552937
+AQMP	0	Sudokumaniacs (Europe) (En,De,Es,It)	FD934F03
+AQQE	0	Turn It Around (USA)	89262F73
+AQQP	0	Turn It Around (Europe)	B53E2D79
+AQTE	0	Konductra (USA)	6643D42D
+AQWE	0	Puzzle Quest - Challenge of the Warlords (USA)	37923EFB
+AQWP	0	Puzzle Quest - Challenge of the Warlords (United Kingdom)	8C17C3AB
+AQWX	0	Puzzle Quest - Challenge of the Warlords (Europe) (En,Fr,De,Es,It)	D482C8EE
+AR2X	0	Kilari - Na-san, Mon Meilleur Ami (Europe) (Fr,Es,It)	A1574CCE
+AR5E	0	Rayman - Raving Rabbids (USA) (En,Fr,Es)	AA968CCB
+AR5P	0	Rayman - Raving Rabbids (Europe) (En,Fr,De,Es,It,Nl)	51E00DB4
+AR7P	0	Kira Kira Pop Princess (Europe) (En,Fr,It)	89200C0E
+ARBE	0	Robots (USA)	85B2EB1A
+ARBP	0	Robots (Europe) (En,Fr,De,Es,It)	35281C5C
+ARCE	0	Mini RC Rally (USA)	CA8C7752
+ARDE	0	American Dragon - Jake Long - Attack of the Dark Dragon (USA) (En,Fr,De,Es,It)	4D7856B3
+ARDP	0	American Dragon - Jake Long (Europe) (En,Fr,De,Es,It)	0AB5344E
+AREE	0	Naruto - Ninja Destiny (USA) (En,Fr)	5BB0875E
+AREP	0	Naruto - Ninja Destiny - European Version (Europe) (En,Fr,De,Es,It)	362E5F9B
+ARFE	0	Rune Factory - A Fantasy Harvest Moon (USA)	566483FF
+ARFP	0	Rune Factory - A Fantasy Harvest Moon (Europe) (En,Fr,De,Es,It)	5FF5CCBA
+ARGE	0	Pokemon Ranger (USA)	6C632E0B
+ARGP	0	Pokemon Ranger (Europe) (En,Fr,De,Es,It)	1658A03A
+ARIE	0	Rainbow Islands Revolution (USA)	5A59C479
+ARIP	0	Rainbow Islands Revolution (Europe)	E59A779A
+ARME	0	Mario & Luigi - Partners in Time (USA)	885E88AF
+ARME	1	Mario & Luigi - Partners in Time (USA) (Rev 1)	7DF9B3F0
+ARMP	0	Mario & Luigi - Partners in Time (Europe) (En,Fr,De,Es,It)	3184FBC4
+ARNE	0	Meet the Robinsons (USA)	37433519
+ARNP	0	Meet the Robinsons (Europe) (En,Fr,De,Es,It,Nl)	4D38E8DD
+ARPE	0	Superman Returns (USA) (En,Fr,De,Es,It)	EA8AD625
+ARPP	0	Superman Returns (Europe) (En,Fr,De,Es,It)	DD6DB000
+ARRE	0	Ridge Racer DS (USA, Europe)	0AD5A96F
+ARVE	0	That's So Raven - Psychic on the Scene (USA)	6D066C71
+ARYE	0	Rayman DS (USA) (En,Fr,Es)	AA6EA8E3
+ARYP	0	Rayman DS (Europe) (En,Fr,De,Es,It)	3AA858B9
+ARZE	0	Mega Man ZX (USA)	B4AC7C0B
+ARZP	0	Mega Man ZX (Europe) (En,Ja,Fr,De,Es,It)	7A37B5FC
+AS2E	0	Spider-Man 2 (USA)	3B275B19
+AS2P	0	Spider-Man 2 (United Kingdom)	50E40831
+AS2X	0	Spider-Man 2 (Europe) (En,Fr,De,Es,It)	23E04D56
+AS3E	0	Shrek - Super Slam (USA)	1C1D8C2B
+AS3P	0	Shrek - Super Slam (Europe) (En,Fr,De,Es,It,Nl)	646776EB
+AS4E	0	Steel Horizon (USA)	DF1B9B43
+AS4P	0	Steel Horizon (Europe) (En,Fr,De,Es,It)	38525A6F
+AS5E	0	Strawberry Shortcake - Strawberryland Games (USA) (En,Fr,Es)	34C33BAD
+AS5P	0	Strawberry Shortcake - Strawberryland Games (Europe) (En,Fr,De,Es,No,Da)	AB07D1B9
+AS7E	0	Summon Night - Twin Age (USA)	59A23213
+AS9E	0	SpongeBob SquarePants - The Yellow Avenger (USA)	F804596C
+AS9P	0	SpongeBob SquarePants - The Yellow Avenger (United Kingdom)	6A72778F
+AS9X	0	SpongeBob SquarePants - The Yellow Avenger (Europe) (En,Fr,De,Es,It,Nl)	40900706
+ASBE	0	SBK - Snowboard Kids (USA)	7AC43D00
+ASBP	0	SBK - Snowboard Kids (Europe) (En,Fr,De)	F852109A
+ASCE	0	Sonic Rush (USA) (En,Ja,Fr,De,Es,It)	3D630830
+ASCP	0	Sonic Rush (Europe) (En,Ja,Fr,De,Es,It)	0A0DEC19
+ASDE	0	Scooby-Doo! - Unmasked (USA) (En,Fr)	AD081A1D
+ASDP	0	Scooby-Doo! - Unmasked (Europe) (En,Fr,Es,It)	2A7AF742
+ASEE	0	Children of Mana (USA, Australia)	796CC1E3
+ASEP	0	Children of Mana (Europe) (En,Fr,De,Es,It)	26AC32AC
+ASFE	0	Star Fox Command (USA, Australia)	89883212
+ASFP	0	Star Fox Command (Europe) (En,Fr,De,Es,It)	BD31B347
+ASHE	0	Asphalt - Urban GT (USA) (En,Fr,Es)	4F604498
+ASHP	0	Asphalt - Urban GT (Europe) (En,Fr,De,Es,It)	FE9F5D36
+ASIE	0	Urbz, The - Sims in the City (USA)	EC29F9F7
+ASIP	0	Urbz, The - Sims in the City (Europe) (En,Fr,De,Es,It)	675B75DE
+ASJE	0	Sims 2, The (USA) (En,Fr,De,Es,It)	0F98E0D5
+ASJP	0	Sims 2, The (Europe) (En,Fr,De,Es,It)	9F04AE42
+ASKE	0	Lost in Blue (USA)	4BEF9202
+ASKP	0	Lost in Blue (Europe) (En,Fr,De,Es,It)	B910ACBB
+ASLE	0	Suite Life of Zack & Cody, The - Tipton Trouble (USA) (En,Fr)	6FC7131C
+ASMA	0	Cartridge Construction Kit (World) (v1.22) (Unl)	67502D41
+ASMA	0	Data Max (World) (Unl)	4468C658
+ASMA	0	M3DS Simply & R4DS (World) (Unl)	B6A7EF44
+ASMA	0	Max Media Launcher (World) (Unl)	32BC42E5
+ASMA	0	Max Media Player (World) (v1.22) (Unl)	5F0EF374
+ASMA	0	Passcard 3 (World) (Unl)	47F0B70D
+ASMA	0	Passcard 3 (World) (v3.0) (v4.0) (Unl)	1209AC32
+ASMA	0	Passcard 3 (World) (v5.0) (Unl)	96694860
+ASMA	0	Passcard 3 (World) (v6.0) (Unl)	1D33D6B6
+ASMA	0	Super Key (World) (v4.0) (Unl)	1BF1FBE6
+ASMA	0	Super Key (World) (v5.0) (Unl)	6DFD6CF0
+ASMA	0	Super Key (World) (v6.0) (Unl)	C18C45E8
+ASME	0	CycloDS Evolution (World) (v1.1) (Unl)	C1590731
+ASME	0	EDGE (World) (Unl)	0DF38641
+ASME	0	Super Mario 64 DS (USA)	E6321562
+ASME	1	Super Mario 64 DS (USA, Australia) (Rev 1)	23A00DDF
+ASMP	0	Super Mario 64 DS (Europe) (En,Fr,De,Es,It)	29715DEC
+ASNE	0	Polarium (USA, Australia)	9B49BD53
+ASNP	0	Polarium (Europe) (En,Fr,De,Es,It)	7E1223DA
+ASPE	0	Super Princess Peach (USA)	BA66A82E
+ASPP	0	Super Princess Peach (Europe) (En,Fr,De,Es,It)	4AECE112
+ASQE	0	Sudoku Gridmaster (USA)	F07E01EF
+ASQP	0	Sudoku Master (Europe) (En,Fr,De,Es,It,Nl)	0DCB4E2F
+ASSE	0	Spyro - Shadow Legacy (USA)	F06E9ED7
+ASSP	0	Spyro - Shadow Legacy (Europe) (En,Fr,De,Es,It,Nl)	C4E4FA43
+ASTE	0	Star Wars - Episode III - Revenge of the Sith (USA) (En,Fr,De,Es,It,Nl)	905F8907
+ASTP	0	Star Wars - Episode III - Revenge of the Sith (Europe) (En,Fr,De,Es,It,Nl)	3F3F7DC8
+ASUE	0	Spectrobes (USA) (En,Fr,De,Es,It)	A4C2AECD
+ASUP	0	Spectrobes (Europe) (En,Fr,De,Es,It)	397141BD
+ASVE	0	Snood 2 - On Vacation (USA)	870EBAE6
+ASVP	0	Snood 2 - On Vacation (Europe) (En,Fr,De,Es,It)	11C299B7
+ASWE	0	Real Time Conflict - Shogun Empires (USA)	69CCC9CD
+ASZE	0	Miss Spider's Sunny Patch Friends - Harvest Time Hop and Fly (USA) (En,Fr,Es)	2B258CF1
+ATAE	0	Retro Atari Classics (USA, Europe)	D8594849
+ATCE	0	Tom Clancy's Splinter Cell - Chaos Theory (USA) (En,Fr,De,Es,It)	4043A229
+ATCP	0	Tom Clancy's Splinter Cell - Chaos Theory (Europe) (En,Fr,De,Es,It)	C0500A29
+ATDE	0	Clubhouse Games (USA) (En,Fr,De,Es,It)	6F9C0F14
+ATDE	1	Clubhouse Games (USA) (En,Fr,De,Es,It) (Rev 1)	4FFB3E53
+ATDP	0	42 All-Time Classics (Europe) (En,Fr,De,Es,It)	4205AC89
+ATDP	1	42 All-Time Classics (Europe) (En,Fr,De,Es,It) (Rev 1)	B004D51C
+ATFP	0	Tootuff - Mission Nadia (Europe) (En,Fr,De,Es,It)	23CBA8D2
+ATHE	0	Texas Hold 'em Poker DS (USA)	85A26E1C
+ATHP	0	Texas Hold 'em Poker DS (Europe) (En,Fr,De)	2655987D
+ATIE	0	Electroplankton (USA)	EAD29FEB
+ATIP	0	Electroplankton (Europe) (En,Fr,De,Es,It)	90F8CA7B
+ATJE	0	Star Trek - Tactical Assault (USA)	6B80853A
+ATJP	0	Star Trek - Tactical Assault (Europe)	591D9EA3
+ATKE	0	Kirby - Canvas Curse (USA)	FE7DC5EE
+ATKP	0	Kirby - Power Paintbrush (Europe) (En,Fr,De,Es,It)	7F4468B6
+ATRE	0	Tetris DS (USA, Australia)	377536D4
+ATRP	0	Tetris DS (Europe) (En,Fr,De,Es,It)	7F47C24C
+ATVE	0	ATV Quad Frenzy (USA)	C2C45790
+ATVP	0	ATV Quad Frenzy (Europe) (En,Fr,De)	7F58B941
+ATWE	0	Tiger Woods PGA Tour (USA, Europe) (En,Fr,De)	5C359064
+ATWE	1	Tiger Woods PGA Tour (USA, Europe) (En,Fr,De) (Rev 1)	FAB023C6
+ATXE	0	Texas Hold 'em Poker Pack (USA)	643DF094
+ATXF	0	Tele 7 Jeux Inedits - Texas Hold 'em Poker Pack (France)	DD608713
+ATXP	0	Texas Hold 'em Poker Pack (Europe)	67D3C362
+AU5E	0	Uno 52 (USA)	7B4025EA
+AU5P	0	Uno 52 (Europe) (En,Fr,De,Es,It)	FD14D54A
+AU7E	0	Brain Assist (USA) (En,Fr,De,Es,It)	65A9DF3A
+AU7P	0	Brain Assist (Europe) (En,Fr,De,Es,It)	3CCF8FC6
+AUFE	0	Pony Friends (USA) (En,Fr,De,Es,It,Nl)	411C88F2
+AUFE	1	Pony Friends (USA) (En,Fr,De,Es,It,Nl) (Rev 1)	965CA7B0
+AUFP	0	Pony Friends (Europe) (En,Fr,De,Es,It,Nl)	1CC70F4A
+AUFP	1	Pony Friends (Europe) (En,Fr,De,Es,It,Nl) (Rev 1)	C0AC3DCC
+AUGE	0	Need for Speed - Underground 2 (USA) (En,Fr,De,Es,It)	C37AB273
+AUGP	0	Need for Speed - Underground 2 (Europe) (En,Fr,De,Es,It)	5092F331
+AUJE	0	Indiana Jones and the Staff of Kings (USA) (En,Fr)	67AAFC3D
+AUJP	0	Indiana Jones and the Staff of Kings (Europe) (En,Fr,De,Es,It)	745E782C
+AULE	0	Super Collapse! 3 (USA)	1530B7EA
+AUOE	0	3 Game Pack! - Uno + Skip-Bo + Uno Free Fall (USA)	45A2B130
+AUOP	0	3 Game Pack! - Uno & Skip-Bo & Uno Free Fall (Europe) (En,Fr,De,Es,It)	451F3DA6
+AUSD	0	Ultimate Spider-Man (Germany)	91B2C574
+AUSE	0	Ultimate Spider-Man (USA)	9978234E
+AUSF	0	Ultimate Spider-Man (France)	D478DE84
+AUSI	0	Ultimate Spider-Man (Italy)	24A4AA03
+AUSP	0	Ultimate Spider-Man (Europe)	864793A9
+AUSS	0	Ultimate Spider-Man (Spain)	B4785E24
+AUZE	0	Settlers, The (USA) (En,Fr,De,Es,It)	2565CEE8
+AUZP	0	Settlers, The (Europe) (En,Fr,De,Es,It)	7BE92D9C
+AUZP	1	Settlers, The (Europe) (En,Fr,De,Es,It) (Rev 1)	B5403031
+AVAE	0	Avatar - The Last Airbender (USA)	FFE264D5
+AVAP	0	Avatar - The Legend of Aang (Europe) (En,Fr,De,Nl)	BEDF86D9
+AVCE	0	Magical Starsign (USA)	260E90B2
+AVCP	0	Magical Starsign (Europe) (En,Fr,De,Es,It)	A36A8EE3
+AVDD	0	Bratz - Forever Diamondz (Germany)	79EF1126
+AVDE	0	Bratz - Forever Diamondz (USA)	4FC24C2F
+AVDF	0	Bratz - Forever Diamondz (France)	69E9ED89
+AVDI	0	Bratz - Forever Diamondz (Italy)	1693EF76
+AVDP	0	Bratz - Forever Diamondz (United Kingdom)	6CD77838
+AVDS	0	Bratz - Forever Diamondz (Spain)	A404288E
+AVEE	0	Vegas Casino (USA)	BE806FE6
+AVEP	0	Vegas Casino High 5! (Europe) (En,Fr,De,Es,It)	95F3FBD9
+AVHE	0	Over the Hedge - Hammy Goes Nuts! (USA)	19AB82A9
+AVHP	0	Over the Hedge - Hammy Goes Nuts! (Europe)	EE4843B3
+AVHX	0	Over the Hedge - Hammy Goes Nuts! (Europe) (Fr,De,Es,It,Nl)	28E08BDC
+AVJD	0	Viewtiful Joe - Double Trouble! (Germany)	D7AE0458
+AVJE	0	Viewtiful Joe - Double Trouble! (USA)	7CAB2E95
+AVJF	0	Viewtiful Joe - Double Trouble! (France)	E04F8481
+AVJI	0	Viewtiful Joe - Double Trouble! (Italy)	5084872A
+AVJP	0	Viewtiful Joe - Double Trouble! (United Kingdom)	7D8F784A
+AVJS	0	Viewtiful Joe - Double Trouble! (Spain)	08A0849E
+AVKE	0	Nicktoons - Battle for Volcano Island (USA)	A3343400
+AVKP	0	SpongeBob and Friends - Battle for Volcano Island (Europe) (En,Fr,De,Es,It,Nl)	649F30C9
+AVQE	0	Biker Mice from Mars (USA) (En,Fr,Es)	97A08402
+AVQP	0	Biker Mice from Mars (Europe)	FE9F6E3F
+AVSE	0	SNK vs. Capcom - Card Fighters DS (USA)	F6D5D40A
+AVSE	1	SNK vs. Capcom - Card Fighters DS (USA) (Rev 1)	5797ADFE
+AVSP	0	SNK vs. Capcom - Card Fighters DS (Europe) (En,Fr,De,Es,It)	61B69AC8
+AVWE	0	Miami Nights - Singles in the City (USA) (En,Fr,Es)	608FF9B0
+AVWP	0	Miami Nights - Singles in the City (Europe) (En,Fr,De,Es,It,Nl)	3E626169
+AW2E	0	Worms - Open Warfare 2 (USA) (En,Fr)	500C0C53
+AW2P	0	Worms - Open Warfare 2 (Europe) (En,Fr,De,Es,It)	46E07D54
+AW3E	0	Pirates of the Caribbean - At World's End (USA) (En,Fr,De,Es,It,Nl)	17743BFA
+AW3P	0	Pirates of the Caribbean - At World's End (Europe) (En,Fr,De,Es,It,Nl)	A831C6F4
+AW3R	0	Piraty Karibskogo Morja - Na Kraju Sveta (Russia)	081E0A32
+AW6P	0	Chronos Twin (Europe) (En,Fr,De,Es,It)	4B6696D8
+AW8E	0	WWE SmackDown vs Raw 2008 Featuring ECW (USA)	2A92F69B
+AW8P	0	WWE SmackDown vs Raw 2008 Featuring ECW (United Kingdom)	F2CF4C15
+AW8X	0	WWE SmackDown vs Raw 2008 Featuring ECW (Europe) (En,De,Es,It)	02F45879
+AWAE	0	Wario - Master of Disguise (USA)	81DB1627
+AWAP	0	Wario - Master of Disguise (Europe) (En,Fr,De,Es,It)	9A1891E8
+AWCE	0	Drone Tactics (USA)	3EC260E1
+AWDE	0	Diddy Kong Racing DS (USA)	6446207B
+AWDP	0	Diddy Kong Racing DS (Europe) (En,Fr,De,Es,It)	9FC15EE6
+AWHE	0	Bubble Bobble - Double Shot (USA) (En,Fr,Es)	9DFDA3CA
+AWHP	0	Bubble Bobble - Double Shot (Europe) (En,Fr,De,Es,It)	89317D48
+AWIE	0	Hotel Dusk - Room 215 (USA)	423028B5
+AWIP	0	Hotel Dusk - Room 215 (Europe) (En,Fr,De,Es,It)	F465638A
+AWKE	0	Tony Hawk's Downhill Jam (USA)	87AC1669
+AWKP	0	Tony Hawk's Downhill Jam (Europe) (En,Fr,De,Es,It)	ED75B040
+AWLE	0	World Ends with You, The (USA)	9BD848A7
+AWLP	0	World Ends with You, The (Europe)	5E8118ED
+AWME	0	Whac-A-Mole (USA)	27BB686D
+AWOE	0	Ben 10 - Protector of Earth (USA)	686075F1
+AWOP	0	Ben 10 - Protector of Earth (Europe)	898844ED
+AWOX	0	Ben 10 - Protector of Earth (Europe) (En,Fr,De,Es,It)	0A5550A3
+AWPE	0	World Championship Poker - Deluxe Series (USA)	B5CABB37
+AWPP	0	World Championship Poker - Deluxe Series (Europe)	3B359184
+AWRE	0	Advance Wars - Dual Strike (USA, Australia)	4D9A91E3
+AWRP	0	Advance Wars - Dual Strike (Europe) (En,Fr,De,Es,It)	C42D8E67
+AWSE	0	Worms - Open Warfare (USA)	ECB40FD3
+AWSP	0	Worms - Open Warfare (Europe) (En,Fr,De,Es,It)	B19777B8
+AWTE	0	Game & Watch Collection (USA, Europe) (Club Nintendo)	35AA841F
+AWUE	0	Star Wars - Lethal Alliance (USA) (En,Fr,De,Es,It)	6D980C20
+AWUP	0	Star Wars - Lethal Alliance (Europe) (En,Fr,De,Es,It)	04C7B083
+AWVE	0	Nervous Brickdown (USA) (En,Fr,De,Es,It)	49A8AF70
+AWVP	0	Nervous Brickdown (Europe) (En,Fr,De,Es,It)	0FD46C9D
+AWXE	0	Winx Club - Quest for the Codex (USA)	01A0C72F
+AWXP	0	Winx Club - Quest for the Codex (Europe) (En,Fr,De,Es,It)	F961E5E3
+AXFE	0	Final Fantasy XII - Revenant Wings (USA)	1B93757F
+AXFP	0	Final Fantasy XII - Revenant Wings (Europe) (En,Fr,De,Es,It)	0DA1964C
+AXJE	0	Dungeon Explorer - Warriors of Ancient Arts (USA)	69186202
+AXJP	0	Dungeon Explorer (Europe) (En,Fr,De,Es,It)	249C4A34
+AXLE	0	Xiaolin Showdown (USA)	D58E749B
+AXLP	0	Xiaolin Showdown (Europe) (En,Fr,De,Es,It)	B3391C2C
+AXOP	0	Mahjong (Germany) (En,De)	B40710F2
+AXOX	0	Mahjong (Europe) (En,Fr,De,Es,It)	B69C3BD9
+AXOY	0	Eindeloos Mahjong (Netherlands) (En,Nl)	86546F8A
+AXTE	0	Powerplay Tennis (USA)	D027618F
+AXTP	0	Tennis Masters (Europe)	DEE61294
+AXVD	0	Disney Friends (Germany)	76DE1867
+AXVE	0	Disney Friends (USA)	782E5578
+AXVF	0	Mes Amis Disney (France)	B3545ACC
+AXVH	0	Disney Friends (Netherlands)	26C92ADE
+AXVI	0	Disney Friends (Italy)	8DD512F7
+AXVP	0	Disney Friends (Europe)	C9ED3664
+AXVS	0	Tus Amigos de Disney (Spain)	053A3B6D
+AY6E	0	Bangai-O Spirits (USA)	C97F2508
+AY6P	0	Bangai-O Spirits (Europe)	FF272421
+AY7E	0	Yu-Gi-Oh! - World Championship 2007 (USA) (En,Ja)	EB7A2BAF
+AY7P	0	Yu-Gi-Oh! - World Championship 2007 (Europe) (En,Ja,Fr,De,Es,It)	4B65B756
+AY9E	0	Mario & Sonic at the Olympic Games (USA) (En,Fr,De,Es,It)	0BFE77E2
+AY9P	0	Mario & Sonic at the Olympic Games (Europe) (En,Fr,De,Es,It)	FE1CE45D
+AYAE	0	Big Brain Academy (USA, Australia)	6F08ED9F
+AYAP	0	Big Brain Academy (Europe) (En,Fr,De,Es,It,Nl)	CE1F5606
+AYGE	0	Yu-Gi-Oh! - Nightmare Troubadour (USA)	2CEFE04D
+AYGP	0	Yu-Gi-Oh! - Nightmare Troubadour (Europe) (En,Fr,De,Es,It)	B9A9673B
+AYIE	0	Yoshi Touch & Go (USA, Australia)	03D56334
+AYIP	0	Yoshi Touch & Go (Europe) (En,Fr,De,Es,It)	1D829D6F
+AYSP	0	Ys Strategy (Europe)	E457A923
+AYWE	0	Yoshi's Island DS (USA)	C9964EE1
+AYWE	1	Yoshi's Island DS (USA) (Rev 1)	F0F66880
+AYWP	0	Yoshi's Island DS (Europe) (En,Fr,De,Es,It)	C97C2AE8
+AYWP	1	Yoshi's Island DS (Europe) (En,Fr,De,Es,It) (Rev 1)	B0D274A7
+AYXE	0	Yu-Gi-Oh! GX - Spirit Caller (USA) (En,Ja)	DD754A9F
+AYXP	0	Yu-Gi-Oh! GX - Spirit Caller (Europe) (En,Ja,Fr,De,Es,It)	0CD5EF7E
+AZBP	0	Billiard Action (Europe)	629C9988
+AZEE	0	Legend of Zelda, The - Phantom Hourglass (USA) (En,Fr,Es)	8B431C41
+AZEP	0	Legend of Zelda, The - Phantom Hourglass (Europe) (En,Fr,De,Es,It)	ECA2FC85
+AZKE	0	Zoo Keeper (USA)	0989A92C
+AZKP	0	Zoo Keeper (Europe) (En,Fr,De,Es,It)	E8CB0841
+AZTE	0	Zoo Tycoon DS (USA)	B5536940
+AZTP	0	Zoo Tycoon DS (United Kingdom)	D51957FE
+AZTX	0	Zoo Tycoon DS (Europe) (En,Fr)	21184CFF
+AZTY	0	Zoo Tycoon DS (Europe) (Fr,De)	0CEF0287
+AZVE	0	Break 'em All (USA)	56C22301
+AZVP	0	Brick 'em All DS (Europe)	A0EA3CAA
+AZWE	0	WarioWare - Touched! (USA)	2CE68FAD
+AZWP	0	WarioWare - Touched! (Europe) (En,Fr,De,Es,It)	8CAF8639
+AZYE	0	My Word Coach - Improve Your Vocabulary (USA)	6919508B
+AZYF	0	Mon Coach Personnel - J'Enrichis Mon Vocabulaire (France)	B2D7F861
+AZYP	0	My Word Coach - Develop Your Vocabulary (Europe)	ABA4C44D
+AZYS	0	Mi Experto en Vocabulario (Spain)	1C92D806
+B2BX	0	Captain Tsubasa - New Kick Off (Europe) (Fr,De,Es,It)	AF64D3FE
+B2DP	0	Doctor Who - Evacuation Earth (Europe)	09AB4A90
+B2EE	0	Junior Brain Trainer - Math Edition (USA)	A9119CD4
+B2EP	0	Junior Brain Trainer - Maths Edition (Europe)	2BD749C8
+B2EX	0	Junior Brain Trainer (Europe) (Fr,Nl,Sv,No,Da,Fi)	38D0A144
+B2FE	0	Florist Shop (USA)	60BBD490
+B2IE	0	Iron Man 2 (USA) (En,Fr,Es)	5B25AA66
+B2IP	0	Iron Man 2 - The Video Game (Europe) (En,Fr,De,Es,It)	EFD878D9
+B2LP	0	Tropical Lost Island (Europe) (En,De,Nl)	28EB676D
+B2LP	1	Tropical Lost Island (Europe) (En,Fr,De,Nl) (Rev 1)	ACE0D9E4
+B2MP	0	Naraba's World - Labyrinth of Light (Europe) (En,Fr,De,Es)	704456AE
+B2NE	0	101 in 1 Sports Megamix (USA) (En,Fr,Es)	72659E39
+B2NP	0	101 in 1 Sports Megamix (Europe) (En,Fr,De,Es,It,Nl)	C0B165F8
+B2SE	0	Star Wars - The Force Unleashed II (USA) (En,Fr,De,Es,It)	03F55825
+B2SP	0	Star Wars - The Force Unleashed II (Europe) (En,Fr,De,Es,It)	07201010
+B2UE	0	Sports Collection (USA) (En,Fr)	FE0F8A61
+B2UP	0	Sports Collection (Europe) (En,Fr,De,It)	DDD79EFE
+B2XE	0	Bejeweled 3 (USA)	0052F220
+B2XP	0	Bejeweled 3 (Europe) (En,Fr,De)	B64275F6
+B38E	0	Jewel Master Collection (USA) (En,Fr,Es)	6BAA7B71
+B38P	0	3 Game Pack! - Cradle of Rome + Cradle of Athena + Cradle of Egypt (Europe) (En,Fr,De,Es,It,Nl)	E3455372
+B38P	1	3 Game Pack! - Cradle of Rome + Cradle of Athena + Cradle of Egypt (Europe) (En,Fr,De,Es,It,Nl) (Rev 1)	72FDC3CC
+B3BE	0	Batman - The Brave and the Bold - The Videogame (USA) (En,Fr,Es)	0682C0BD
+B3BP	0	Batman - The Brave and the Bold - The Videogame (Europe) (En,Fr,De,Es,It,Nl)	1DE54E9B
+B3CE	0	Cooking Mama 3 - Shop & Chop (USA)	66804811
+B3CP	0	Cooking Mama 3 (Europe) (En,Fr,De,Es,It)	DA65C093
+B3CX	0	Cooking Mama 3 (Europe) (En,Sv,No,Da,Fi)	815E9956
+B3JE	0	DJ Star (USA) (En,Fr,Es)	284EF490
+B3KE	0	Kung Zhu (USA)	8C2905AB
+B3KP	0	Kung Zhu (United Kingdom)	EB95A3C4
+B3KP	1	Kung Zhu (Europe) (En,Fr,De,Es,It) (Rev 1)	0F7EC15A
+B3ME	0	Cake Mania 3 (USA)	2395A5E8
+B3NE	0	Power Rangers - Samurai (USA) (En,Fr,Es)	086602C4
+B3NP	0	Power Rangers - Samurai (Europe) (En,Fr,De,Es,It)	20E18AD3
+B3PE	0	Spider-Man - Shattered Dimensions (USA) (En,Fr)	FFBA5FFE
+B3PP	0	Spider-Man - Shattered Dimensions (Europe) (En,Fr,De,Es,It)	1D82AEEF
+B3RE	0	Pokemon Ranger - Guardian Signs (USA, Australia)	A5CA6241
+B3RP	0	Pokemon Ranger - Guardian Signs (Europe) (En,Fr,De,Es,It)	10DF0E03
+B3UE	0	Petz - Nursery 2 (USA) (En,Fr,Es)	898E9316
+B3UP	0	Petz - Playschool (Europe) (En,Fr,De,Es,It)	623851F7
+B3XE	0	River City - Soccer Hooligans (USA)	DCD765ED
+B4BE	0	Bakugan - Defenders of the Core (USA) (En,Fr)	594FFDA2
+B4BP	0	Bakugan - Defenders of the Core (Europe) (En,Fr,De,Es,It,Nl,Sv)	7776F9AE
+B4EE	0	Gem Quest - 4 Elements (USA) (En,Fr)	8647A0C7
+B4EP	0	4 Elements (Europe)	C3BA7EF8
+B4EX	0	4 Elements (Europe) (Fr,De)	AF9992BD
+B4EY	0	4 Elements (Europe) (Fr,Nl)	BCC41B36
+B4HE	0	Max & the Magic Marker (USA) (En,Fr,De,Es,Nl)	8165CD41
+B4HP	0	Max & the Magic Marker (Europe) (En,Fr,De,Es,Nl)	823543BE
+B4JE	0	Jewel Time Deluxe (USA) (En,Fr)	B0C1C9F0
+B4JP	0	Jewel Time Deluxe (Europe) (En,Fr,De,Es,It)	A063951D
+B4RE	0	Rapala Pro Bass Fishing (USA)	EB8C7E4D
+B4TE	0	Tetris Party Deluxe (USA) (En,Fr,Es)	B623F3D1
+B4TP	0	Tetris Party Deluxe (Europe) (En,Fr,De,Es,It)	8E13A21B
+B5BD	0	Call of Duty - Modern Warfare 3 - Defiance (Germany)	D3BD70B5
+B5BE	0	Call of Duty - Modern Warfare 3 - Defiance (USA)	10BBEC6F
+B5BF	0	Call of Duty - Modern Warfare 3 - Defiance (France)	82C293DE
+B5BL	0	Call of Duty - Modern Warfare 3 - Defiance (Canada) (Fr)	00CC9436
+B5BP	0	Call of Duty - Modern Warfare 3 - Defiance (United Kingdom)	5366E1C4
+B5BX	0	Call of Duty - Modern Warfare 3 - Defiance (Europe) (Es,It)	998FE743
+B5NE	0	Touch 'N' Play Collection (USA) (En,Fr,Es)	8DD211E8
+B5NP	0	Touch 'N' Play Collection (Europe) (En,Fr,De,Es,It)	93FB43D7
+B5RE	0	Rock Band 3 (USA) (En,Fr,De,Es,It)	3C2FE540
+B5RP	0	Rock Band 3 (Europe) (En,Fr,De,Es,It)	29303F9E
+B5TE	0	Puzzle Time (USA)	61B1E0A9
+B5UE	0	Cake Mania - Main Street (USA)	37C69777
+B5VE	0	Phineas and Ferb - Across the 2nd Dimension (USA) (En,Fr,Es)	70C28B94
+B5ZE	0	Zhu Zhu Pets - Quest for Zhu (USA) (En,Fr)	875CE00A
+B5ZE	1	Zhu Zhu Pets - Quest for Zhu (USA) (En,Fr) (Rev 1)	FDB9C9FB
+B5ZP	0	Zhu Zhu Pets - Quest for Zhu (Europe) (En,Fr,Sv)	6911DACA
+B66E	0	Moshi Monsters - Moshling Zoo (USA)	52E9413A
+B66P	0	Moshi Monsters - Moshling Zoo (Europe)	FC9F1485
+B6CE	0	Cosmos Chaos (USA)	33FC026C
+B6FE	0	LEGO Batman 2 - DC Super Heroes (USA) (En,Fr,Es,Pt)	30B418F7
+B6FL	0	LEGO Batman 2 - DC Super Heroes (Canada) (En,Fr)	C59C416D
+B6FP	0	LEGO Batman 2 - DC Super Heroes (Europe) (En,Fr,De,Es,It,Nl,Da)	6E24D63C
+B6FP	1	LEGO Batman 2 - DC Super Heroes (Europe) (En,Fr,De,Es,It,Nl,Da) (Rev 1)	69DA96E2
+B6FX	0	LEGO Batman 2 - DC Super Heroes (Europe) (En,Fr)	4410F271
+B6FX	1	LEGO Batman 2 - DC Super Heroes (Europe) (En,Fr) (Rev 1)	32E58E5B
+B6FY	0	LEGO Batman 2 - DC Super Heroes (Europe) (En,De)	91CE2CC6
+B6FY	1	LEGO Batman 2 - DC Super Heroes (Europe) (En,De) (Rev 1)	8CC841B3
+B6JE	0	Jewel Master - Cradle of Rome 2 (USA) (En,Fr,Es)	BC68B479
+B6JP	0	Jewel Master - Cradle of Rome 2 (Europe) (En,Fr,De,Es,It,Nl)	8C49BD03
+B6JZ	0	Cradle of Rome 2 (Europe) (En,Fr,Es,It)	2D8B5C33
+B6OE	0	Cars - Race-O-Rama (USA) (En,Fr)	C70F1D08
+B6OP	0	Cars - Race-O-Rama (Europe) (En,Es,It)	1BE06EF6
+B6OX	0	Cars - Race-O-Rama (Europe) (Fr,De)	4BA21782
+B6QP	0	Jewel Link - Atlantic Quest (Europe)	5D38D197
+B6QY	0	Atlantic Quest (Europe) (Fr,De)	28546238
+B6QZ	0	Jewel Link - Atlantic Quest (Europe) (Fr,Nl)	97CCBD3F
+B6RE	0	Bakugan - Battle Brawlers (USA) (En,Fr)	AD5FAE8C
+B6RP	0	Bakugan - Battle Brawlers (Europe) (En,Fr,De,Es,It,Nl,Sv)	9B12E0DD
+B6RX	0	Bakugan - Battle Brawlers (USA) (En,Fr) (Toys'R'Us)	58446CE7
+B6RZ	0	Bakugan - Battle Brawlers (Europe) (En,Fr,De,Es,It,Nl,Sv) (Toys'R'Us)	842B6C3A
+B6VE	0	DaGeDar (USA)	AA71B599
+B6WE	0	DreamWorks 2-in-1 Party Pack (USA) (En,Fr)	303C3539
+B6ZE	0	Mega Man Zero Collection (USA)	4CC19A32
+B6ZP	0	Mega Man Zero Collection (Europe)	51BC0A06
+B76E	0	Ben 10 - Galactic Racing (USA) (En,Fr,De,Es,It)	6EBF31BE
+B76P	0	Ben 10 - Galactic Racing (Europe) (En,Fr,De,Es,It)	FC16132A
+B79P	0	Aliens - Infestation (Europe) (En,Fr,De)	C8823461
+B7GP	0	7 Wonders - Treasures of Seven (Europe)	A474D622
+B7HE	0	Harry Potter and the Deathly Hallows - Part 1 (USA) (En,Fr,Es)	A14C1499
+B7HP	0	Harry Potter and the Deathly Hallows - Part 1 (Europe) (En,Fr,De,Es,It)	54DD4A84
+B7JP	0	Vicky the Viking - Part 2 (Europe) (En,Fr,De,Nl)	1F9A5C20
+B7LE	0	Solitaire Overload Plus (USA) (En,Fr,Es)	16ECFB16
+B7LP	0	3 in 1 - Solitaire, Mahjong & Tangram (Europe) (En,Fr,De,Es,It)	8FA376FA
+B7ME	0	Who Wants to Be a Millionaire (USA)	EAE189A8
+B7NE	0	Ben 10 - Triple Pack (USA) (En,Fr,De,Es,It)	84A6F5CA
+B7NP	0	Ben 10 - Triple Pack (Europe) (En,Fr,De,Es,It)	A98458C1
+B7VE	0	7 Wonders - Treasures of Seven (USA)	C8F8916F
+B7VF	0	7 Wonders - Treasures of Seven (France) (Fr,Nl)	7509BDF9
+B7WD	0	7 Wonders II (Germany)	1159B560
+B7WE	0	7 Wonders II (USA)	65189C8D
+B7WP	0	7 Wonders II (Europe)	30AFD2AD
+B7WX	0	7 Wonders II (Europe) (En,Fr)	2FFD67B7
+B7YE	0	Spy Kids - All the Time in the World (USA)	D5057E2B
+B82P	0	Heroes of Hellas 2 - Olympia (Europe) (En,Fr,De,Nl)	74E8CF1F
+B83E	0	LEGO Harry Potter - Years 5-7 (USA) (En,Fr,Es)	594E181A
+B83P	0	LEGO Harry Potter - Years 5-7 (Europe) (En,Fr,De,Es,It,Nl,Da)	31606405
+B8HD	0	Geheimnis von Dragonville, Das - May's Mystery (Germany)	A31486CC
+B8HE	0	May's Mystery - Forbidden Memories (USA)	F97274C6
+B8HF	0	Aventures de May, Les - L'Etrange Disparition (France)	E82F3D3C
+B8HP	0	May's Mysteries - The Secret of Dragonville (Europe) (B8HP)	033587F8
+B8HX	0	May's Mysteries - The Secret of Dragonville (Europe) (B8HX)	68C2131A
+B8IE	0	Spider-Man - Edge of Time (USA) (En,Fr)	557723F6
+B8IP	0	Spider-Man - Edge of Time (Europe) (En,Fr,De,Es,It)	93F188D2
+B8OE	0	Deer Drive (USA) (En,Fr,Es)	F59BD64D
+B8UP	0	Jewel Match 2 (Europe) (En,Fr,De,Nl)	517480B9
+B8ZP	0	Farm Frenzy 3 (Europe) (En,Fr,De,Nl)	EC14CF24
+BA8E	0	Astro Invaders (USA) (En,Fr,Es)	A453F0FB
+BABP	0	My Animal Centre - Baby Animals (Europe) (En,Fr,De,Es,It)	A16E4567
+BAHE	0	Bachelor, The - The Videogame (USA) (En,Fr,Es)	316F4884
+BANP	0	Ant Nation (Europe) (En,Fr,De,Es,It)	00F7A863
+BAOD	0	Transformers - Kampf um Cybertron - Autobots (Germany)	0AC8B29E
+BAOE	0	Transformers - War for Cybertron - Autobots (USA) (En,Fr)	DB2787DF
+BAOP	0	Transformers - War for Cybertron - Autobots (Europe) (En,Fr)	493EFF97
+BAOX	0	Transformers - War for Cybertron - Autobots (Europe) (Es,It)	D05FEF5A
+BATE	0	Imagine - Salon Stylist (USA) (En,Fr,Es)	9A0C4346
+BATP	0	Imagine - Beauty Stylist (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da)	38D3C31C
+BAVE	0	Alvin and the Chipmunks - The Squeakquel (USA)	44041FA9
+BAVX	0	Alvin and the Chipmunks - The Squeakquel (Europe) (En,Fr,De)	C9F3DB0F
+BAXP	0	Asterix - These Romans Are Crazy! (Europe) (En,Fr,De,It,Nl)	06069093
+BB2E	0	My Baby - First Steps (USA) (En,Fr,Es)	7373F434
+BB2P	0	My Baby 2 - Boy & Girl (Europe) (En,Fr,De,Es,It,Nl)	7E3AC2B8
+BB3E	0	Barbie and the Three Musketeers (USA) (En,Fr)	D63F033A
+BB3P	0	Barbie and the Three Musketeers (Europe) (En,Fr)	15371F70
+BB3X	0	Barbie and the Three Musketeers (Europe) (De,It)	A9F2DA3B
+BB3Y	0	Barbie and the Three Musketeers (Europe) (Es,Nl)	9E8405D3
+BB9E	0	Ben 10 - Ultimate Alien - Cosmic Destruction (USA) (En,Fr,De,Es,It)	5A8EBCF7
+BB9P	0	Ben 10 - Ultimate Alien - Cosmic Destruction (Europe) (En,Fr,De,Es,It)	A6AC0DBE
+BBAE	0	Backyard Sports - Sandlot Sluggers (USA)	F84D84E1
+BBKE	0	Bakugan - Battle Brawlers - Battle Trainer (USA)	7D6EA6D2
+BBKP	0	Bakugan - Battle Brawlers - Battle Trainer (Europe) (En,Fr,De,Es,It,Nl,Sv)	8733CEA8
+BBUE	0	Beyblade - Metal Fusion (USA) (En,Fr,Es)	0B5D81C2
+BBUP	0	Beyblade - Metal Fusion - Cyber Pegasus (Europe) (En,Fr,De,Es,It)	83B9422E
+BBUX	0	Beyblade - Metal Fusion (USA) (En,Fr,Es) (Toys'R'Us Exclusive)	CD65DE33
+BBUY	0	Beyblade - Metal Fusion (USA) (En,Fr,Es) (Collector's Edition)	7490402E
+BBUZ	0	Beyblade - Metal Fusion (USA) (En,Fr,Es) (Walmart Exclusive)	3E08F2DC
+BC3P	0	Countdown - The Game (Europe)	9EC9D30C
+BC3P	0	Spiderwick Chronicles, The (Europe) (En,Fr,De,Es,It)	60F63C69
+BCAP	0	Carcassonne (Europe) (En,Fr,De,It)	005BD392
+BCHE	0	Chicken Blaster (USA) (En,Fr,Es)	1059711F
+BCHP	0	Chicken Blaster (Europe) (En,Fr,De,Es,It)	A2BAD06F
+BCLE	0	Sideswiped (USA)	77A32624
+BCME	0	Chronicles of Mystery - Curse of the Ancient Temple (USA) (En,Fr,Es)	A48DAC6E
+BCMP	0	Chronicles of Mystery - Curse of the Ancient Temple (Europe) (En,Fr,De,Es,It)	F0DFFA6F
+BCMP	1	Chronicles of Mystery - Curse of the Ancient Temple (Europe) (En,Fr,De,It,Nl) (Rev 1)	EA4EE284
+BCZP	0	Cruise Line Tycoon (Europe) (En,Fr,De,Es,It,Nl)	71F4BDB0
+BD3E	0	Cats & Dogs - The Revenge of Kitty Galore (USA) (En,Fr,Es)	5751B16B
+BD3P	0	Cats & Dogs - The Revenge of Kitty Galore - The Videogame (Europe) (En,Fr,De,Es,It,Nl)	45202A4B
+BDAE	0	Daring Game for Girls, The (USA)	949F32C7
+BDBE	0	Dragon Ball - Origins 2 (USA) (En,Fr,Es)	CC2F01DF
+BDBP	0	Dragon Ball - Origins 2 (Europe) (En,Fr,De,Es,It)	0C335A18
+BDDP	0	Dodge Racing - Charger vs Challenger (Europe) (En,Fr,De,Es,It)	70244D2A
+BDEE	0	Dementium II (USA) (En,Fr,De,Es,It)	0B9A7A60
+BDEP	0	Dementium II (Europe) (En,Fr,De,Es,It)	435F6BAD
+BDID	0	Transformers - Kampf um Cybertron - Deceptions (Germany)	2A2AF750
+BDIE	0	Transformers - War for Cybertron - Decepticons (USA) (En,Fr)	F1F17C78
+BDIP	0	Transformers - War for Cybertron - Decepticons (Europe) (En,Fr)	2589EA2D
+BDIX	0	Transformers - War for Cybertron - Decepticons (Europe) (Es,It)	0312A174
+BDLE	0	Don Bluth Presents - Dragon's Lair (USA)	4DEB3821
+BDOX	0	Labyrinth (Europe) (Fr,Nl) (Ravensburger)	77B996D5
+BDRE	0	Drawn to Life - The Next Chapter (USA) (En,Fr)	CF8F43B2
+BDRE	1	Drawn to Life - The Next Chapter (USA) (En,Fr) (Rev 1)	7FD43B34
+BDRP	0	Drawn to Life - The Next Chapter (Europe) (En,Fr,De,Es,It,Nl)	9D7C30F9
+BDUE	0	C.O.P. - The Recruit (USA) (En,Fr,De,Es,It)	20B3C074
+BDUP	0	C.O.P. - The Recruit (Europe) (En,Fr,De,Es,It)	19280A8A
+BDVE	0	Imagine - Detective (USA) (En,Fr,De,Es,It,Nl,Sv,No,Da)	72653935
+BDVP	0	Imagine - Detective Adventures (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da)	70AD93F3
+BDWE	0	Despicable Me - The Game - Minion Mayhem (USA) (En,Fr,De,Es,It)	17787941
+BDWP	0	Despicable Me - Minion Mayhem (Europe) (En,Fr,De,Es,It,Sv,No,Da,Fi)	4B95584D
+BDYD	0	Call of Duty - Black Ops (Germany)	3C7116DA
+BDYE	0	Call of Duty - Black Ops (USA)	937820E7
+BDYF	0	Call of Duty - Black Ops (France)	D01D21DC
+BDYP	0	Call of Duty - Black Ops (United Kingdom)	F777E236
+BDYX	0	Call of Duty - Black Ops (Canada) (Fr-CA)	9731CA72
+BDYY	0	Call of Duty - Black Ops (Europe) (Es,It)	111568BE
+BE2E	0	Shepherd's Crossing 2 DS (USA)	F08EC336
+BE6E	0	Ben 10 - Alien Force - Vilgax Attacks (USA) (En,Fr,De,Es,It)	25F7FD6B
+BE6P	0	Ben 10 - Alien Force - Vilgax Attacks (Europe) (En,Fr,De,Es,It)	CB996A39
+BE7E	0	Littlest Pet Shop 3 - Biggest Stars - Blue Team (USA) (En,Fr)	67B2E74E
+BE7P	0	Littlest Pet Shop 3 - Biggest Stars - Blue Team (Europe) (En,Pt,Sv,No,Da,Fi)	6F1C5B05
+BE9E	0	Littlest Pet Shop 3 - Biggest Stars - Pink Team (USA) (En,Fr)	8B3BF342
+BE9P	0	Littlest Pet Shop 3 - Biggest Stars - Pink Team (Europe) (En,Pt,Sv,No,Da,Fi)	41751121
+BEBD	0	Inazuma Eleven 2 - Eissturm (Germany)	336D7CDF
+BEBF	0	Inazuma Eleven 2 - Tempete de Glace (France)	73F7A01A
+BEBI	0	Inazuma Eleven 2 - Bufera di Neve (Italy)	D88A7AEE
+BEBP	0	Inazuma Eleven 2 - Blizzard (Europe)	391E1B3C
+BEBS	0	Inazuma Eleven 2 - Ventisca Eterna (Spain)	925ECC40
+BEED	0	Inazuma Eleven 2 - Feuersturm (Germany)	C9249872
+BEEF	0	Inazuma Eleven 2 - Tempete de Feu (France)	B574D31B
+BEEI	0	Inazuma Eleven 2 - Tempesta di Fuoco (Italy)	094F2F8E
+BEEP	0	Inazuma Eleven 2 - Firestorm (Europe)	C32471B6
+BEES	0	Inazuma Eleven 2 - Tormenta de Fuego (Spain)	207DF617
+BEFE	0	Monopoly (USA) (En,Fr)	90580DBD
+BEFP	0	Monopoly (Europe) (En,Fr,De)	6F1B0153
+BEGE	0	Jewel Master - Egypt (USA) (En,Fr,Es)	0C758CA1
+BEGP	0	Jewel Master - Cradle of Egypt (Europe) (En,Fr,De,Es,It,Nl)	9E1D9259
+BEGX	0	Jewel Master - Cradle of Egypt (Europe) (En,Fr,Es,It)	A62AC14C
+BEHE	0	My First Dollhouse (USA) (En,Fr,Es)	F16604F9
+BEHP	0	I Did It Mum! - Doll's House (Europe) (En,Fr,De,Es,It)	F118E152
+BEWE	0	Littlest Pet Shop 3 - Biggest Stars - Purple Team (USA) (En,Fr)	1222CC67
+BEWP	0	Littlest Pet Shop 3 - Biggest Stars - Purple Team (Europe) (En,Pt,Sv,No,Da,Fi)	41E27478
+BEYE	0	Beat City (USA)	F6957409
+BEYP	0	Beat City (Europe) (En,De,Es,It)	2C000D79
+BFAE	0	FIFA Soccer 10 (USA) (En,Fr,De,Es,It)	9E59890D
+BFAP	0	FIFA 10 (Europe) (En,Fr,De,Es,It)	5C97092E
+BFDE	0	Fishdom (USA) (En,Fr)	D6DF7FAB
+BFDX	0	Fishdom (Europe) (Fr,De)	ADADF180
+BFDY	0	Fishdom (Europe) (Fr,Nl)	D4B19CF5
+BFGE	0	Fighting Fantasy - The Warlock of Firetop Mountain (USA)	EA553E9F
+BFKX	0	Flunkerne - Paa Maanen (Europe) (No,Da)	9110EF17
+BFLE	0	MySims - SkyHeroes (USA) (En,Fr,De,Es,It,Nl)	1FF9F3CA
+BFLP	0	MySims - SkyHeroes (Europe) (En,Fr,De,Es,It,Nl)	4FB702ED
+BFSX	0	Flunkerne - Superskurke (Europe) (No,Da)	387ABC44
+BFWD	0	Florist Shop (Germany)	ED1536DE
+BFXE	0	Final Fantasy - The 4 Heroes of Light (USA)	817BD661
+BFXP	0	Final Fantasy - The 4 Heroes of Light (Europe)	9214EDFB
+BFYF	0	Fort Boyard - Casse-tetes & Enigmes (France)	23F46403
+BFZE	0	Farm Frenzy - Animal Country (USA) (En,Nl)	BCF22D3F
+BFZP	0	Farm Frenzy - Animal Country (Europe) (En,Fr,De,Es,It,Nl)	7DDB8260
+BGEE	0	Planet 51 - The Game (USA) (En,Fr,Es)	FE973143
+BGEE	0	Planet 51 - The Game - Multiplayer (USA) (DS Broadcast)	F81DDE89
+BGEP	0	Planet 51 - The Game (Europe) (En,Fr,De,Es,It)	8EB65028
+BGEP	0	Planet 51 - The Game - Multiplayer (Europe) (DS Broadcast)	ECA4E6A2
+BGHE	0	Band Hero (USA) (En,Fr)	30D0D715
+BGHP	0	Band Hero (Europe) (En,Fr,De,Es,It)	A3F447E2
+BGIE	0	Green Lantern - Rise of the Manhunters (USA) (En,Fr,De,Es,It,Nl)	57C565EA
+BGIP	0	Green Lantern - Rise of the Manhunters (Europe) (En,Fr,De,Es,It,Nl)	EC550FBB
+BGME	0	Gormiti - The Lords of Nature! (USA) (En,Fr,De,Es,It)	8E5437C4
+BGMP	0	Gormiti - The Lords of Nature! (Europe) (En,Fr,De,Es,It)	21C0B533
+BGOP	0	Geomaster (Europe) (En,Fr,De,Es,It)	7990454A
+BGPP	0	Flaaklypa Grand Prix (Europe) (En,Sv,No,Da)	CD8DB632
+BGYP	0	Grand Galop (Europe) (En,Fr)	2BE244E1
+BGZE	0	Imagine - Zookeeper (USA) (En,Fr,Es)	A0CC81B5
+BGZP	0	Imagine - Wildlife Keeper (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da)	2C48F9BF
+BH2E	0	Super Scribblenauts (USA) (En,Fr,Es,Pt)	1770A77F
+BH2P	0	Super Scribblenauts (Europe) (En,Fr,De,Es,It,Nl)	58ABB811
+BH2X	0	Super Scribblenauts (Europe) (En,Sv,No,Da,Fi)	77A1EDD7
+BHDD	0	Drachenzaehmen Leicht Gemacht (Germany)	A97A2626
+BHDE	0	How to Train Your Dragon (USA) (En,Fr)	5F2E802D
+BHDP	0	How to Train Your Dragon (Europe) (En,Fr)	F0616F61
+BHDX	0	How to Train Your Dragon (Europe) (Es,It)	9D769DF7
+BHGE	0	Hasbro Family Game Night (USA) (En,Fr)	1E81171A
+BHGP	0	Hasbro Family Game Night (Europe) (En,Fr,De,Nl)	F10D73F7
+BHIP	0	Fix It (Europe) (En,Fr,De,Es,It,Nl)	89D52BA3
+BHMX	0	Hugo - Zauberei im Trollwald (Europe) (En,De,Es,Pt)	3113874D
+BHMZ	0	Hugo - Magic in the Trollwoods (Europe) (Sv,No,Da,Fi)	DEC0652B
+BHOE	0	Hot Wheels - Battle Force 5 (USA)	5F3FA78A
+BHOP	0	Hot Wheels - Battle Force 5 (Europe) (En,Fr,De,Es,It,Nl)	0717C9DF
+BHUP	0	Hidden Object Show (Europe) (En,Fr,De,Nl)	6D4C667B
+BHYD	0	Hidden Mysteries - Buckingham Palace - Auf den Spuren der Royals (Germany)	43F25BC3
+BHYE	0	Hidden Mysteries - Buckingham Palace - Secrets of Kings and Queens (USA)	DC3BF913
+BHYP	0	Hidden Mysteries - Buckingham Palace (Europe) (En,Fr,It)	84EF3217
+BHYX	0	Hidden Mysteries - Buckingham Palace (Europe) (En,Fr,Nl)	0F634DDC
+BIHE	0	Monster Tale (USA)	7C200814
+BIOE	0	Thor - God of Thunder (USA) (En,Fr,De,Es,It)	22FDD444
+BIOP	0	Thor - God of Thunder (Europe) (En,Fr,De,Es,It)	0E594AE6
+BIVE	0	Ivy the Kiwi (USA) (En,Fr,Es)	2486A33E
+BIVP	0	Ivy the Kiwi (Europe) (En,Fr,De,Es,It)	3AB3BC71
+BJ2E	0	Scooby-Doo! and the Spooky Swamp (USA) (En,Fr,Es)	90696169
+BJ2P	0	Scooby-Doo! and the Spooky Swamp (Europe) (En,Fr,De,Es,It)	1166DF98
+BJ3E	0	Etrian Odyssey III - The Drowned City (USA)	1502FA04
+BJ4E	0	Jewels of the Tropical Lost Island (USA) (En,Fr,Es)	33EA5CB0
+BJ4P	0	Jewels of the Tropical Lost Island (Europe) (En,Fr,De,Es,It,Nl)	76FD9CEB
+BJ7E	0	Jewel Master - Cradle of Athena (USA) (En,Fr,Es)	AF02B457
+BJ7E	1	Jewel Master - Cradle of Athena (USA) (En,Fr,Es) (Rev 1)	8253981B
+BJ7P	0	Jewel Link Chronicles - Legend of Athena (Europe) (En,Fr,Es,It)	5FB5F324
+BJ7X	0	Jewel Master - Cradle of Athena (Europe) (En,Fr,De,Es,It,Nl)	FA65094A
+BJ8P	0	Cooking Mama World - Hobbies & Fun (Europe) (En,Fr,De,Es,It)	D620F87B
+BJAD	0	Jane's Hotel (Germany)	28DBE175
+BJAE	0	Jane's Hotel (USA) (En,Fr,Es)	6C87F0A6
+BJBD	0	007 - Blood Stone (Germany)	306109D2
+BJBE	0	007 - Blood Stone (USA)	8AA9E6C7
+BJBF	0	007 - Blood Stone (France)	1FCCF595
+BJBP	0	007 - Blood Stone (United Kingdom)	F84E3F38
+BJBX	0	007 - Blood Stone (Canada) (Fr)	CDF33AD4
+BJCD	0	GoldenEye 007 (Germany)	8DD84123
+BJCE	0	GoldenEye 007 (USA)	7FE89DD0
+BJCF	0	GoldenEye 007 (France)	CB231BAE
+BJCI	0	GoldenEye 007 (Italy)	CFB840EA
+BJCP	0	GoldenEye 007 (United Kingdom)	576E94A5
+BJCS	0	GoldenEye 007 (Spain)	8182CE5A
+BJCZ	0	GoldenEye 007 (Canada) (Fr)	A7C5BDC7
+BJDE	0	Jeopardy! (USA)	41453C96
+BJFX	0	Josefine - Magi i Eventyrland (Europe) (Sv,No)	CA9483FC
+BJOE	0	Percy Jackson and the Olympians - The Lightning Thief (USA) (En,Fr)	C3B7476B
+BJOP	0	Percy Jackson & the Lightning Thief (Europe) (En,Fr,De,Es,It)	BFA4EAA8
+BJRE	0	Junior Mystery Quest (USA) (En,Fr,Es)	DD1AB699
+BJRP	0	Junior Mystery Stories (Europe) (En)	B32F6D49
+BJRX	0	Junior Mystery Stories (Europe) (En,Fr,De,Es,It)	B02AE68C
+BJRX	1	Junior Mystery Stories (Europe) (En,Fr,De,Es,It) (Rev 1)	78DBB065
+BJSE	0	Jambo! Safari - Animal Rescue (USA) (En,Fr,De,Es,It)	CAC612E1
+BJSP	0	Jambo! Safari - Animal Rescue (Europe) (En,Fr,De,Es,It)	4CA67BF7
+BJYD	0	Jewel Quest - Mysteries - 2 Tolle Wimmelbild-Abenteuer (Germany)	FB79EAF8
+BJYP	0	Jewel Quest - Mysteries - Curse of the Emerald Tear (Europe)	711C1274
+BJYP	1	Jewel Quest - Mysteries - Curse of the Emerald Tear (Europe) (Rev 1)	4E67A6FF
+BJYX	0	Jewel Quest - Mysteries (Europe) (En,Fr,Nl)	1694A961
+BK9E	0	Kingdom Hearts - Re-coded (USA) (En,Fr,Es)	28ACD394
+BK9P	0	Kingdom Hearts - Re-coded (Europe) (En,Fr,De,Es,It)	3BBA1498
+BKIE	0	Legend of Zelda, The - Spirit Tracks (USA, Australia) (En,Fr,Es)	38392357
+BKIE	1	Legend of Zelda, The - Spirit Tracks (USA) (En,Fr,Es) (Rev 1)	319A13E5
+BKIP	0	Legend of Zelda, The - Spirit Tracks (Europe) (En,Fr,De,Es,It)	84AA2400
+BKIP	1	Legend of Zelda, The - Spirit Tracks (Europe) (En,Fr,De,Es,It) (Rev 1)	4F9E66F0
+BKQE	0	Pucca - Power Up (USA)	D0242014
+BKRE	0	Kamen Rider - Dragon Knight (USA) (En,Fr,Es)	EF89BCCB
+BKUE	0	Harvest Moon DS - The Tale of Two Towns (USA)	C08D0A5E
+BKUP	0	Harvest Moon - The Tale of Two Towns (Europe) (En,Fr,De)	B18D3AF6
+BKWE	0	Bookworm (USA)	35F18A79
+BKWP	0	Bookworm (Europe)	F4479FDD
+BKYE	0	Legend of Kay (USA) (En,Fr,Es)	2DAC2DEE
+BKYP	0	Legend of Kay (Europe) (En,Fr,De,Es,It)	1059A815
+BL9E	0	LEGO Star Wars III - The Clone Wars (USA) (En,Fr,Es)	DACA943C
+BL9P	0	LEGO Star Wars III - The Clone Wars (Europe) (En,Fr,De,Es,It,Da)	F2F887ED
+BLAE	0	Major League Baseball 2K10 (USA)	41F41AA0
+BLFD	0	Professor Layton und der Ruf des Phantoms (Germany)	12E582A0
+BLFE	0	Professor Layton and the Last Specter (USA)	3F4F0E86
+BLFF	0	Professeur Layton et l'Appel du Spectre (France)	1C71FEC8
+BLFH	0	Professor Layton en de Melodie van het Spook (Netherlands)	AB14DB24
+BLFI	0	Professor Layton e il Richiamo dello Spettro, Il (Italy)	DE4AC4BA
+BLFP	0	Professor Layton and the Spectre's Call (Europe)	AE4A3FD5
+BLFS	0	Profesor Layton y la Llamada del Espectro, El (Spain)	1838CF57
+BLHE	0	LEGO Harry Potter - Years 1-4 (USA) (En,Fr,Es)	4591A35A
+BLHP	0	LEGO Harry Potter - Years 1-4 (Europe) (En,Fr,De,Es,It,Da)	C2622E34
+BLJE	0	LEGO Indiana Jones 2 - The Adventure Continues (USA) (En,Fr,Es)	50DC9232
+BLJP	0	LEGO Indiana Jones 2 - The Adventure Continues (Europe) (En,Fr,De,Es,It,Da)	90769F96
+BLLE	0	Petz - Catz Playground (USA) (En,Fr,De,Es,It)	3A143F3A
+BLMP	0	Lernerfolg Grundschule - Mathematik Intensiv - Klasse 1-4 (Europe) (En,Fr,De,Es,It,Tr)	FE13E75C
+BLMX	0	Successfully Learning Mathematics (Europe) (En,Fr,De,Es,It,Tr)	C8403ADA
+BLPE	0	Lord of the Rings, The - Aragorn's Quest (USA) (En,Fr,Es,Pt)	6754DE98
+BLPP	0	Lord of the Rings, The - Aragorn's Quest (Europe) (En,Fr,De,Es,It,Nl)	9CF961E2
+BLRE	0	LEGO Rock Band (USA) (En,Fr,De,Es,It,Da)	5A74E002
+BLRP	0	LEGO Rock Band (Europe) (En,Fr,De,Es,It,Da)	5D926EF9
+BLSE	0	Big League Sports - Summer (USA) (En,Fr)	A70C1AB6
+BLSP	0	World Championship Sports - Summer (Europe) (En,Fr,De,Es,It)	082528FA
+BLTE	0	Balloon Pop (USA)	9250B59E
+BM4P	0	Maestro! - Jump in Music (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da)	404AA245
+BMDE	0	Madagascar Kartz (USA) (En,Fr)	EAF2AAA2
+BMDP	0	Madagascar Kartz (Europe) (En,Fr,De,Es,It,Nl,Sv)	54D83EF8
+BMGE	0	Mystery Tales - Time Travel (USA)	B6FCD3A4
+BMGP	0	Mystery Tales - Time Travel (Europe) (En,Fr,De,Es,It,Nl)	82AAAAD2
+BMGP	1	Mystery Tales - Time Travel (Europe) (En,Fr,De,Es,It,Nl) (Rev 1)	CDFD8CC2
+BMKE	0	Marker Man Adventures (USA)	616BC19B
+BMTE	0	Shin Megami Tensei - Strange Journey (USA)	B7481FF7
+BMUE	0	Marvel Super Hero Squad (USA) (En,Fr,Es)	B58A27BD
+BMUP	0	Marvel Super Hero Squad (Europe) (En,Fr,De,Nl)	274407F9
+BMUX	0	Marvel Super Hero Squad (USA) (En,Fr,Es) (Walmart Edition)	F9C1F31B
+BMUY	0	Marvel Super Hero Squad (Europe) (Es,It)	2E227618
+BMVE	0	Mahjongg Mysteries - Ancient Egypt (USA)	FC30060E
+BMVP	0	Mahjongg - Ancient Egypt (Europe) (En,Fr,De,Es,It)	FC86509B
+BMVX	0	Mahjong Mysteries - Ancient Egypt (United Kingdom)	BC34CD5D
+BMVX	1	Mahjong Mysteries - Ancient Egypt (Europe) (En,Fr,Es,It) (Rev 1)	6B961203
+BMXE	0	MX vs ATV Reflex (USA) (En,Fr)	6533CFCD
+BMXP	0	MX vs ATV Reflex (Europe) (En,Fr,De,Es,It)	94127754
+BMYD	0	Meine Tierpension - Tapsige Tierbabys (Germany)	D2BEBEAF
+BMYE	0	Paws & Claws - Regal Resort (USA)	764B0581
+BN5F	0	Nathan Entrainement CM1 (France)	F8A6F6CE
+BNDE	0	Nanda's Island (USA) (En,Fr,De,Es,It)	A909C2C1
+BNDP	0	Nandas Island (Europe) (En,Fr,De,Es,It)	1636641D
+BNJP	0	Ninja Captains (Europe) (En,Fr,De,Es,It)	404BECBA
+BNLE	0	Deal or No Deal - Special Edition (USA) (En,Fr,Es)	28655C6B
+BNME	0	Night at the Museum - Battle of the Smithsonian - The Video Game (USA)	9647AC79
+BNMX	0	Night at the Museum 2 - The Video Game (Europe) (En,Fr,De)	EB4B7B1F
+BNNE	0	Need for Speed - Nitro (USA) (En,Fr,De,Es,It,Nl)	8F342699
+BNNP	0	Need for Speed - Nitro (Europe) (En,Fr,De,Es,It,Nl)	3904225B
+BNXE	0	Naruto Shippuden - Shinobi Rumble!! (USA)	79092E85
+BNYE	0	Marvel Super Hero Squad - The Infinity Gauntlet (USA) (En,Fr)	C888E97F
+BNYP	0	Marvel Super Hero Squad - The Infinity Gauntlet (Europe) (En,Fr)	3C340984
+BNYX	0	Marvel Super Hero Squad - The Infinity Gauntlet (Europe) (De,It)	9CD3622B
+BNYY	0	Marvel Super Hero Squad - The Infinity Gauntlet (Europe) (En,Es)	E7E93C04
+BO5E	0	Golden Sun - Dark Dawn (USA, Australia) (En,Es)	508420E7
+BO5P	0	Golden Sun - Dark Dawn (Europe) (En,Fr,De,Es,It)	C92C3E10
+BOJD	0	One Piece - Gigant Battle! (Germany)	9BC69C6A
+BOJF	0	One Piece - Gigant Battle! (France)	B694A601
+BOJP	0	One Piece - Gigant Battle! (Europe)	7783501D
+BOOE	0	Okamiden (USA)	26C6F89D
+BOOP	0	Okamiden (Europe)	43266442
+BOZE	0	100 All-Time Favorites (USA) (En,Fr,Es)	5D25D20A
+BOZP	0	Master All Classics (Europe) (En,Fr,De,Es,It)	2F856857
+BP2E	0	Imagine - Sweet 16 (USA) (En,Fr,Es)	60C05BFB
+BP2P	0	Sweet 16 (Europe) (En,Fr,De,Es,It)	2B19BDE2
+BPAE	0	Discovery Kids - Spider Quest (USA) (En,Fr,Es)	CAB7AD8A
+BPAP	0	My Dangerous Pet - Spider (Europe) (En,Fr,De,Es,It)	9AD0ED5D
+BPFE	0	Princess and the Frog, The (USA) (En,Fr,Es)	E93CDA05
+BPFP	0	Princess and the Frog, The (Europe) (En,Fr,De,Es,It,Nl)	E4BEF72C
+BPFX	0	Princess and the Frog, The - Taste of New Orleans Edition (USA) (En,Fr,Es)	993C29A4
+BPFY	0	Princess and the Frog, The (Europe) (En,Sv,No,Da)	042BD12A
+BPME	0	Imagine - Party Planner (USA) (En,Fr,De,Es,It,Nl)	7A16E586
+BPMP	0	Imagine - Party Planner (Europe) (En,Fr,De,Es,It,Nl)	F7A53A4E
+BPNE	1	Discovery Kids - Snake Safari (USA) (En,Fr,Es) (Rev 1)	C0CB9794
+BPNP	0	My Dangerous Pet - Snake (Europe) (En,Fr,De,Es,It)	0854C5CF
+BPVD	0	Knobel- und Denkspiele (Germany)	9CAED9D5
+BPVE	0	Puzzler World (USA)	4471AC61
+BPVP	0	Puzzler World (Europe)	632BE7B2
+BPVP	1	Puzzler World (Europe) (Rev 1)	F90E8C2F
+BPYE	0	Let's Play Garden (USA) (En,Fr,Es)	42664541
+BPYP	0	Play Gardens (Europe) (En,Fr,De,Es,It,Nl)	8007535C
+BQGE	0	Cabela's Dangerous Hunts 2011 (USA)	F734AA42
+BQKE	0	ATV Quad Kings (USA) (En,Fr,Es)	E71780B5
+BQKP	0	ATV Quad Kings (Europe) (En,Fr,De,Es,It,Nl)	4AF31B14
+BQLE	0	Heathcliff! - Frantic Foto (USA) (En,Fr,Es)	5BF6474A
+BQLE	1	Heathcliff! - Frantic Foto (USA) (En,Fr,Es) (Rev 1)	A4AFA712
+BQNE	0	Captain America - Super Soldier (USA) (En,Fr,Es)	23372D72
+BQNP	0	Captain America - Super Soldier (Europe) (En,Fr,De,Es,It)	DA485268
+BR6E	0	Atari Greatest Hits - Volume 1 (USA)	85EC906F
+BR6P	0	Atari Greatest Hits - Volume 1 (Europe) (En,Fr,De)	79A8292B
+BR7E	0	Atari Greatest Hits - Volume 2 (USA)	DE805B2A
+BRCP	0	Rollercoaster Park (Europe) (En,Fr,Nl)	D6D7F58C
+BRFE	0	Rune Factory 3 - A Fantasy Harvest Moon (USA)	B423F7FC
+BRFP	0	Rune Factory 3 - A Fantasy Harvest Moon (Europe)	25324719
+BRJE	0	Radiant Historia (USA)	B5A16BBF
+BRME	0	Rooms - The Main Building (USA) (En,Fr,Es)	B995A233
+BRMP	0	Rooms - The Main Building (Europe) (En,Fr,De,Es,It)	359A4F84
+BRPE	0	Dragon Ball Z - Attack of the Saiyans (USA) (En,Fr)	A9F0B8F9
+BRPP	0	Dragon Ball Z - Attack of the Saiyans (Europe) (En,Fr,De,Es,It)	4E8C3E1B
+BRZE	0	Beyblade - Metal Masters (USA) (En,Fr,Es)	33608F18
+BRZP	0	Beyblade - Metal Masters - Nightmare Rex (Europe) (En,Fr,De,Es,It)	FB01254F
+BRZW	0	Beyblade - Metal Masters (USA) (En,Fr,Es) (Best Buy Exclusive)	FDECCEDC
+BRZX	0	Beyblade - Metal Masters (USA) (En,Fr,Es) (Collector's Edition)	EAC77A29
+BRZY	0	Beyblade - Metal Masters (USA) (En,Fr,Es) (Target Exclusive)	711E01E0
+BRZZ	0	Beyblade - Metal Masters (USA) (En,Fr,Es) (Toys'R'Us Exclusive)	C779AF00
+BS5D	0	Deine Eigene Modenschau (Germany)	56E60550
+BS5E	0	Satisfashion - Rock the Runway (USA)	31646AD2
+BS6E	0	World Championship Spelling (USA) (En,Fr)	E198C19A
+BS6P	0	Mind. Body. Soul. - Spellbound 2 (Europe) (En,Fr,De,Es,It)	BF3D73F5
+BS8E	0	Sorcerer's Apprentice, The (USA) (En,Es)	3487EDB1
+BS8P	0	Sorcerer's Apprentice, The (Europe) (En,De,Es,It)	4BB78AD2
+BSDE	0	Lufia - Curse of the Sinistrals (USA)	CAC43A4E
+BSHE	0	Shorts (USA) (En,Fr)	6E3D3492
+BSLE	0	Scribblenauts (USA) (En,Fr,Es,Pt)	1AB8EDDE
+BSLP	0	Scribblenauts (Europe) (En,Fr,De,Es,It,Nl)	E88E631E
+BSLX	0	Scribblenauts (Europe) (En,Sv,No,Da,Fi)	81BC0F3C
+BSME	0	Kids Learn - Math - A+ Edition (USA)	46D7DD25
+BSMP	0	GripsKids - Mathematik (Europe) (En,Fr,De,It)	CCAF5451
+BSNE	0	Science Papa (USA) (En,Fr)	6A2D4159
+BSNP	0	Science Papa (Europe) (En,Fr,De,Es,It)	1A5A534F
+BSOE	0	SpongeBob's Truth or Square (USA)	70F7511F
+BSOP	0	SpongeBob - SpongeBob's Truth or Square (Europe) (En,De,It,Nl)	33BF4D87
+BSOS	0	Bob Esponja - Atrapados en el Congelador (Spain)	BB30DCC1
+BSYE	0	Secret Saturdays, The - Beasts of the 5th Sun (USA) (En,Fr,Es)	A3D01C84
+BSYP	0	Secret Saturdays, The - Beasts of the 5th Sun (Europe) (En,Fr,De,Es,It)	CF2B59D2
+BT2E	0	TrackMania Turbo (USA) (En,Fr,Es)	F7B90B7A
+BT2P	0	TrackMania Turbo (Europe) (En,Fr,De,Es,It)	DAFDB6FE
+BT8E	0	Scene It Twilight (USA) (En,Fr,Es)	D02BB8FB
+BT8P	0	Scene It Twilight (Europe) (En,Fr,De,Es,It)	D91CC91F
+BTCE	0	TINCan! Escape (USA) (En,Fr,De,Es,It)	F6AA7D21
+BTCP	0	TINCan! Escape (Europe) (En,Fr,De,Es,It)	7572BCCA
+BTDE	0	Imagine - Teacher - Class Trip (USA) (En,Fr,Es)	4605E551
+BTDP	0	Imagine - Teacher - School Trip (Europe) (En,Fr,De,Es,It,Nl)	4F3FC9EF
+BTIE	0	Titanic Mystery (USA)	4A17855E
+BTIP	0	Titanic Mystery (Europe) (En,Fr,De)	4EA3DBF1
+BTIX	0	Titanic Mystery (Europe) (Fr,Nl)	84A354CC
+BTMP	0	Solitaire Mahjong - Ancient China Adventure (Europe) (En,Fr,De,Es,It)	1DA01790
+BTNE	0	Teenage Mutant Ninja Turtles - Arcade Attack (USA) (En,Fr,Es)	DAD8D83C
+BTNP	0	Teenage Mutant Ninja Turtles - Arcade Attack (Europe) (En,Fr,De,Es,It,Nl)	67A01417
+BTPE	0	Dreamer Series - Top Model (USA) (En,Fr,De,Es,It)	46FE4567
+BTQE	0	Treasures of Montezuma, The (USA)	4B7B8A4B
+BTQP	0	Treasures of Montezuma, The (Europe) (En,Fr,De,Es,It,Nl)	6B6DCDAC
+BTWE	0	Astro Boy - The Video Game (USA) (En,Fr,De,Es,It)	6AB7327F
+BTWP	0	Astro Boy - The Video Game (Europe) (En,Fr,De,Es,It)	B701BBB0
+BTXE	0	TNA Wrestling Impact! - Cross the Line (USA)	2FCDB011
+BTYP	0	Restaurant Tycoon (Europe) (En,Fr,De,Es,It,Nl)	62D2F259
+BU7P	0	Generator Rex - Agent of Providence (Europe) (En,Fr,De,Es,It)	F553250E
+BU8E	0	Harry Potter and the Deathly Hallows - Part 2 (USA) (En,Fr,Es)	19FF3134
+BU8P	0	Harry Potter and the Deathly Hallows - Part 2 (Europe) (En,Fr,De,Es,It)	ED715DC8
+BU9P	0	Pucca - Power Up (Europe) (En,Fr,De,Es,It)	D304F40D
+BUDE	0	River City - Super Sports Challenge (USA)	9F3F6F03
+BUEF	0	Malediction de Toutankhamon, La - Enigmes & Objets Caches (France)	6666B200
+BUEP	0	Emily Archer - The Curse of King Tut's Tomb (Europe)	7B59621F
+BUEX	0	Emily Archer - The Curse of King Tut's Tomb (Europe) (Fr,De)	8617A5ED
+BUEY	0	Emily Archer - The Curse of King Tut's Tomb (Europe) (Fr,Nl)	1E2FA922
+BUFE	0	Petz - Puppyz & Kittenz (USA) (En,Fr,Es)	0ECE2B45
+BUGE	0	Ultimate Game Room (USA)	6DC025AB
+BUJE	0	Monster Jam - Path of Destruction (USA) (En,Fr)	A4E807C3
+BUJP	0	Monster Jam - Path of Destruction (Europe) (En,Fr,De,It,Nl)	9CB0A251
+BUSP	0	OK! - First for Celebrity News - Puzzle Stars (Europe)	638F53F8
+BUTP	0	Call of Atlantis (Europe) (En,Fr,De,Es,It,Nl)	2D4C6A3A
+BUTP	1	Call of Atlantis (Europe) (En,Fr,De,Es,It,Nl) (Rev 1)	F2F1404C
+BV4E	0	Veggy World (USA)	CA29FE72
+BV6E	0	Hop (USA) (En,Fr,Es)	946ED132
+BV6P	0	Hop - The Movie (Europe) (En,Fr,De,Es,It)	BF9009CD
+BV8P	0	Jewel Quest IV - Heritage (Europe) (En,Fr,De,Nl)	59799645
+BVED	0	Knobel- und Denkspiele 2 (Germany)	F391F4F0
+BVEE	0	Puzzler World 2 (USA)	6C694C3D
+BVEP	0	Puzzler World 2011 (Europe)	161FC45B
+BVGE	0	Petz - Bunnyz Bunch (USA) (En,Fr,Es)	17A6C6D5
+BVNE	0	Michael Jackson - The Experience (USA) (En,Fr,Es)	B881B3B5
+BVNP	0	Michael Jackson - The Experience (Europe) (En,Fr,De,Es,It)	818722F7
+BVTP	0	Lost Treasures of Alexandria, The (Europe) (En,Fr,De,Nl)	8C5AB32C
+BVVE	0	Virtual Villagers - A New Home (USA) (En,Fr,Es)	CE8A00FF
+BVVP	0	Virtual Villagers - Erschaffe dein Paradies! (Europe) (En,Fr,De,Es,It)	ACBBF5E6
+BVYE	0	LEGO Battles - Ninjago (USA) (En,Fr,Es)	41B06104
+BVYP	0	LEGO Ninjago - The Videogame (Europe) (En,Fr,De,Es,It,Nl,Da)	EAA789ED
+BVYP	1	LEGO Ninjago - The Videogame (Europe) (En,Fr,De,Es,It,Nl,Da) (Rev 1)	42ED93BE
+BW2E	0	Windy x Windam (USA)	054C8007
+BW3D	0	Winx Club - Rockstars (Germany)	04F62EAA
+BW3F	0	Winx Club - Rockstars (France)	4313AA47
+BW3I	0	Winx Club - Rockstars (Italy)	54C2259B
+BW3P	0	Winx Club - Rockstars (Europe) (En,Es)	ED31493C
+BW4E	0	Wizards of Waverly Place - Spellbound (USA)	57A2D2DD
+BW4P	0	Wizards of Waverly Place - Spellbound (Europe) (En,De,It)	6783A03C
+BW7E	0	Wheel of Fortune (USA)	2012BD2A
+BW8P	0	Around the World in 80 Days (Europe) (En,Fr,De)	D7CFFA81
+BW8X	0	Around the World in 80 Days (Europe) (En,Fr,Nl)	3166565E
+BW8X	1	Around the World in 80 Days (Europe) (En,Fr,Nl) (Rev 1)	DAF61A84
+BW9E	0	Star Wars - The Clone Wars - Republic Heroes (USA) (En,Fr,De,Es,It)	E1189DEC
+BW9P	0	Star Wars - The Clone Wars - Republic Heroes (Europe) (En,Fr,De,Es,It)	C3DC5217
+BWBE	0	Plants vs. Zombies (USA)	1ABDCC9C
+BWBP	0	Plants vs. Zombies (United Kingdom)	BCDFC0EC
+BWBU	0	Plants vs. Zombies (Australia)	624D5D33
+BWBX	0	Plants vs. Zombies (Europe) (En,Fr,De,Es,It,Nl) (Rondomedia)	E8205CDC
+BWBY	0	Plants vs. Zombies (Europe) (En,Fr,De,Es,It,Nl) (MSL)	50FA9E93
+BWDE	0	Where's Waldo - The Fantastic Journey (USA) (En,Fr)	18FEDD66
+BWFE	0	Happy Feet Two (USA) (En,Fr,De,Es,It,Nl)	65F4F21E
+BWGX	0	Wedding Planner - Dream Weddings Guaranteed (Europe) (En,De)	41A664CC
+BWOE	0	Wipeout - The Game (USA)	4AB80950
+BWVE	0	Witches & Vampires - The Secrets of Ashburry (USA)	3D3DF639
+BWVH	0	Witches & Vampires - The Secrets of Ashburry (Netherlands)	F0B5F36D
+BWVP	0	Witches & Vampires - The Secrets of Ashburry (Europe) (En,De)	C94EFC21
+BX2P	0	Tales to Enjoy! - Little Red Riding Hood (Europe) (En,Fr,De,Es,It,Nl)	1AB536F0
+BX3P	0	Tales to Enjoy! - Puss in Boots (Europe) (En,Fr,De,Es,It,Nl)	0CD8425E
+BXEE	0	Transformers - Dark of the Moon - Autobots (USA) (En,Fr)	E8BDE64B
+BXEP	0	Transformers - Dark of the Moon - Autobots (Europe) (En,Fr,De,Es,It)	ED4E7B36
+BXFE	0	Transformers - Dark of the Moon - Decepticons (USA) (En,Fr)	16C80C09
+BXFP	0	Transformers - Dark of the Moon - Decepticons (Europe) (En,Fr,De,Es,It)	FB42DC72
+BXGE	0	Rango (USA) (En,Fr,De,Es,It)	5BDC06BD
+BXGP	0	Rango (Europe) (En,Fr,De,Es,It)	27EA74EC
+BXJP	0	2 Games in 1 - Jewel Master - Cradle of Egypt + Mahjongg - Ancient Egypt (Europe) (En,Fr,De,Es,It,Nl)	207D4993
+BXQE	0	Squinkies - Surprize Inside (USA)	2470F87C
+BXQE	1	Squinkies - Surprise Inside (USA) (En,Fr) (Rev 1)	DEEE8117
+BXQP	0	Squinkies - Surprize Inside (Europe) (En,Fr,De,Es,It,Nl,Sv)	7D9F3722
+BXSE	0	Sonic Colors (USA) (En,Ja,Fr,De,Es,It)	316D9769
+BXSP	0	Sonic Colours (Europe) (En,Ja,Fr,De,Es,It)	50E3AE41
+BXUP	0	Happy Feet 2 (Europe) (En,Fr,De,Es,It,Nl)	2ACB6A85
+BXVE	0	Bakugan - Rise of the Resistance (USA) (En,Fr)	76DD55D9
+BXVP	0	Bakugan - Rise of the Resistance (Europe) (En,Fr,De,Es,It,Nl,Sv)	F6079B93
+BXWE	0	Games Around the World (USA) (En,Fr)	21BF9628
+BXXE	0	Johnny Test (USA) (En,Fr,Es)	B18F33B8
+BXYE	0	X-Men - Destiny (USA)	FD310430
+BXYP	0	X-Men - Destiny (Europe) (En,De)	30C831B0
+BY7P	0	Double Pack - Cradle of Rome + Cradle of Egypt (Europe) (En,Fr,Es,It)	3E62AAEC
+BYBE	0	Yogi Bear (USA) (En,Fr,De,Es,It)	3C3732B9
+BYBP	0	Yogi Bear - The Video Game (Europe) (En,Fr,De,Es,It)	4956EDED
+BYRE	0	Generator Rex - Agent of Providence (USA) (En,Fr)	7EFCB4F8
+BYXE	0	Yu-Gi-Oh! 5D's - World Championship 2010 - Reverse of Arcadia (USA) (En,Ja,Fr,De,Es,It)	67CD0929
+BYXP	0	Yu-Gi-Oh! 5D's - World Championship 2010 - Reverse of Arcadia (Europe) (En,Ja,Fr,De,Es,It)	DA734A09
+BYYE	0	Yu-Gi-Oh! 5D's - World Championship 2011 - Over the Nexus (USA) (En,Ja,Fr,De,Es,It)	96DCB322
+BYYP	0	Yu-Gi-Oh! 5D's - World Championship 2011 - Over the Nexus (Europe) (En,Ja,Fr,De,Es,It)	F65389CF
+BZ6E	0	Zoobles! Spring to Life! (USA) (En,Fr)	E4C74235
+BZ6P	0	Zoobles! Spring to Life! (Europe) (En,Fr,De,Es,It)	50D9B30D
+BZDE	0	LEGO Pirates of the Caribbean - The Video Game (USA) (En,Fr,Es)	4CC2CA03
+BZDP	0	LEGO Pirates of the Caribbean - The Video Game (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da)	411A03FD
+BZFP	0	Phineas and Ferb - Across the 2nd Dimension (Europe) (En,Fr,De,Es,It,Nl)	2256D6C1
+BZFX	0	Phineas and Ferb - Across the 2nd Dimension (Europe) (En,Sv,Da)	23F40713
+BZIE	0	Giana Sisters DS (USA)	33FB6E3E
+BZUE	0	Smurfs, The (USA) (En,Fr)	F92C84F1
+BZUP	0	Smurfs, The (Europe) (En,Fr)	ED78387B
+BZXE	0	Puzzle Quest 2 (USA) (En,Fr,Es)	A0BF3F34
+BZXP	0	Puzzle Quest 2 (Europe) (En,Fr,De,Es,It)	5C359236
+BZZE	0	Zhu Zhu Pets (USA)	1ABC7938
+BZZP	0	Zhu Zhu Pets (Europe)	82E2C308
+BZZP	1	Zhu Zhu Pets (Europe) (En,Fr,De,Es,It) (Rev 1)	BBCA5354
+C24E	0	Phantasy Star 0 (USA)	AFFB07CF
+C24P	0	Phantasy Star 0 (Europe)	B9027C0C
+C2BE	0	Powerbike (USA)	81221D32
+C2ME	0	America's Next Top Model (USA)	A03BE77A
+C2MP	0	America's Next Top Model (Europe) (En,De)	393A72AB
+C2MX	0	Top Model (Europe)	4B437E91
+C2QP	0	Best of Arcade Games DS (Europe) (En,Fr,De,Es,It,Nl,Pt)	C2BDC759
+C2SE	0	Pokemon Mystery Dungeon - Explorers of Sky (USA)	22DDE080
+C2SP	0	Pokemon Mystery Dungeon - Explorers of Sky (Europe) (En,Fr,De,Es,It)	5D2537E9
+C2ZH	0	Eindeloos Games Top 10 (Netherlands)	C02D28A7
+C2ZP	0	Crazy School Games (Europe) (En,Fr,De,Es,It)	610CB4F6
+C32E	0	Ace Attorney Investigations - Miles Edgeworth (USA)	90AC37B6
+C32P	0	Ace Attorney Investigations - Miles Edgeworth (Europe)	4352DFC3
+C38E	0	MySims - Agents (USA) (En,Fr,Es)	6A57D189
+C38P	0	MySims - Agents (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da)	4796D731
+C39E	0	Salon Superstar (USA) (En,Fr,De,Es,It)	C0464875
+C39P	0	Beauty Salon (Europe) (En,Fr,De,Es,It)	39F23EE5
+C3BE	0	Sudoku Ball Detective (USA) (En,Fr,Es)	B0201DDA
+C3BP	0	Sudoku Ball Detective (Europe) (En,Fr,De,Es,It,Nl)	CCFE92EB
+C3DE	0	PDC World Championship Darts (USA) (En,Fr,Es,It,Nl)	2C061046
+C3DP	0	PDC World Championship Darts - The Official Video Game (Europe) (En,Fr,De,Es,It,Nl)	972E7046
+C3HE	0	Jewel Match (USA) (En,Fr)	3FD5803A
+C3HP	0	Jewel Match (Europe) (En,Fr,De)	C9C4540B
+C3HX	0	Jewel Match (Europe) (En,Fr,Nl)	3BBCCF1C
+C3JD	0	Professor Layton und die Verlorene Zukunft (Germany)	C7DD24D2
+C3JE	0	Professor Layton and the Unwound Future (USA)	B311E1EC
+C3JF	0	Professeur Layton et le Destin Perdu (France)	F6EC27A4
+C3JH	0	Professor Layton en de Verloren Toekomst (Netherlands)	54F98B72
+C3JI	0	Professor Layton e il Futuro Perduto, Il (Italy)	F99C43AC
+C3JP	0	Professor Layton and the Lost Future (Europe)	9F77C0D5
+C3JS	0	Profesor Layton y el Futuro Perdido, El (Spain)	2AEE775B
+C3PE	0	Neopets Puzzle Adventure (USA)	7EB5E848
+C3PP	0	Neopets Puzzle Adventure (Europe) (En,Fr,De,Es,Nl)	759991FD
+C3SP	0	Ico Soccer (Europe) (En,Fr,De,Es,It)	931D081F
+C3VP	0	Pinball Deluxe (Europe) (En,Fr,De,Es,It)	C87F6D09
+C4KP	0	Original Rummikub, The - Brings People Together (Europe) (En,Fr,De,Es,It,Nl) (Games Factory Online)	1A86ACA8
+C4KX	0	Original Rummikub, The - Brings People Together (Europe) (En,Fr,De,Es,It,Nl) (DTP Entertainment AG)	BD8390FC
+C4ME	0	Marvel - Ultimate Alliance 2 (USA)	AEE21C62
+C4MP	0	Marvel - Ultimate Alliance 2 (Europe)	ABDFE38C
+C4RE	0	Aliens in the Attic (USA) (En,Fr,De,Es,It,Nl)	E391C0BA
+C4RP	0	Aliens in the Attic (Europe) (En,Fr,De,Es,It,Nl)	F3124477
+C4RP	1	Aliens in the Attic (Europe) (En,Fr,De,Es,It,Nl) (Rev 1)	926EF3FF
+C54E	0	Petz Fashion - Dogz & Catz (USA) (En,Fr,Es)	38CDCEC9
+C54P	0	Petz - Fashion Stars (Europe) (En,Fr,De,Es,It,Nl)	B9F6C71D
+C58P	0	Neighbours from Hell (Europe) (En,Fr,De,Es,It)	91BC3710
+C5AE	0	Space Camp (USA) (En,Fr)	DE1A431B
+C5AP	0	Space Camp (Europe) (En,Fr,De,Es,It)	85BAEA42
+C5ME	0	Dodge Racing - Charger vs Challenger (USA) (En,Fr,Es)	906ED8C2
+C5NE	0	Dino Pets - The Virtual Pet Game (USA)	551B1A4E
+C5NP	0	101 Dino Pets (Europe) (En,Fr,De,It)	B5EBAB09
+C5QE	0	Harvest Moon - Frantic Farming (USA)	0CFBD54B
+C5QP	0	Harvest Moon - Frantic Farming (Europe)	F9E2B142
+C5QX	0	Harvest Moon - Frantic Farming (Europe) (En,De)	8D67DA36
+C5SE	0	LEGO Battles (USA) (En,Fr,Es)	00BB6D1E
+C5SP	0	LEGO Battles (Europe) (En,Fr,De,Es,It,Da)	7A984F9A
+C5TE	0	Treasure World (USA)	4EB4FBFD
+C5UE	0	Are You Smarter than a 5th Grader - Game Time (USA)	AC27D1EF
+C5WE	0	Wedding Dash (USA) (En,Fr)	7598842E
+C5ZE	0	Farmtopia (USA)	F3156B04
+C62D	0	Call of Duty - Modern Warfare - Mobilized (Germany)	0140762B
+C62E	0	Call of Duty - Modern Warfare - Mobilized (USA)	5E30F9F0
+C62E	1	Call of Duty - Modern Warfare - Mobilized (USA) (Rev 1) (Video)	24880277
+C62F	0	Call of Duty - Modern Warfare - Mobilized (France)	CF9D1D19
+C62I	0	Call of Duty - Modern Warfare - Mobilized (Italy)	D27D9336
+C62L	0	Call of Duty - Modern Warfare - Mobilized (Canada) (Fr)	E8FEC966
+C62P	0	Call of Duty - Modern Warfare - Mobilized (United Kingdom)	35026EFB
+C62S	0	Call of Duty - Modern Warfare - Mobilized (Spain)	F9E20411
+C67E	0	Hands On! Tangrams (USA)	817226FD
+C68F	0	Carte au Tresor, La - Le Jeu Video Officiel (France)	E2D5882C
+C69E	0	DiRT 2 (USA) (En,Fr,Es)	57D669D8
+C69P	0	Colin McRae - DiRT 2 (Europe) (En,Fr,De,Es,It)	CC436E95
+C6CE	0	Infinite Space (USA)	4D7A9639
+C6CP	0	Infinite Space (Europe)	CAD46D6F
+C6EP	0	Fashion Tycoon (Europe) (En,Fr,De,Es,It,Nl)	451A351B
+C6ME	0	TouchMaster 3 (USA) (En,Fr)	9360D4FE
+C6MP	0	TouchMaster 3 (Europe) (En,Fr,De,Es,It)	86B42FE5
+C6PE	0	Picross 3D (USA) (En,Fr,Es)	92E66267
+C6PP	0	Picross 3D (Europe) (En,Fr,De,Es,It)	B54D6FE3
+C6QE	0	Guitar Hero - On Tour - Modern Hits (USA) (En,Fr)	3F8F632E
+C6QP	0	Guitar Hero - On Tour - Modern Hits (United Kingdom)	A3775564
+C6QX	0	Guitar Hero - On Tour - Modern Hits (Europe) (Fr,De,Es,It)	6ADBB28F
+C6TE	0	Sea Park Tycoon (USA)	5B3615B9
+C6TP	0	Sea Park Tycoon (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da,Fi)	32294F3B
+C6TP	1	Sea Park Tycoon (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da,Fi) (Rev 1)	B25FAA9D
+C6WE	0	WireWay (USA) (En,Fr,Es)	EED406D6
+C6WP	0	WireWay (Europe) (En,Fr,De,Es,It)	653119B1
+C77P	0	Sternentaenzer - Das Geheimnisvolle Pferd (Europe) (En,De)	A692ABC6
+C7BE	0	Little League World Series Baseball 2009 (USA)	2ACCAE3C
+C7GE	0	Game Hits! (USA)	3C9D0FC0
+C7GP	0	Game Hits (Europe) (En,Fr,De,Es,It,Nl)	E42577AE
+C7LP	0	DJ Star (Europe) (En,Fr,De,Es,It)	9479CFF2
+C7ME	0	Personal Fitness for Men (USA) (En,Fr,Es)	D6FA682C
+C7MP	0	Personal Trainer DS for Men (Europe) (En,Fr,De,Es,It)	C3570DA7
+C7PE	0	Peggle Dual Shot (USA)	F9FAC140
+C7RP	0	Roary the Racing Car (United Kingdom)	9748881C
+C7RP	1	Roary the Racing Car (United Kingdom) (Rev 1)	01D6D1F5
+C7RX	0	Roary the Racing Car (Europe) (En,Fr)	6746DD3E
+C7UE	1	Battle of Giants - Dragons (USA) (En,Fr,Es) (Rev 1)	B85D81D0
+C7UP	0	Combat of Giants - Dragons (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da)	EF817B2E
+CA2E	0	Atelier Annie - Alchemists of Sera Island (USA)	D4A4803A
+CA5E	0	Again - Interactive Crime Novel (USA)	C7A4676F
+CA7E	0	Amazing Adventures - The Forgotten Ruins (USA)	8DBC8E8B
+CA7P	0	Amazing Adventures - The Forgotten Ruins (Europe) (En,Fr,De,Es,It)	AB5E2DF3
+CABE	0	Animal Boxing (USA)	53BB8BE5
+CAFF	0	Adi l'Entraineur - Objectif Anglais (France)	5A87DC39
+CAFX	0	Addy - Do You Speak English (Europe) (Fr,De,Es,It)	C4CA2F9B
+CAKE	0	Cake Mania 2 - Jill's Next Adventure! (USA)	C4EFA264
+CAKX	0	Cake Mania 2 - Jill's Next Adventure! (Europe) (En,Fr,De,Es,It,Nl)	E1342918
+CALE	0	Call of Duty - World at War (USA)	BD094CF4
+CALP	0	Call of Duty - World at War (Europe)	46124ADD
+CANE	0	Dawn of Discovery (USA) (En,Fr,De,Es,It)	E8D5B9E5
+CANP	0	Anno - Create a New World (Europe) (En,Fr,De,Es,It)	E9413106
+CAOE	0	Air Traffic Chaos (USA)	43A5568C
+CAOP	0	I Am an... Air Traffic Controller by DS (Europe) (En,Fr,De,Es,It)	4C4E4667
+CAPE	0	Sims 2, The - Apartment Pets (USA) (En,Fr,De,Es,It,Nl)	9D3C8784
+CAPP	0	Sims 2, The - Apartment Pets (Europe) (En,Fr,De,Es,It,Nl)	A5C114B1
+CARE	0	Ant Nation (USA) (En,Fr,Es)	FF678699
+CASE	0	Casper's Scare School - Classroom Capers (USA)	BE5A6B2C
+CASP	0	Casper's Scare School - Classroom Capers (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da,Fi)	074521F6
+CAVE	0	Avatar - The Last Airbender - Into the Inferno (USA)	B267A78D
+CAVP	0	Avatar - The Legend of Aang - Into the Inferno (Europe) (En,De,It,Nl)	F856C748
+CB3P	0	B Team - Metal Cartoon Squad (Europe) (En,Fr,De,Es,It)	85AEF6A5
+CB6E	0	Space Bust-A-Move (USA) (En,Fr,De,Es,It)	20378C12
+CB6P	0	Puzzle Bobble Galaxy (Europe) (En,Fr,De,Es,It)	287D0973
+CB9E	0	Harvest Moon DS - Grand Bazaar (USA)	86088FAA
+CB9P	0	Harvest Moon DS - Grand Bazaar (Europe) (En,Fr,De,Es,It)	FE57EC75
+CBBE	0	Big Bang Mini (USA) (En,Fr,De,Es,It)	120FDB68
+CBBP	0	Big Bang Mini (Europe) (En,Fr,De,Es,It)	0091274C
+CBFE	0	Barbie Fashion Show - An Eye for Style (USA) (En,Fr)	743B50E4
+CBFP	0	Barbie Fashion Show - An Eye for Style (Europe) (En,Fr,De)	8D75EC2F
+CBFX	0	Barbie Fashion Show - An Eye for Style (Europe) (Es,It,Nl)	1227C7C2
+CBKE	0	Bolt (USA) (En,Fr,Es)	66EC8E41
+CBKP	0	Bolt (Europe) (En,Fr,De,Es,It,Nl)	0BFC4DC1
+CBKX	0	Bolt (Europe) (En,Sv,No,Da)	E6EC9736
+CBNF	0	Real Stories - Babies (France)	3E51D77E
+CBNP	0	Real Stories - Mijn Babycreche (Europe) (En,Nl,Sv,No,Da)	FA4BBA7C
+CBQE	0	Ben 10 - Alien Force (USA) (En,Fr,De,Es,It)	0DAB90AE
+CBQE	1	Ben 10 - Alien Force (USA) (En,Fr,De,Es,It) (Rev 1)	469C25D6
+CBQP	0	Ben 10 - Alien Force (Europe) (En,Fr,De,Es,It)	EA0026A3
+CBRP	0	Mind. Body. Soul. - Blend-It (Europe) (En,Fr,De,Es,It)	6C278859
+CBVP	0	Buffy the Vampire Slayer - Sacrifice (Europe) (En,Fr,De,Es,It)	7580D8C4
+CBXE	0	Black Sigil - Blade of the Exiled (USA)	9917B5B2
+CBZP	0	Blood Bowl (Europe) (En,Fr,De,Es,It)	3D318696
+CCCD	0	Puzzle City (Germany)	33B97BC1
+CCCE	0	Puzzle City (USA)	188907F1
+CCME	0	TouchMaster 2 (USA) (En,Fr)	3E06A893
+CCMP	0	More TouchMaster (Europe) (En,Fr,De,Es,It)	A0542B30
+CCWE	0	Wonder World - Amusement Park (USA)	5D481257
+CCWP	0	Wonder World - Amusement Park (Europe)	1BEAD722
+CCYE	0	Chrysler Classic Racing (USA) (En,Fr,De,Es,It)	7953C7C4
+CCYP	0	Chrysler Classic Racing (Europe) (En,Fr,De,Es,It)	B45E7897
+CD5E	0	Battle of Giants - Dinosaurs (USA) (En,Fr,Es)	BF1AAD8C
+CD5P	0	Combat of Giants - Dinosaurs (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da)	61350F41
+CD8E	0	Petz - Dogz Pack (USA) (En,Fr,De,Es,It,Nl,Sv,No,Da)	16CF7FFA
+CD8E	1	Petz - Dogz Pack (USA) (En,Fr,De,Es,It,Nl,Sv,No,Da) (Rev 1)	D3D94EDE
+CD8P	0	Petz - My Puppy Family (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da)	B13468EE
+CD8P	1	Petz - My Puppy Family (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da) (Rev 1)	2509521E
+CDAE	0	Dragonology (USA) (En,Fr,De,Es,It)	8314800B
+CDAP	0	Dragonology (Europe) (En,Fr,De,Es,It,Nl)	366C5200
+CDEP	0	Big Deal, The (Europe)	AEC3A642
+CDGE	0	Disgaea DS (USA)	5581AA4D
+CDGP	0	Disgaea DS (Europe) (En,Fr)	5D33EB3D
+CDIP	0	Diabolik - The Original Sin (Europe) (En,Fr,De,Es,It,Nl)	0A34DC99
+CDLE	0	Drawn to Life - SpongeBob SquarePants Edition (USA) (En,Fr)	A920F2D7
+CDLG	0	Drawn to Life - SpongeBob SquarePants Edition (Greece) (En,El)	66B7A941
+CDLP	0	Drawn to Life - SpongeBob SquarePants Edition (Europe) (En,Fr,De,It,Nl)	34AB0AA4
+CDLS	0	Drawn to Life - Edicion Bob Esponja (Spain)	B6CDC60D
+CDLX	0	Drawn to Life - SpongeBob SquarePants Edition (Europe) (En,Sv,No,Da,Fi)	355A4D8C
+CDNE	0	Duke Nukem - Critical Mass (USA) (En,Fr,De,Es,It)	C72C4535
+CDNP	0	Duke Nukem - Critical Mass (Europe) (En,Fr,De,Es,It)	D6B77475
+CDRE	0	Dora the Explorer - Dora Saves the Snow Princess (USA)	0DAC1B6D
+CDSE	0	Ener-G - Dance Squad (USA) (En,Fr,Es)	FF5D9F45
+CDSP	0	Imagine - Modern Dancer (Europe) (En,Fr,De,Es,It)	C4AE1B0B
+CDVE	0	Dungeon Raiders (USA) (En,Fr,De,Es)	6B17AA5E
+CDVP	0	Dungeon Raiders (Europe) (En,Fr,De,Es,It)	BFBEA054
+CDWP	0	Dora the Explorer - Dora Saves the Snow Princess (Europe)	60682F31
+CDWX	0	Dora the Explorer - Dora Saves the Snow Princess (Europe) (En,Fr,Nl)	DA2F8473
+CDWY	0	Dora the Explorer - Dora Saves the Snow Princess (Europe) (Sv,No,Da)	DE5FA86E
+CDZE	0	Dragon Ball - Origins (USA)	465F9144
+CDZP	0	Dragon Ball - Origins (Europe) (En,Fr,De,Es,It)	355B81A6
+CEFE	0	Elite Forces - Unit 77 (USA) (En,Fr,De,Es,It)	F56C9B6C
+CEFE	1	Elite Forces - Unit 77 (USA) (En,Fr,De,Es,It) (Rev 1)	77DC42B4
+CEFP	0	Elite Forces - Unit 77 (Europe) (En,Fr,De,Es,It)	3E3370EA
+CENE	0	Imagine - Soccer Captain (USA) (En,Fr,Es)	1546F2C1
+CEPE	0	Age of Empires - Mythologies (USA) (En,Fr)	0297F9EA
+CEPP	0	Age of Empires - Mythologies (Europe) (En,Fr,De,Es,It)	F4F0EC07
+CERE	0	Ener-G - Gym Rockets (USA) (En,Fr,Es)	E1852936
+CERP	0	Imagine - Gymnast (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da)	7292AD5D
+CEYE	0	Aliens - Infestation (USA) (En,Fr,De)	AC03D612
+CF2E	0	Foto Frenzy - Spot the Difference (USA) (En,Fr,Es)	D58F807F
+CF2P	0	Finde die Unterschiede - Foto Frenzy (Europe) (En,Fr,De,Es,It)	A0C19BCB
+CF6E	0	Six Flags Fun Park (USA) (En,Fr)	230B7A2C
+CF9E	0	FIFA Soccer 09 (USA) (En,Fr,De,Es,It)	57FC8946
+CF9P	0	FIFA 09 (Europe) (En,Fr,De,Es,It)	1B5A2CA0
+CFAE	0	G-Force (USA) (En,Fr,Es)	9C4EB50A
+CFAP	0	G-Force (Europe) (En,Fr,Es,Nl)	CD79AD2C
+CFAX	0	G-Force (Europe) (De,It)	5F2FC4BC
+CFAY	0	G-Force (Europe) (En,Sv,No,Da)	A1907C1D
+CFDE	0	Imagine - Fashion Designer - New York (USA) (En,Fr,Es,Pt)	7574E508
+CFDP	0	Imagine - Fashion Model (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da)	B5BCFCDD
+CFIE	0	Final Fantasy Crystal Chronicles - Echoes of Time (USA) (En,Fr,Es)	86C071F1
+CFIP	0	Final Fantasy Crystal Chronicles - Echoes of Time (Europe) (En,Fr,De,Es)	2DBAD135
+CFJE	0	Fast Food Panic (USA) (En,Fr,Es)	99DCC9B3
+CFJP	0	Fast Food Panic (Europe) (En,Fr,De,Es,It)	4BEEFB6A
+CFME	0	Monster Rancher DS (USA)	91800CB2
+CFPE	0	Phineas and Ferb (USA)	54DF449B
+CFPE	1	Phineas and Ferb (USA) (En,Fr) (Rev 1)	C26EEE41
+CFRE	0	Super Robot Taisen OG Saga - Endless Frontier (USA)	1512CBE4
+CFSP	0	Real Stories - Fashion Shop (Europe) (En,Fr)	EECAAF59
+CFSX	0	Real Stories - Passion 4 Fashion (Europe) (En,Nl,Sv,No,Da)	F94EE0F8
+CFWE	0	Monster Frenzy (USA) (En,Fr,Es)	834648BE
+CG3E	0	Gardening Mama (USA)	525802E5
+CG3P	0	Gardening Mama (Europe) (En,Fr,De,Es,It)	256AE075
+CG3P	1	Gardening Mama (Europe) (En,Fr,De,Es,It) (Rev 1)	6010BB62
+CGEE	0	Imagine - Cheerleader (USA) (En,Fr,Es)	E5180F9C
+CGFE	0	Garfield's Fun Fest (USA)	46D8AB9C
+CGFP	0	Garfield's Fun Fest (Europe) (En,Fr,De,Es,It)	27B6C532
+CGHE	0	Hotel Giant DS (USA) (En,Fr,Es)	DB5154A6
+CGHP	0	Hotel Giant DS (Europe) (En,Fr,De,Es,It)	9CC48AEE
+CGPE	0	Goosebumps HorrorLand (USA)	77D4C107
+CGPP	0	Goosebumps HorrorLand (Europe)	1EC9CF7B
+CGQE	0	Petz Rescue - Endangered Paradise (USA) (En,Fr,Es)	D9E328D7
+CGQP	0	Planet Rescue - Endangered Island (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da)	3AE10792
+CGSE	0	Guitar Hero - On Tour - Decades (USA) (En,Fr)	F4484112
+CGSP	0	Guitar Hero - On Tour - Decades (United Kingdom)	093DE80D
+CGSX	0	Guitar Hero - On Tour - Decades (Europe) (Fr,De,Es,It)	C9DDE7C5
+CGWE	0	Game & Watch Collection 2 (USA) (Club Nintendo)	D761A430
+CH6D	0	Harry Potter und der Halbblut-Prinz (Germany)	1F8C1C11
+CH6E	0	Harry Potter and the Half-Blood Prince (USA) (En,Fr,Es)	B56FB363
+CH6P	0	Harry Potter and the Half-Blood Prince (Europe) (En,Fr,De,Es,It,Nl)	BF79BC51
+CH8P	0	Horseland (Europe) (En,De,Nl,Sv)	05D4DF5A
+CH8X	0	Horseland (Europe) (Fr,It)	91D27D1F
+CHKE	0	Hell's Kitchen - The Game (USA) (En,Fr,De,Es,It)	57C141D3
+CHKP	0	Hell's Kitchen - The Game (Europe) (En,Fr,De,Es,It)	94064315
+CHME	0	High School Musical 3 - Senior Year (USA) (En,Fr,Es)	A77DDBA2
+CHMP	0	High School Musical 3 - Senior Year (Europe) (En,Fr,De,Es,It,Nl)	FC7D896E
+CHNE	0	Might & Magic - Clash of Heroes (USA) (En,Fr,Es)	2831F1D8
+CHNP	0	Might & Magic - Clash of Heroes (Europe) (En,Fr,De,Es,It)	F0E68923
+CHOE	0	My Hero - Firefighter (USA)	2A44C7B1
+CHOP	0	Let's Play Firemen (Europe) (En,Fr,De,Es,It)	2138BC70
+CHYE	0	Professor Heinz Wolff's Gravity (USA) (En,Fr,De,Es,It)	3512F161
+CHYP	0	Professor Heinz Wolff's Gravity (Europe) (En,Fr,De,Es,It)	8904537F
+CI3E	0	Ice Age - Dawn of the Dinosaurs (USA) (En,Fr)	46BAF1EE
+CI3I	0	Era Glaciale 3, L' - L'Alba dei Dinosauri (Italy)	FC82F14E
+CI3P	0	Ice Age 3 - Dawn of the Dinosaurs (Europe) (En,Sv)	19654523
+CI3X	0	Ice Age 3 - Dawn of the Dinosaurs (Europe) (De,Es)	9DDF0420
+CI3Y	0	Ice Age 3 - Dawn of the Dinosaurs (Europe) (Fr,Nl)	AB099758
+CI4E	0	Diva Girls - Divas on Ice (USA) (En,Fr,Es)	48864105
+CI4P	0	Diva Girls - Princess on Ice 2 (Europe) (En,Fr,De,Es,It)	D1E20F6A
+CI5E	0	Igor - The Game (USA)	EED47DC0
+CI5P	0	Igor - The Game (Europe) (En,Fr,De,Es,It)	DE31B021
+CI7E	0	Hannah Montana - The Movie (USA)	EB672C99
+CI7E	1	Hannah Montana - The Movie (USA) (En,Fr) (Rev 1)	7A9B0DED
+CI7P	0	Hannah Montana - The Movie (United Kingdom)	59C8EB93
+CI7X	0	Hannah Montana - The Movie (Europe) (En,Es,It)	4DF97CD5
+CI7Y	0	Hannah Montana - The Movie (Europe) (En,Fr,De,Nl)	166E618C
+CI7Z	0	Hannah Montana - The Movie (Europe) (En,Sv,No,Da)	9F484C01
+CICE	0	Unsolved Crimes (USA)	49B702B3
+CICP	0	Unsolved Crimes (Europe) (En,Fr,De,Es,It)	5E797F6A
+CIDE	0	Imagine - Interior Designer (USA) (En,Fr,Es)	762BB7A8
+CIDP	0	Imagine - Interior Designer (Europe) (En,Fr,De,Es,It,Nl)	1B2A3672
+CIEE	0	Dawn of Heroes (USA)	C04A8447
+CIFP	0	Imagine - My Restaurant (Europe) (En,Fr,De,Es,It)	796C1FE2
+CIHE	0	Incredible Hulk, The (USA) (En,Fr,De,Es,It)	6A9F1141
+CIHP	0	Incredible Hulk, The (Europe) (En,Fr,De,Es,It)	9BA1FF9F
+CIJE	0	Junior Classic Games (USA) (En,Fr,De,Es,It)	860312CE
+CIJP	0	Junior Classic Games (Europe) (En,Fr,De,Es,It)	10DBF065
+CIJP	1	Junior Classic Games (Europe) (En,Fr,De,Es,It) (Rev 1)	85F5CB24
+CIME	0	Imagine - Movie Star (USA) (En,Fr,Es)	CD1B851B
+CIMP	0	Imagine - Movie Star (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da)	098605F5
+CIOE	0	1 vs 100 (USA)	A5174778
+CIQE	0	Emergency! - Disaster Rescue Squad (USA)	A208AF83
+CIQP	0	Emergency (Europe) (En,Fr,Es,It,Nl)	10F88349
+CIRE	0	Imagine - Rock Star (USA) (En,Fr,De,Es,It)	47960EC0
+CIRP	0	Imagine - Girl Band (Europe) (En,Fr,De,Es,It)	5F972A8B
+CIRX	0	Imagine - Girl Band (Europe) (En,Nl,Sv,No,Da)	C3065257
+CITE	0	Imagine - Teacher (USA) (En,Fr,Es,Pt)	0CA68C04
+CITP	0	Imagine - Teacher (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da)	6E9DD543
+CIUE	0	Overlord Minions (USA) (En,Fr,Es)	B136CFF8
+CIUP	0	Overlord Minions (Europe) (En,Fr,De,Es,It)	BB921EB2
+CIZE	0	Imagine - Babysitters (USA) (En,Fr,Es,Pt)	BE648DEF
+CIZP	0	Imagine - Baby Club (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da)	2FA83B4A
+CJ3E	0	Humans, The - Meet the Ancestors! (USA) (En,Fr,Es)	83D15BE1
+CJ3P	0	Humans, The - Meet the Ancestors! (Europe) (En,Fr,De,Es,It)	98FECBF3
+CJ4E	0	Hidden Objects - Mystery Stories (USA) (En,Fr,Es)	07DBBC53
+CJ4P	0	Hidden Objects - The Big Journey (Europe) (En,De)	320107AF
+CJ4P	1	Hidden Objects - The Big Journey (Europe) (En,Fr,De,Nl) (Rev 1)	4F0F4841
+CJ4P	2	Hidden Objects - The Big Journey (Europe) (En,Fr,De,Nl) (Rev 2)	B1D5027E
+CJ4P	3	Hidden Objects - The Big Journey (Europe) (En,Fr,De,Nl) (Rev 3)	D40DDCFE
+CJ4X	0	Mystery Stories (Europe) (En,Fr,De,Nl)	A7F662A7
+CJ4X	1	Mystery Stories (Europe) (En,Fr,De,Nl) (Rev 1)	F1F28045
+CJ7E	0	Witch's Wish (USA)	3FD91B44
+CJAE	0	Jagged Alliance (USA)	1305CBE1
+CJCE	0	My Japanese Coach - Learn a New Language (USA)	F1E2BF1D
+CJCP	0	My Japanese Coach - Learn to Speak Japanese (Europe)	ECA5C286
+CJKE	0	Nostalgia (USA)	6B2ABD13
+CJNE	0	Jumble Madness (USA)	9AE2E30C
+CJOE	0	Jojo's Fashion Show - Design in a Dash! (USA) (En,Fr,Es)	034CE675
+CJOP	0	Jojo's Fashion Show (Europe) (En,Fr,De,Es,It)	1B276C2E
+CJPE	0	G.I. Joe - The Rise of Cobra (USA) (En,Fr,Es)	30756359
+CJPP	0	G.I. Joe - The Rise of Cobra (Europe) (En,Fr,De,Es,It)	F13827B9
+CJQE	0	Hysteria Hospital - Emergency Ward (USA) (En,Fr,Es)	C18A1C69
+CJQP	0	Hysteria Hospital - Emergency Ward (Europe) (En,Fr,De,Es,It)	A96F5827
+CJRE	0	Dragon Quest Monsters - Joker 2 (USA) (En,Fr,De,Es,It)	F2B17656
+CJRP	0	Dragon Quest Monsters - Joker 2 (Europe) (En,Fr,De,Es,It)	7FFF3111
+CJXE	0	Riding Academy 2 (USA)	0515C2C2
+CJXP	0	Pferd & Pony - Die Reitakademie - Das Entscheidende Turnier (Europe) (En,De)	236D4EEE
+CK5E	0	MySims - Kingdom (USA) (En,Fr,Es)	F3F40864
+CK5P	0	MySims - Kingdom (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,Pl,Cs,Hu)	8F065AB9
+CKBE	0	Left Brain, Right Brain 2 (USA)	B8F98F79
+CKBX	0	Left Brain, Right Brain 2 (Europe) (En,Fr,De)	0B9EF61A
+CKFE	0	Kung Fu Panda - Legendary Warriors (USA) (En,Fr)	8BDFE06D
+CKFP	0	Kung Fu Panda - Legendary Warriors (Europe) (En,Fr,De,Es,It,Nl)	BDE4061A
+CKNE	0	Knights in the Nightmare (USA)	8B41843F
+CKQE	0	Bratz Kidz - Slumber Party (USA) (En,Fr,Es)	ED151B9A
+CKQP	0	Bratz Kidz - Party (Europe) (En,Fr,De,Es,It,Sv,No,Da)	5D5F9804
+CKXE	0	Math Blaster in the Prime Adventure (USA)	978A113E
+CL6E	0	Chase, The - Felix Meets Felicity (USA) (En,Fr,De,Es,It)	38ED5008
+CL7E	0	Build-a-Lot (USA)	B934F9DF
+CL7P	0	Build-a-Lot (Europe)	6BD2EF60
+CL8E	0	Clique, The - Diss and Make Up (USA) (En,Fr,Es)	E1D06D56
+CL8P	0	Clique, The - Queen Teen (Europe) (En,Fr,De,Es,It)	3E1D2AE5
+CLBE	0	Imagine - Ballet Star (USA) (En,Fr,De,Es,It,Nl)	492D0671
+CLBP	0	Imagine - Ballet Dancer (Europe) (En,Fr,De,Es,It,Nl)	8E646742
+CLCP	0	Groovy Chick - My Fashion World (Europe) (En,De,Es,It)	E5C07D08
+CLFE	0	Code Lyoko - Fall of X.A.N.A. (USA) (En,Fr)	F4208ABA
+CLFP	0	Code Lyoko - Fall of X.A.N.A. (Europe) (En,Fr)	90C6CDB8
+CLGD	0	Lernerfolg Grundschule - Mathematik (Germany)	AA93F2D2
+CLGE	0	Learn Math (USA) (En,Es)	E3D8CCAE
+CLGW	0	Successfully Learning Mathematics (Europe) (En,Fr,De,Es,It,Ru)	1BAB670E
+CLGW	1	Successfully Learning Mathematics (Europe) (En,Fr,De,Es,It,Ru,Tr) (Rev 1)	F01D18CC
+CLGY	0	Learning Maths (Europe) (En,Fr,It)	68123F3F
+CLID	0	Monsters vs Aliens (Germany)	469458C4
+CLIE	0	Monsters vs Aliens (USA) (En,Fr)	C17B045E
+CLIP	0	Monsters vs Aliens (Europe) (En,Fr,Nl,Sv)	8D3EEAB8
+CLIX	0	Monsters vs Aliens (Europe) (Es,It)	F15B594B
+CLJE	0	Mario & Luigi - Bowser's Inside Story (USA) (En,Fr,Es)	32C9F882
+CLJP	0	Mario & Luigi - Bowser's Inside Story (Europe) (En,Fr,De,Es,It)	9C2F90A6
+CLKP	0	Clever Kids - Pirates (Europe)	3F01F900
+CLPD	0	Club Penguin - Elite Penguin Force (Germany)	16B304D9
+CLPE	0	Club Penguin - Elite Penguin Force (USA)	9095FC53
+CLPE	1	Club Penguin - Elite Penguin Force (USA) (En,Fr) (Rev 1)	B859BC90
+CLPE	2	Club Penguin - Elite Penguin Force (USA) (En,Fr,Es) (Rev 2)	4786B763
+CLPF	0	Club Penguin - Force d'Elite (France)	651363F0
+CLPP	0	Club Penguin - Elite Penguin Force (Europe)	1BB41377
+CLPS	0	Club Penguin - Cuerpo de Pinguinos de Elite (Spain)	2393BAE9
+CLQE	0	Lord of the Rings, The - Conquest (USA) (En,Fr,De,Es,It)	B6F325F3
+CLQP	0	Lord of the Rings, The - Conquest (Europe) (En,Fr,De,Es,It)	5763A33A
+CLRE	0	Line Rider 2 - Unbound (USA)	6F23E7E9
+CLRP	0	Line Rider - Freestyle (Europe) (En,Fr,De,Es,It)	7B1A6EB1
+CLVP	0	Clever Kids - Farmyard Fun (Europe)	FACB6F32
+CLWE	0	Star Wars - The Clone Wars - Jedi Alliance (USA) (En,Fr,De,Es)	FA56F874
+CLWP	0	Star Wars - The Clone Wars - Jedi Alliance (Europe) (En,Fr,De,Es)	521D0385
+CLYP	0	Mind Your Language - Aprende Espanol! (Europe) (En,Fr,De,Es,It)	B44E0B4C
+CLZE	0	Shrek's Carnival Craze - Party Games (USA) (En,Fr)	879B0B52
+CLZP	0	Shrek's Carnival Craze - Party Games (Europe) (En,Fr,De,Es,It,Nl)	F9D5F6E6
+CM3E	0	SimAnimals (USA) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da)	58B642F3
+CM3P	0	SimAnimals (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da)	21E3683A
+CM4E	0	Monster Band (USA) (En,Fr,De,Es,It)	AA57D471
+CM4P	0	Music Monstars - The Ultimate Music Machine (Europe) (En,Fr,De,Es,It)	077E0571
+CM5E	0	Monster Jam - Urban Assault (USA) (En,Fr)	7BCF6A35
+CM5P	0	Monster Jam - Urban Assault (Europe) (En,Fr,De,Es,It)	9FE7F1BE
+CM6E	0	Rhapsody - A Musical Adventure (USA)	2FC7B31A
+CM6P	0	Rhapsody - A Musical Adventure (Europe) (En,Fr)	60795D09
+CM9E	0	Crazy Chicken Adventure - The Pharaoh's Treasure (USA) (En,Fr,De,Es,It)	5A8B4EA1
+CM9P	0	Moorhuhn Adventure - The Pharaoh's Treasure (Europe) (En,Fr,De,Es,It)	D5ED17B3
+CMBF	0	1000 Bornes - Coups-Fourres et Courses Folles! (France)	31770B8E
+CMDE	0	Madden NFL 09 (USA)	9574250E
+CMDE	1	Madden NFL 09 (USA) (Rev 1)	D2BB9572
+CMDP	0	Madden NFL 09 (Europe)	17049DCF
+CMGD	0	Madagascar 2 (Germany)	68B6DEA5
+CMGE	0	Madagascar - Escape 2 Africa (USA)	CFEDAEA0
+CMGF	0	Madagascar 2 (France)	295EDB85
+CMGH	0	Madagascar 2 (Netherlands)	2DCCA782
+CMGI	0	Madagascar 2 (Italy)	EF208EFD
+CMGL	0	Madagascar 2 (Canada) (Fr)	1332F6AE
+CMGM	0	Madagascar 2 (Sweden)	CD17E73E
+CMGP	0	Madagascar - Escape 2 Africa (United Kingdom)	381A4B76
+CMGS	0	Madagascar 2 (Spain)	9B597A9B
+CMIE	0	Margot's Word Brain (USA) (En,Fr,Es)	3A06BF2E
+CMIP	0	Margot's Word Brain (Europe) (En,Fr,De,Es,It)	5562C361
+CMPE	0	Space Chimps (USA) (En,Fr)	DE3BF10B
+CMPP	0	Space Chimps (Europe) (En,Fr,De,Es,It)	552E2864
+CMQF	0	Real Stories - Mission Equitation (France)	A2BAE770
+CMQX	0	My Horse Club (Europe) (En,De,Es,It,Nl)	34BE2644
+CMRE	0	Mushroom Men - Rise of the Fungi (USA) (En,Fr,De,Es,It)	E11B1F7A
+CMRP	0	Mushroom Men - Rise of the Fungi (Europe) (En,Fr,De,Es,It)	8DCC4DD4
+CMSE	0	MySims - Party (USA) (En,Fr,Es)	1D482D0F
+CMSP	0	MySims - Party (Europe) (En,Fr,De,Es,It,Nl,Pt)	4C32ECB7
+CMTE	0	Moto Racer DS (USA) (En,Fr,Es)	26777E56
+CMTP	0	Moto Racer DS (Europe) (En,Fr,De,Es,It)	E3D91044
+CMVE	0	Crazy Chicken Jump'n Run - Atlantis Quest (USA) (En,Fr,De,Es,It)	06A9C66B
+CMVP	0	Moorhuhn Jump'n Run - Atlantis (Europe) (En,Fr,De,Es,It)	E598E3F5
+CMXE	0	M&M's - Adventure (USA)	4C96234F
+CN7H	0	Kolonisten van Catan, De (Netherlands)	ECCB68E9
+CN7P	0	Catan (Europe) (En,De)	6BFC6439
+CNDE	0	Need for Speed - Undercover (USA) (En,Fr,De,Es,It,Nl)	6A6D4676
+CNDP	0	Need for Speed - Undercover (Europe) (En,Fr,De,Es,It,Nl)	DC9B5BBF
+CNGE	0	Imagine - Music Fest (USA) (En,Fr)	7FB3EB97
+CNHP	0	Phineas and Ferb (Europe) (En,Fr,De,Es,It)	1EE633A2
+CNJE	0	Ninjatown (USA)	76BC093B
+CNJP	0	Ninjatown (Europe) (En,Fr,De,Es,It)	557D82FD
+CNRE	0	Naruto Shippuden - Ninja Destiny 2 (USA)	98A6149F
+CNRP	0	Naruto - Ninja Destiny II - European Version (Europe) (En,Fr,De,Es,It)	174DC88B
+CNSE	0	Naruto Shippuden - Naruto vs Sasuke (USA)	844867FC
+CNSX	0	Naruto Shippuden - Naruto vs Sasuke (Europe) (Fr,It)	B9363171
+CNVD	0	Kochkurs - Was Wollen Wir Heute Kochen (Germany)	D45C1B0F
+CNVD	1	Kochkurs - Was Wollen Wir Heute Kochen (Germany) (Rev 1)	A561E552
+CNVE	0	Personal Trainer - Cooking (USA)	29BCB3D5
+CNVF	0	Lecons de Cuisine - Qu'Allons-Nous Manger Aujourd'hui (France)	50A93DB0
+CNVF	1	Lecons de Cuisine - Qu'Allons-Nous Manger Aujourd'hui (France) (Rev 1)	698AC901
+CNVI	0	Guida in Cucina, La - Che Si Mangia Oggi (Italy)	5F1B95C3
+CNVI	1	Guida in Cucina, La - Che Si Mangia Oggi (Italy) (Rev 1)	C9EC8DDD
+CNVP	0	Cooking Guide - Can't Decide What to Eat (Europe)	5E2473FF
+CNVP	1	Cooking Guide - Can't Decide What to Eat (Europe) (Rev 1)	6DA18454
+CNVP	2	Cooking Guide - Can't Decide What to Eat (Europe) (Rev 2)	0BA7FD10
+CNVS	0	Cocina Conmigo! - Que Preparamos Hoy (Spain)	6D1F713A
+CNVS	1	Cocina Conmigo! - Que Preparamos Hoy (Spain) (Rev 1)	00887C7C
+COLE	0	Mario & Sonic at the Olympic Winter Games (USA) (En,Fr,Es)	CCC8D876
+COLP	0	Mario & Sonic at the Olympic Winter Games (Europe) (En,Fr,De,Es,It)	EC023E1C
+COOE	0	Moon (USA)	F6B0937D
+COOP	0	Moon (Europe) (En,Fr,De,Es,It)	E84B85BF
+COPE	0	Dreamer Series - Pop Star (USA) (En,Fr,De,Es,It,Nl)	70B018EA
+COPP	0	Music Star - I Wanna Be a Popstar (Europe) (En,Fr,De,Es,It,Nl)	29B1EAD1
+COPX	0	Vie d'Emma, La - Super Star (Europe) (En,Fr,It)	80C5C819
+COSE	0	Petz Rescue - Ocean Patrol (USA) (En,Fr,Es)	84CE419D
+COSP	0	Planet Rescue - Ocean Patrol (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da)	6F9FB459
+COUE	0	Desktop Tower Defense (USA)	72DD3F7A
+COYE	0	Pony Friends 2 (USA) (En,Fr,De,Es,It)	9F1A40AD
+COYP	0	Pony Friends 2 (Europe) (En,Fr,De,Es,It)	C1A7BA54
+COZE	0	Wizard of Oz, The - Beyond the Yellow Brick Road (USA)	A26AEEE3
+CP2E	0	Imagine - Makeup Artist (USA) (En,Fr)	0B9C3BA0
+CP3E	0	Viva Pinata - Pocket Paradise (USA) (En,Fr,Es)	3063378A
+CP3P	0	Viva Pinata - Pocket Paradise (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da)	590D74B1
+CP5E	0	Prince of Persia - The Fallen King (USA) (En,Fr,De,Es,It)	9A403E13
+CP5P	0	Prince of Persia - The Fallen King (Europe) (En,Fr,De,Es,It)	E1F82AC0
+CP6P	0	Go! Go! Cosmo Cops! (Europe) (En,Fr,De,Es,It)	D0AE3DDC
+CP7E	0	Puffins - Island Adventure (USA) (En,Fr)	987F5DEA
+CPAE	0	Pass the Pigs - Let the Good Swines Roll! (USA)	E6D13CA1
+CPAP	0	Pass the Pigs - Let the Good Swines Roll! (Europe)	49D07CC5
+CPDE	0	Discovery Kids - Dolphin Discovery (USA)	60F3FEC3
+CPDP	0	My Pet Dolphin 2 (Europe) (En,Fr,De,Es,It)	14B500B9
+CPLE	0	Rollin' Rascals (USA)	DF7A6CBE
+CPLP	0	Animal Kororo (Europe) (En,Fr,De,Es,It)	9BD87113
+CPME	0	Pipe Mania (USA) (En,Fr)	ABF57417
+CPMP	0	Pipe Mania (Europe) (En,Fr,De,Es,It,Nl)	100BCFE4
+CPQE	0	Puzzle Quest - Galactrix (USA) (En,Fr,De,Es,It)	CE57A734
+CPQP	0	Puzzle Quest - Galactrix (Europe) (En,Fr,De,Es,It)	BC14E0EA
+CPRE	0	Animal Paradise (USA) (En,Fr,Es)	86FBC850
+CPUD	0	Pokemon - Platin-Edition (Germany)	37E9D9E5
+CPUE	0	Pokemon - Platinum Version (Europe)	71ACA63A
+CPUE	0	Pokemon - Platinum Version (USA)	9253921D
+CPUE	1	Pokemon - Platinum Version (USA) (Rev 1)	69D628E8
+CPUF	0	Pokemon - Version Platine (France)	A54A9984
+CPUI	0	Pokemon - Versione Platino (Italy)	0DDBE664
+CPUS	0	Pokemon - Edicion Platino (Spain)	9B4C38AE
+CPVE	0	Petz Rescue - Wildlife Vet (USA) (En,Fr,Es,Pt)	2F023E6E
+CPVP	0	Planet Rescue - Animal Emergency (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da)	D2C97E26
+CPWE	0	Littlest Pet Shop - Winter (USA) (En,Fr,Es)	0921A879
+CPWP	0	Littlest Pet Shop - Winter (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da,Fi,Pl,Cs)	7D63CF3F
+CPZE	0	Paws & Claws - Pampered Pets (USA)	F3CF9346
+CQ7E	0	Henry Hatsworth in the Puzzling Adventure (USA) (En,Fr,De,Es,It)	808A0F6A
+CQ7P	0	Henry Hatsworth in the Puzzling Adventure (Europe) (En,Fr,De,Es,It)	3EF026F5
+CQKP	0	NRL Mascot Mania (Australia)	DAEC8D24
+CQPE	0	Dreamer Series - Babysitter (USA) (En,Fr,Es)	6F177053
+CQPP	0	Let's Play Mums (Europe) (En,Fr,De,Es,It)	6EFA06AB
+CQQP	0	AFL Mascot Manor (Australia)	097F4866
+CQRE	0	MySims - Racing (USA) (En,Fr,Es)	F13C1195
+CQRP	0	MySims - Racing (Europe) (En,Fr,De,Es,It,Nl)	519FCC92
+CQSD	0	007 - Ein Quantum Trost (Germany)	20734B5D
+CQSE	0	007 - Quantum of Solace (USA) (En,Fr)	283013FA
+CQSP	0	007 - Quantum of Solace (Europe) (En,Fr)	06B361C3
+CQSX	0	007 - Quantum of Solace (Europe) (Es,It)	50501C02
+CQTE	0	Pop Cutie! - Street Fashion Simulation (USA)	2655A2C6
+CQVE	0	Scooby-Doo! - First Frights (USA) (En,Fr,De,Es,It)	518ED07A
+CQVP	0	Scooby-Doo! - First Frights (Europe) (En,Fr,De,Es,It)	A5BFABE1
+CQZE	0	101 in 1 Explosive Megamix (USA) (En,Fr,Es)	61857FAE
+CQZP	0	101 in 1 Explosive Megamix (Europe) (En,Fr,De,Es,It,Nl)	C29D7A43
+CR8E	0	Crash - Mind over Mutant (USA) (En,Fr,De,Es,It,Nl)	BF3FAD70
+CR8P	0	Crash - Mind over Mutant (Europe) (En,Fr,De,Es,It,Nl)	693B162F
+CRAE	0	Cradle of Rome (USA) (En,Fr,De,Es,It,Nl)	72456636
+CRAP	0	Jewel Master - Cradle of Rome (Germany) (En,Fr,De,Es,It,Nl)	8332C624
+CRAX	0	Jewel Master - Cradle of Rome (Europe) (En,Fr,De,Es,It,Nl)	D885BE8A
+CRBE	0	Mega Man Star Force 3 - Black Ace (USA)	76B76DC6
+CREE	0	C.O.R.E. (USA) (En,Fr,De,Es,It)	5A1518BC
+CRGP	0	Polar Rampage (Europe) (En,Fr,De,Es,It,Pt)	70651073
+CRIE	0	Rayman - Raving Rabbids - TV Party (USA) (En,Fr,Es)	77BE5315
+CRIP	0	Rayman - Raving Rabbids - TV Party (Europe) (En,Fr,De,Es,It,Nl)	DB809995
+CRKE	0	Rock Revolution (USA) (En,Fr,Es)	C2F1F95C
+CRKP	0	Rock Revolution (Europe) (En,Fr,De,Es,It,Sv,No,Da,Fi)	E5C131F5
+CRLE	0	Coraline (USA) (En,Fr,Es)	E077777F
+CRLP	0	Coraline (Europe) (En,Fr,De,Es,It)	E59A70EB
+CRPE	0	Price Is Right, The (USA) (En,Fr)	AA760969
+CRRE	0	Mega Man Star Force 3 - Red Joker (USA)	8714A7F5
+CRSE	0	Bermuda Triangle - Saving the Coral (USA)	F1A9B438
+CRSP	0	Bermuda Triangle (Europe) (En,Fr,De,Es,It)	C2379DE7
+CRVP	0	Road to Vegas (Europe)	804CD016
+CRYE	0	Crazy Chicken - Star Karts (USA) (En,Fr,De,Es,It)	11B92F72
+CRYP	0	Moorhuhn - Star Karts (Europe) (En,Fr,De,Es,It)	5B2E56B7
+CS2E	0	Shining Stars - Super Starcade (USA)	2CD92908
+CS3E	0	Sonic & SEGA All-Stars Racing (USA) (En,Fr,Es)	7FD3419A
+CS3P	0	Sonic & SEGA All-Stars Racing (Europe) (En,Fr,De,Es,It)	752534C9
+CS5E	0	Spider-Man - Web of Shadows (USA) (En,Fr)	10DF2F17
+CS5P	0	Spider-Man - Web of Shadows (Europe) (En,Fr,De)	168F7A5F
+CS5X	0	Spider-Man - Web of Shadows (Europe) (Es,It)	F0C7C3E3
+CS9E	0	SpongeBob SquarePants Featuring Nicktoons - Globs of Doom (USA) (En,Fr)	BC70448D
+CS9P	0	SpongeBob SquarePants Featuring Nicktoons - Globs of Doom (Europe) (En,Fr,De,Es,It)	0BEEDAF4
+CSBP	0	Hello Baby! (Europe) (En,Fr,De,Es,It)	5417E362
+CSIE	0	Sally's Salon (USA)	3C51FA31
+CSNP	0	Sonic Chronicles - The Dark Brotherhood (Europe) (En,Fr,De,Es,It)	503C3E4C
+CSOP	0	Sokoban DS (Europe) (En,Fr,De,Es,It)	7729C819
+CSPE	0	Lock's Quest (USA) (En,Fr)	907A84BE
+CSPP	0	Lock's Quest (Europe) (En,Fr,De,Es,It)	E9E10B64
+CSPX	0	Lock's Quest (Europe) (En,Sv,No,Da,Fi)	A52B46C5
+CSSP	0	Shining Stars - Super Starcade (Europe) (En,Fr,De,Es,It)	19B7DCC2
+CSUE	0	Shaun the Sheep (USA) (En,Ja,Fr,De,Es,It)	D31079BA
+CSUP	0	Shaun the Sheep (Europe) (En,Ja,Fr,De,Es,It)	C33DFE2A
+CSVE	0	Skate It (USA) (En,Fr,De,Es,It,Nl)	28D21281
+CSVP	0	Skate It (Europe) (En,Fr,De,Es,It,Nl)	40A367BC
+CSWD	0	Star Wars - Battlefront - Elite Squadron (Germany)	8D62A5CB
+CSWE	0	Star Wars - Battlefront - Elite Squadron (USA) (En,Fr)	9CE3D509
+CSWP	0	Star Wars - Battlefront - Elite Squadron (Europe) (En,Fr)	223E3C87
+CSWX	0	Star Wars - Battlefront - Elite Squadron (Europe) (Es,It)	AE73DBFA
+CT4P	0	Totally Spies! 4 - Around the World (Europe) (En,Fr,Es,Nl)	5CBEB4DE
+CTAE	0	Galactic Taz Ball (USA) (En,Fr,Es,Pt)	969BC70B
+CTAP	0	Galactic Taz Ball (Europe) (En,Fr,De,Es,It,Nl)	758E2C28
+CTBE	0	Tecmo Bowl - Kickoff (USA)	518E8334
+CTDD	0	Meine Tierarztpraxis in Australien (Germany)	2E95DDDB
+CTDE	0	Paws & Claws - Pet Vet - Australian Adventures (USA)	18669C99
+CTDF	0	Real Stories - Veterinaire - Mission Australie (France)	70A9BA03
+CTDP	0	My Vet Practice - In Australia (Europe) (En,Fr,De,Es,It)	1AB28F22
+CTFE	0	Transformers Animated - The Game (USA)	D6ADF980
+CTFP	0	Transformers Animated - The Game (Europe) (En,Fr,Es,It)	97CCDCF5
+CTLP	0	City Life DS (Europe) (En,Fr,De,Es,It)	DBEF0EFA
+CTRE	0	TrackMania DS (USA) (En,Fr,Es)	953784EE
+CTRP	0	TrackMania DS (Europe) (En,Fr,De,Es,It)	55C54655
+CU3E	0	Shaun White Snowboarding (USA) (En,Fr,Es)	FFA5E655
+CU3P	0	Shaun White Snowboarding (Europe) (En,Fr,De,Es,It)	2531F450
+CUAE	0	Legend of the Guardians - The Owls of Ga'Hoole (USA) (En,Fr,Es,Pt)	16381FCE
+CUAP	0	Legend of the Guardians - The Owls of Ga'Hoole (Europe) (En,Fr,De,Es,It,Nl)	E208C83B
+CUEP	0	Astrology (Europe) (En,Fr,De,Es,It)	E5F9119E
+CUFP	0	Dolphin Trainer (Europe) (En,Fr,De,Es,It,Nl,Pt)	1C04FAD0
+CUGP	0	Secret Flirts - Make Everyone Fall for You! (Europe) (En,Fr,De,Es,It,Nl)	B7986A11
+CUIE	0	Crime Scene (USA) (En,Fr,Es)	44BA57B6
+CUIP	0	Crime Scene (Europe) (En,Fr,De,Es,It)	19923A43
+CUPP	0	Peppa Pig - The Game (Europe)	EEADBBD6
+CUTE	0	futureU - The Prep Game for SAT (USA)	FFF07438
+CUXE	0	Tale of Despereaux, The (USA) (En,Fr)	A5885631
+CUXP	0	Tale of Despereaux, The (Europe) (En,Fr,De,Es,It)	D0FCFAFD
+CUYE	0	Up (USA) (En,Fr)	F592BE70
+CUYG	0	Up (Greece)	CABE0499
+CUYI	0	Up (Italy)	01CB0F2C
+CUYP	0	Up (United Kingdom)	0E1E6F0B
+CUYS	0	Up (Spain)	DAF78896
+CUYX	0	Up (Europe) (Fr,De,Nl)	DCD56D67
+CUYZ	0	Up (Europe) (Sv,No,Da)	4FE4678E
+CUZE	0	Pimp My Ride - Street Racing (USA) (En,Fr)	9B71AB83
+CUZP	0	Pimp My Ride - Street Racing (Europe) (En,Fr,De,Es,It)	77CD3C8B
+CV5E	0	Rockin' Pretty (USA)	A28F1AD6
+CV5P	0	Diva Girls - Making the Music (Europe) (En,Fr,De,Es,It)	A21E6FBC
+CV7E	0	Logic Machines (USA) (En,Fr,Es)	D8C05BF5
+CV7P	0	Logic Machines (Europe) (En,Fr,De,Es,It)	F6D0C84B
+CV8E	0	Space Invaders Extreme 2 (USA) (En,Ja,Fr,De,Es,It)	01DEF6AE
+CV8P	0	Space Invaders Extreme 2 (Europe) (En,Ja,Fr,De,Es,It)	14554275
+CV9E	0	I Love Beauty - Hollywood Makeover (USA) (En,Fr,Es)	504F45C0
+CV9P	0	I Love Beauty - Hollywood Makeover (Europe) (En,Fr,De,Es,It)	C58B6F76
+CVAE	0	Burger Island (USA)	28E9728D
+CVDP	0	Valentines Day (Europe)	5EEFB499
+CVHP	0	Diva Girls - Diva Dancers (Europe) (En,Fr,De,Es,It)	40B65170
+CVIE	0	Shin Megami Tensei - Devil Survivor (USA)	B771BBC4
+CVSE	0	Dreamer Series - Teacher (USA) (En,Fr,Es)	F462B2E2
+CVSP	0	Let's Play Schools (Europe) (En,Fr,De,Es,It)	23381E45
+CVUF	0	Cahier de Vacances pour Adultes 2 (France)	72315D8F
+CW5P	0	Who Wants to Be a Millionaire - 2nd Edition (Europe) (En,Fr,De,Es,It,Nl)	1159E7E7
+CW6E	0	Imagine - Wedding Designer (USA) (En,Fr,Es,Pt)	B703DDEC
+CW6P	0	Imagine - Dream Weddings (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da)	BA3A896F
+CW9E	0	WWE SmackDown vs Raw 2009 Featuring ECW (USA) (En,Fr)	8B9FB168
+CWFE	0	Cate West - The Vanishing Files (USA)	BED48FA2
+CWFP	0	Cate West - The Vanishing Files (Europe) (En,Fr,De,Es,It)	B4AF5B2E
+CWOE	0	Wordmaster (USA)	1D695960
+CWOP	0	Wordmaster (Europe)	CBD4684D
+CWQE	0	Where the Wild Things Are (USA) (En,Fr,Es)	BDC93283
+CWQP	0	Where the Wild Things Are (Europe) (En,Fr,De,Es,It)	5E615908
+CWSP	0	Winter Sports 2009 - The Next Challenge (Europe) (En,Fr,De,Es,It)	35EBA65B
+CWUE	0	X-Men Origins - Wolverine (USA) (En,Fr)	929C12F9
+CWUP	0	X-Men Origins - Wolverine (Europe) (En,Fr,De,Es,It)	8813334A
+CWYP	0	Winx Club - Your Magic Universe (Europe) (En,Fr,De,Es,It)	4FE78C6F
+CX5E	0	Backyard Baseball '10 (USA)	610B33F1
+CXGE	0	XG Blast! (USA) (En,Fr,De,Es,It)	3433D64D
+CXGP	0	XG Blast! (Europe) (En,Fr,De,Es,It)	513B59D7
+CXHE	0	My Horse & Me - Riding for Gold (USA) (En,Fr,Es)	B5CA3492
+CXHP	0	My Horse & Me 2 (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da,Fi)	9FC2CA6C
+CXME	0	Monster Racers (USA) (En,Fr,Es)	80040A53
+CXOE	0	Transformers - Revenge of the Fallen - Decepticons Version (USA) (En,Fr)	80F426F5
+CXOP	0	Transformers - Revenge of the Fallen - Decepticons Version (Europe) (En,Fr)	4E84EDD3
+CXOX	0	Transformers - Revenge of the Fallen - Decepticons Version (Europe) (De,Es,It)	2C597266
+CXRE	0	Transformers - Revenge of the Fallen - Autobots Version (USA) (En,Fr)	69EDCD3C
+CXRP	0	Transformers - Revenge of the Fallen - Autobots Version (Europe) (En,Fr)	76BCF4AE
+CXRX	0	Transformers - Revenge of the Fallen - Autobots Version (Europe) (De,Es,It)	A18AF333
+CXSE	0	Dreamer Series - Shop Owner (USA) (En,Fr,Es)	EEC77F4E
+CXSP	0	Let's Play Shops (Europe) (En,Fr,De,Es,It)	04414831
+CXUE	0	WWE SmackDown vs Raw 2010 Featuring ECW (USA) (En,Fr,Es)	4A1B59C1
+CXUP	0	WWE SmackDown vs Raw 2010 Featuring ECW (Europe) (En,Fr,De,Es,It)	3A9061E2
+CY8E	0	Yu-Gi-Oh! 5D's - Stardust Accelerator - World Championship 2009 (USA) (En,Ja,Fr,De,Es,It)	BE329625
+CY8P	0	Yu-Gi-Oh! 5D's - Stardust Accelerator - World Championship 2009 (Europe) (En,Ja,Fr,De,Es,It)	1C50A280
+CY9E	0	Club Penguin - EPF - Herbert's Revenge (USA) (En,Fr,Es)	29C63518
+CY9P	0	Club Penguin - EPF - Herbert's Revenge (Europe) (En,Fr)	879FE873
+CYEE	0	Legacy of Ys - Books I & II (USA)	82AEB330
+CYFP	0	Secret Files 2 - Puritas Cordis (Europe) (En,Fr,De,Es,It)	22174DEC
+CYKE	0	Imagine - Boutique Owner (USA) (En,Fr,Es)	EDA7BF5E
+CYKP	0	Imagine - My Boutique (Europe) (En,Fr,De,Es,It)	485884E3
+CYQE	0	Drama Queens (USA)	500FCA9D
+CYQP	0	Drama Queens (Europe)	8C68BDD9
+CYRP	0	Chase, The - Felix Meets Felicity (Europe) (En,Fr,De,Es,It)	F567CFF8
+CYSE	0	Robocalypse (USA)	92CAC62F
+CYUE	0	Fashion Studio - Paris Collection (USA) (En,Fr,Es)	BCFC93FC
+CYUP	0	My Paris Fashion House (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da)	36433A93
+CYWE	0	Squishy Tank (USA)	9324AD2D
+CYXE	0	Roogoo Attack! (USA) (En,Fr,De,Es,It)	FB2ED0CF
+CYYP	0	Giana Sisters DS (Europe) (En,Fr,De,Es,It)	0475CB77
+CZ4E	0	Zorro - Quest for Justice (USA) (En,Fr,De,Es,It)	2D55F68F
+CZ4P	0	Zorro - Quest for Justice (Europe) (En,Fr,De,Es,It)	96D5E6F7
+CZ9E	0	Jake Hunter Detective Story - Memories of the Past (USA)	D623806F
+CZAE	0	Cloudy with a Chance of Meatballs (USA) (En,Fr,De,Es,It)	D8BD08F9
+CZAP	0	Cloudy with a Chance of Meatballs (United Kingdom)	AAB1F63D
+CZAX	0	Cloudy with a Chance of Meatballs (Europe) (En,Fr,De,Es,It)	D8B8971A
+CZME	0	Imagine - Family Doctor (USA) (En,Fr,Es)	F6EBAB97
+CZMP	0	Imagine - Doctor (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da)	9A58BA37
+CZNE	0	Puzzle Kingdoms (USA) (En,Fr,De,Es,It)	A4A10C79
+CZNP	0	Puzzle Kingdoms (Europe) (En,Fr,De,Es,It)	DB9094B5
+CZOE	0	Zenses - Ocean (USA) (En,Fr,Es)	3207F819
+CZOE	1	Zenses - Ocean (USA) (En,Fr,Es) (Rev 1)	1844DAF8
+CZOP	0	Zenses - Ocean (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da)	2D2809D2
+CZQE	0	Little Red Riding Hood's Zombie BBQ (USA)	A7110DA7
+IPGD	0	Pokemon - Silberne Edition SoulSilver (Germany)	94E4A5B5
+IPGE	0	Pokemon - SoulSilver Version (Europe)	968CDE08
+IPGE	0	Pokemon - SoulSilver Version (USA, Australia)	D8EA6090
+IPGF	0	Pokemon - Version Argent SoulSilver (France)	36D0A539
+IPGI	0	Pokemon - Versione Argento SoulSilver (Italy)	0041AE66
+IPGS	0	Pokemon - Edicion Plata SoulSilver (Spain)	50238ECB
+IPKD	0	Pokemon - Goldene Edition HeartGold (Germany)	0A994C0C
+IPKE	0	Pokemon - HeartGold Version (Europe)	B64A5EFB
+IPKE	0	Pokemon - HeartGold Version (USA)	C180A0E9
+IPKF	0	Pokemon - Version Or HeartGold (France)	533A6E55
+IPKI	0	Pokemon - Versione Oro HeartGold (Italy)	2646AE79
+IPKS	0	Pokemon - Edicion Oro HeartGold (Spain)	0E3670CD
+IRAD	0	Pokemon - Weisse Edition (Germany) (NDSi Enhanced)	95CF004D
+IRAF	0	Pokemon - Version Blanche (France) (NDSi Enhanced)	8B4CBA44
+IRAI	0	Pokemon - Versione Bianca (Italy) (NDSi Enhanced)	2F025937
+IRAO	0	Pokemon - White Version (USA, Europe) (NDSi Enhanced)	B552501C
+IRAS	0	Pokemon - Edicion Blanca (Spain) (NDSi Enhanced)	32657121
+IRBD	0	Pokemon - Schwarze Edition (Germany) (NDSi Enhanced)	EE469543
+IRBF	0	Pokemon - Version Noire (France) (NDSi Enhanced)	308F9D56
+IRBI	0	Pokemon - Versione Nera (Italy) (NDSi Enhanced)	732BC6DC
+IRBO	0	Pokemon - Black Version (USA, Europe) (NDSi Enhanced)	4F6E5580
+IRBS	0	Pokemon - Edicion Negra (Spain) (NDSi Enhanced)	2CA88FAA
+IRDD	0	Pokemon - Weisse Edition 2 (Germany) (NDSi Enhanced)	7BB14936
+IRDF	0	Pokemon - Version Blanche 2 (France) (NDSi Enhanced)	27F31411
+IRDI	0	Pokemon - Versione Bianca 2 (Italy) (NDSi Enhanced)	4D4433D9
+IRDO	0	Pokemon - White Version 2 (USA, Europe) (NDSi Enhanced)	777EB04F
+IRDS	0	Pokemon - Edicion Blanca 2 (Spain) (NDSi Enhanced)	EA70C572
+IRED	0	Pokemon - Schwarze Edition 2 (Germany) (NDSi Enhanced)	FA496FD0
+IREF	0	Pokemon - Version Noire 2 (France) (NDSi Enhanced)	99AFB52F
+IREI	0	Pokemon - Versione Nera 2 (Italy) (NDSi Enhanced)	91E863E7
+IREO	0	Pokemon - Black Version 2 (USA, Europe) (NDSi Enhanced)	D4427FD1
+IRES	0	Pokemon - Edicion Negra 2 (Spain) (NDSi Enhanced)	06CE7DD3
+TADE	0	Kirby Mass Attack (USA) (En,Fr,Es)	9A6E02F9
+TADP	0	Kirby Mass Attack (Europe) (En,Fr,De,Es,It)	94CECA31
+TAME	0	Amazing Spider-Man, The (USA) (En,Fr,Es)	3B12A5D4
+TAMP	0	Amazing Spider-Man, The (Europe) (En,Fr,De,Es,It)	456FC615
+TASE	0	Silverlicious (USA)	0C7CEC15
+TATE	0	Adventure Time - Hey Ice King! Why'd You Steal Our Garbage!! (USA)	D9D7E611
+TAXE	0	Xia-Xia (USA)	4D5844F7
+TAXP	0	Xia-Xia (Europe) (En,Fr,De,Es,It,Nl)	C9F721B7
+TBEE	0	Ben 10 - Omniverse (USA) (En,Fr,Es)	5380F252
+TBEP	0	Ben 10 - Omniverse (Europe) (En,Fr,De,Es,It)	227FCE3B
+TBHE	0	Big Time Rush - Backstage Pass (USA)	2B34A672
+TBRE	0	Brave (USA) (En,Fr,Es)	9D1B211A
+TBRP	0	Brave (Europe) (En,Fr,De,Es,It,Nl)	BDB33242
+TBRY	0	Brave (Europe) (En,Sv,No,Da)	E13F38D6
+TC3P	0	Smurfs Collection, The (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da)	A7676828
+TCBD	0	LEGO Legends of Chima - Laval's Journey (Germany) (En,Fr,De,Es,It,Nl,Da)	15259D27
+TCBE	0	LEGO Legends of Chima - Laval's Journey (USA) (En,Fr,Es,Pt)	F097AD69
+TCBF	0	LEGO Legends of Chima - Laval's Journey (France) (En,Fr,De,Es,It,Nl,Da)	FF5CBB9A
+TCBP	0	LEGO Legends of Chima - Laval's Journey (Europe) (En,Fr,De,Es,It,Nl,Da)	2617E433
+TCGE	0	Ice Age 4 - Continental Drift - Arctic Games (USA) (En,Fr)	843B31CB
+TCGI	0	Era Glaciale 4, L' - Continenti alla Deriva - Giochi Polari (Italy)	6555B7FB
+TCGP	0	Ice Age 4 - Continental Drift - Arctic Games (Europe) (En,Sv)	D6E76692
+TCGX	0	Ice Age 4 - Continental Drift - Arctic Games (Europe) (De,Es)	5F9F2E0A
+TCGY	0	Ice Age 4 - Continental Drift - Arctic Games (Europe) (Fr,Nl)	2EE70BBB
+TCME	0	Camping Mama - Outdoor Adventures (USA)	835EC015
+TCMP	0	Cooking Mama World - Outdoor Adventures (Europe) (En,Fr,De,Es,It)	D306664D
+TCNE	0	Cloudy with a Chance of Meatballs 2 (USA)	130FEE13
+TCNX	0	Cloudy with a Chance of Meatballs 2 (Europe) (En,Fr,De,It,Nl)	12FFF897
+TDTE	0	Diamond Trust of London (Jason Rohrer with Music by Tom Bailey) (USA)	2DFEDBC4
+TDVE	0	Shin Megami Tensei - Devil Survivor 2 (USA)	C52EDAF0
+TDVP	0	Shin Megami Tensei - Devil Survivor 2 (Europe)	302CC40C
+TFBE	0	Disney Frozen - Olaf's Quest (USA)	ABBD52CB
+TFBP	0	Disney Frozen - Olaf's Quest (United Kingdom)	A3918056
+TFBX	0	Disney Frozen - Olaf's Quest (Europe) (En,Fr,De,It,Nl)	E1875477
+TGGE	0	Gogo's Crazy Bones (USA)	33C662D1
+TGGP	0	Gogo's Crazy Bones (Europe) (En,Fr)	CFA1F22B
+TGPE	0	Winx Club - Saving Alfea (USA) (En,Fr,Es)	DF19C88F
+TGPP	0	Winx Club - Saving Alfea (Europe) (En,Fr,De,Es,It,Pt)	EAD290DA
+THUE	0	ThunderCats (USA) (En,Fr,De,Es,It)	D4DCA6B2
+THUP	0	ThunderCats (Europe) (En,Fr,De,Es,It)	1359EA1F
+THVE	0	Hotel Transylvania (USA)	EC9F6521
+THVP	0	Hotel Transylvania (United Kingdom)	541FFBFF
+THVX	1	Hotel Transylvania (Europe) (En,Fr,It) (Rev 1)	DF2861CB
+THVY	0	Hotel Transylvania (Europe) (En,Fr,Nl)	E0065997
+TJ3P	0	Jewel Match 3 (Europe) (En,Fr,De,Nl)	D526D41B
+TJMP	0	Jewel Adventures (Europe) (En,Fr,De,Es,It,Nl)	84C34ECE
+TJMX	0	Jewel Adventures (United Kingdom)	85E3FE80
+TLKE	0	Transformers - Ultimate Autobots Edition (USA) (En,Fr)	C348B649
+TLKP	0	Transformers - Ultimate Autobots Edition (Europe) (En,Fr,De,Es,It)	41607C18
+TLMD	0	LEGO Marvel Super Heroes - Universe in Peril (Germany) (En,Fr,De,Es,It,Nl,Da)	A9B524B9
+TLME	0	LEGO Marvel Super Heroes - Universe in Peril (USA) (En,Fr,Es,Pt)	3874C4EC
+TLMF	0	LEGO Marvel Super Heroes - L'Univers en Peril (France) (En,Fr,De,Es,It,Nl,Da)	A7953BC8
+TLMP	0	LEGO Marvel Super Heroes - Universe in Peril (Europe) (En,Fr,De,Es,It,Nl,Da)	5524AEC0
+TLRE	0	LEGO The Lord of the Rings (USA) (En,Fr,Es,Pt)	2E020FEB
+TLRP	0	LEGO The Lord of the Rings (Europe) (En,Fr,De,Es,It,Nl,Da)	7FC44E05
+TLRW	0	LEGO The Lord of the Rings (USA) (En,Fr,Es-XL,Pt-BR)	C222C237
+TLRX	0	LEGO The Lord of the Rings (France) (En,Fr,De,Es,It,Nl,Da)	E1AB4A0F
+TLRY	0	LEGO The Lord of the Rings (Germany) (En,Fr,De,Es,It,Nl,Da)	0D338FBA
+TLRZ	0	LEGO The Lord of the Rings (Spain) (En,Fr,De,Es,It,Nl,Da)	F400B8EC
+TLUE	0	SpongeBob SquarePants - Plankton's Robotic Revenge (USA) (En,Fr)	6723F5D7
+TLUP	0	SpongeBob SquarePants - Plankton's Robotic Revenge (Europe) (En,Fr,De,Es,It,Nl,Sv)	F9A68794
+TLVE	0	Moshi Monsters - Katsuma Unleashed (USA)	6989D70E
+TLVP	0	Moshi Monsters - Katsuma Unleashed (Europe)	660A9B99
+TM3E	0	Madagascar 3 (USA) (En,Fr,Es)	5F6D01D4
+TM3P	0	Madagascar 3 - Europe's Most Wanted (Europe) (En,Fr,De,Es,It,Nl,Ru)	E2C27DEF
+TM6E	0	Monster High - 13 Wishes (USA) (En,Fr,Es)	363B7344
+TM6P	0	Monster High - 13 Wishes (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da,Fi)	C5FF4CFD
+TPFE	0	Phineas and Ferb - Quest for Cool Stuff (USA)	99C8AD97
+TPFP	0	Phineas and Ferb - Quest for Cool Stuff (Europe) (En,Fr,De,Es,It)	1508BD0B
+TPLP	0	Pippi Longstocking (Europe) (En,Fr,De,Nl,Sv,No,Da,Fi)	C7F961B6
+TPTE	0	Transformers Prime (USA) (En,Fr)	93A31703
+TPTP	0	Transformers Prime - The Game (United Kingdom)	1D6347A8
+TPTX	0	Transformers Prime - The Game (Europe) (Fr,Nl)	5E4FF60E
+TPTY	0	Transformers Prime - The Game (Europe) (Es,It)	3FC87ACB
+TPTZ	0	Transformers Prime - The Game (Europe) (De,Sv)	BA74EC4E
+TPUE	0	Poptropica Adventures (USA) (En,Fr)	27A77DB3
+TPUP	0	Poptropica Adventures (Europe)	DBDB6660
+TPWP	0	Puzzler World 2012 (Europe)	CBDE4C29
+TPXP	0	Puzzler World 2013 (Europe) (En,Fr,De,Es,It)	D85BCFD3
+TR2E	0	Smurfs 2, The (USA) (En,Fr,Es)	4486CD73
+TR2P	0	Smurfs 2, The (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da)	5021F207
+TRWE	0	Wreck-It Ralph (USA) (En,Fr)	E810CABF
+TRWP	0	Wreck-It Ralph (Europe) (En,Fr,De,Es,It,Nl,Sv)	4168F595
+UBRP	0	Nintendo DS Browser (USA, Europe) (En,Fr,De,Es,It)	D5FCE7E1
+UORE	0	WarioWare - D.I.Y. (USA)	D7B9EDB0
+UORP	0	WarioWare - Do It Yourself (Europe) (En,Fr,De,Es,It)	76CA42A5
+UZPD	0	Lernen mit Pokemon - Tasten-Abenteuer (Germany)	7641BF1B
+UZPF	0	Apprends avec Pokemon A la Conquete du Clavier (France)	BD728697
+UZPI	0	Impara con Pokemon - Avventura Tra i Tasti (Italy)	8E0044A4
+UZPP	0	Learn with Pokemon - Typing Adventure (Europe)	73D4AD7A
+UZPS	0	Aprende Con Pokemon - Aventura Entre Las Teclas (Spain)	C91DE98E
+V2GE	1	Mario vs. Donkey Kong - Mini-Land Mayhem! (USA) (En,Fr,Es) (Rev 1) (NDSi Enhanced)	3E7E161A
+V2GE	2	Mario vs. Donkey Kong - Mini-Land Mayhem! (USA) (En,Fr,Es) (Rev 2) (NDSi Enhanced)	17989FE4
+V2GV	0	Mario vs. Donkey Kong - Mini-Land Mayhem! (Europe) (En,Fr,De,Es,It) (NDSi Enhanced)	FFF23AC6
+VACE	0	Assassin's Creed II - Discovery (USA) (En,Fr,Es) (NDSi Enhanced)	3B902942
+VACV	0	Assassin's Creed II - Discovery (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da) (NDSi Enhanced)	37D52B38
+VALE	0	Alice in Wonderland (USA) (En,Fr,Es) (NDSi Enhanced)	731611C9
+VALV	0	Alice in Wonderland (Europe) (En,Fr,De,Es,It,Nl) (NDSi Enhanced)	FE1C5D3C
+VAVE	0	James Cameron's Avatar - The Game (USA) (En,Fr,Es) (NDSi Enhanced)	06D2DE88
+VAVV	0	James Cameron's Avatar - The Game (Europe) (En,Fr,De,Es,It,Nl) (NDSi Enhanced)	184C68A0
+VBSE	0	Petz - Dolphinz Encounter (USA) (En,Fr,Es) (NDSi Enhanced)	4474F07A
+VBSV	0	Dolphin Island - Underwater Adventures (Europe) (En,Fr,De,Es,It,Nl) (NDSi Enhanced)	68DD049B
+VBTE	0	Bejeweled Twist (USA) (NDSi Enhanced)	6DA4E5B5
+VBTP	0	Bejeweled Twist (Europe) (En,Fr,De,Es,It,Nl) (MSL) (NDSi Enhanced)	7CE79D34
+VBTU	0	Bejeweled Twist (Australia) (En,Fr,De,Es,It,Nl) (NDSi Enhanced)	845DF6C8
+VBTX	0	Bejeweled Twist (Europe) (En,Fr,De,Es,It,Nl) (Rondomedia) (NDSi Enhanced)	4C8926E2
+VC2E	0	New Carnival Games (USA) (En,Fr,Es) (NDSi Enhanced)	41B2419E
+VC2V	0	New Carnival - Funfair Games (Europe) (En,Fr,De,Es,It,Nl) (NDSi Enhanced)	2D0FEDE0
+VCAE	0	Cars 2 (USA) (En,Fr,Es) (NDSi Enhanced)	30082C78
+VCAV	0	Cars 2 (Europe) (En,Es) (NDSi Enhanced)	CCEF3CEB
+VCAW	0	Cars 2 (Europe) (En,Sv,Fi) (NDSi Enhanced)	9B758CFB
+VCAX	0	Cars 2 (Europe) (Fr,Nl) (NDSi Enhanced)	0E46E90B
+VCAY	0	Cars 2 (Europe) (Fr,De,It) (NDSi Enhanced)	9167EA81
+VCAZ	0	Cars 2 (Europe) (Sv,No,Da) (NDSi Enhanced)	8A19BB0F
+VCDE	0	Solatorobo - Red the Hunter (USA) (En,Fr,De,Es,It) (NDSi Enhanced)	CFEDCA95
+VCDV	0	Solatorobo - Red the Hunter (Europe) (En,Fr,De,Es,It) (NDSi Enhanced)	E6812AD6
+VCGE	0	Cheer We Go (USA) (NDSi Enhanced)	B9B62CAB
+VD2E	0	de Blob 2 (USA) (En,Fr) (NDSi Enhanced)	27E748E9
+VD2V	0	de Blob 2 (Europe) (En,Fr,De,Es,It,Nl) (NDSi Enhanced)	9B6FE140
+VDEE	0	Fossil Fighters Champions (USA) (NDSi Enhanced)	4B3BCD26
+VELE	0	FIFA Soccer 11 (USA) (En,Fr,De,Es,It) (NDSi Enhanced)	61EAA480
+VELV	0	FIFA 11 (Europe) (En,Fr,De,Es,It) (NDSi Enhanced)	15F9AB0D
+VESE	0	Emily the Strange - Strangerous (USA) (NDSi Enhanced)	86EA735B
+VESP	0	Emily the Strange - Strangerous (Europe) (En,De) (VESP) (NDSi Enhanced)	BFE0F233
+VESV	0	Emily the Strange - Strangerous (Europe) (En,Fr) (VESV) (NDSi Enhanced)	7D1235D8
+VESX	0	Emily the Strange - Strangerous (Europe) (En,Fr) (VESX) (NDSi Enhanced)	9E52EAB5
+VGYE	0	Imagine - Gymnast (USA) (En,Fr,Es) (NDSi Enhanced)	0D6C9774
+VHWE	0	Hot Wheels - Track Attack (USA) (En,Fr) (NDSi Enhanced)	42090BF9
+VHWV	0	Hot Wheels - Track Attack (Europe) (En,Fr,De,Es,It,Nl) (NDSi Enhanced)	48D18209
+VHWX	0	Hot Wheels - Track Attack (Brazil) (En,Es,Pt) (NDSi Enhanced)	A7CB4817
+VIDE	0	Imagine - Resort Owner (USA) (En,Fr,Es) (NDSi Enhanced)	E37FB2D9
+VIDV	0	Imagine - Dream Resort (Europe) (En,Fr,De,Es,It) (NDSi Enhanced)	35D99844
+VIFE	0	Imagine - Fashion Stylist (USA) (En,Fr,Es) (NDSi Enhanced)	D2CD99E1
+VIFV	0	Imagine - Fashion Paradise (Europe) (En,Fr,De,Es,It,Pt) (NDSi Enhanced)	334659AD
+VJ4E	0	Jigapix - Wonderful World (USA) (En,Fr,Es) (NDSi Enhanced)	D62A23D6
+VJ4P	0	Jigapix - Wonderful World (Europe) (En,Fr,De,Es,It,Nl) (NDSi Enhanced)	10BBD6F5
+VKUE	0	Kung Fu Panda 2 (USA) (En,Fr) (VKUE) (NDSi Enhanced)	DD242214
+VKUV	0	Kung Fu Panda 2 (Europe) (En,Fr,De,Es,It,Nl) (NDSi Enhanced)	843C75AD
+VKUY	0	Kung Fu Panda 2 (USA) (En,Fr) (VKUY) (NDSi Enhanced)	60EEF763
+VLAE	0	An M. Night Shyamalan Film - The Last Airbender (USA) (En,Fr) (NDSi Enhanced)	4404ABEA
+VLAV	0	An M. Night Shyamalan Film - The Last Airbender (Europe) (En,Fr,De,Es,It) (NDSi Enhanced)	E1FC5E13
+VMYE	0	Chronicles of Mystery - The Secret Tree of Life (USA) (En,Fr,Es) (NDSi Enhanced)	990343E6
+VMYV	0	Chronicles of Mystery - The Secret Tree of Life (Europe) (En,Fr,De,Es,It,Nl) (NDSi Enhanced)	8DCCAF91
+VP9E	0	Penguins of Madagascar, The - Dr. Blowhole Returns Again! (USA) (En,Fr) (NDSi Enhanced)	6F13A7BC
+VP9V	0	Penguins of Madagascar, The - Dr. Blowhole Returns Again! (Europe) (En,Fr) (NDSi Enhanced)	E6F07717
+VP9X	0	Penguins of Madagascar, The - Dr. Blowhole Returns Again! (Europe) (De,Nl) (NDSi Enhanced)	0B5A9378
+VP9Y	0	Penguins of Madagascar, The - Dr. Blowhole Returns Again! (Europe) (Es,It) (NDSi Enhanced)	0ABDF88F
+VPEE	0	Penguins of Madagascar, The (USA) (En,Fr) (NDSi Enhanced)	5D394F38
+VPEV	0	Penguins of Madagascar, The (Europe) (En,Fr) (NDSi Enhanced)	4EEEE371
+VPEX	0	Penguins of Madagascar, The (Europe) (De,Nl) (NDSi Enhanced)	F6FE8D42
+VPEY	0	Penguins of Madagascar, The (Europe) (Es,It) (NDSi Enhanced)	51A61D37
+VPFE	0	Phineas and Ferb - Ride Again (USA) (En,Es) (NDSi Enhanced)	F86F639D
+VPFV	0	Phineas and Ferb - Ride Again (Europe) (En,De,Es,It,Nl) (NDSi Enhanced)	19652A7B
+VPPE	0	Prince of Persia - The Forgotten Sands (USA) (En,Fr,De,Es,It,Nl) (NDSi Enhanced)	922EAD91
+VPPV	0	Prince of Persia - The Forgotten Sands (Europe) (En,Fr,De,Es,It,Nl) (NDSi Enhanced)	784131D7
+VPVE	0	Imagine - Animal Doctor Care Center (USA) (En,Fr,Es) (NDSi Enhanced)	32D66B37
+VPVV	0	Imagine - Rescue Vet (Europe) (En,Fr,De,Es,It) (NDSi Enhanced)	D508EFF5
+VPYP	0	Pokemon Conquest (Europe) (NDSi Enhanced)	0ABA4256
+VPYT	0	Pokemon Conquest (USA, Australia) (NDSi Enhanced)	0989A8A1
+VPYT	1	Pokemon Conquest (USA, Australia) (Rev 1) (NDSi Enhanced)	A0166347
+VRPE	0	Imagine - Reporter (USA) (En,Fr,Es) (NDSi Enhanced)	A5971825
+VRPV	0	Imagine - Journalist (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da) (NDSi Enhanced)	DAB168D8
+VS3E	0	Sims 3, The (USA) (En,Fr,Es) (NDSi Enhanced)	DD214BC5
+VS3V	0	Sims 3, The (Europe) (En,Fr,De,Es,It,Nl) (NDSi Enhanced)	FCBFA6E2
+VSGE	0	Sushi Go-Round (USA) (En,Fr,De,Es,It) (NDSi Enhanced)	78EE391B
+VSKE	0	Shrek - Forever After (USA) (En,Fr) (NDSi Enhanced)	4D9FACAF
+VSKI	0	Shrek - E Vissero Felici e Contenti (Italy) (NDSi Enhanced)	3291E720
+VSKV	0	Shrek - Forever After (Europe) (En,Fr) (NDSi Enhanced)	A94F0662
+VSKX	0	Shrek - Forever After (Europe) (De,Es) (NDSi Enhanced)	8CB2F045
+VSKY	0	Shrek - Forever After (Europe) (Nl,Sv) (NDSi Enhanced)	CF39943B
+VSNE	0	Sonny with a Chance (USA) (En,Fr,Es) (NDSi Enhanced)	30DD90B9
+VSNV	0	Sonny with a Chance (Europe) (En,Fr,De,Es,It) (NDSi Enhanced)	F77A20B1
+VSOE	0	Sonic Classic Collection (USA) (En,Fr,Es) (NDSi Enhanced)	7344DF65
+VSOV	0	Sonic Classic Collection (Europe) (En,Fr,De,Es,It) (NDSi Enhanced)	D58E1404
+VT3E	0	Toy Story 3 (USA) (En,Fr,Es) (NDSi Enhanced)	641A1018
+VT3V	0	Toy Story 3 (Europe) (En,Fr,De,Es,It,Nl) (NDSi Enhanced)	B7F17C60
+VT3X	0	Toy Story 3 (Europe) (En,Sv,No,Da,Fi) (NDSi Enhanced)	4A9A6858
+VT3Z	0	Toy Story 3 - To The Rescue! Edition (USA) (En,Fr,Es) (Target Exclusive) (NDSi Enhanced)	548FA7C4
+VTEE	0	TRON - Evolution (USA) (En,Fr,Es) (NDSi Enhanced)	4B0B551A
+VTEV	0	TRON - Evolution (Europe) (En,Fr,De,Es,It,Nl) (NDSi Enhanced)	9D94AFCD
+VTEX	0	TRON - Evolution (Europe) (En,Sv,No,Da) (NDSi Enhanced)	1B92B90C
+VYFP	0	Youda Farmer (Europe) (En,Fr,De) (NDSi Enhanced)	DB3B92EE
+VYFP	1	Youda Farmer (Europe) (En,Fr,De) (Rev 1) (NDSi Enhanced)	E098F243
+VYFX	0	Youda Farmer (Europe) (Fr,Nl) (NDSi Enhanced)	A47760B4
+VYFX	1	Youda Farmer (Europe) (Fr,Nl) (Rev 1) (NDSi Enhanced)	40AA6E17
+VZUE	0	ZhuZhu Pets 2 Featuring The Wild Bunch (USA) (En,Fr) (NDSi Enhanced)	7AFCC35E
+VZUV	0	ZhuZhu Pets Featuring The Wild Bunch (Europe) (En,Fr,De,Es,It) (NDSi Enhanced)	ACC67F28
+Y7WE	0	7 Wonders of the Ancient World (USA)	14D7A26F
+Y7WP	0	7 Wonders of the Ancient World (Europe) (En,Fr,De,Es,It)	EE2017F7
+Y8IE	0	Professor Layton and the Unwound Future (USA) (Video)	4E65D8F3
+YA3E	0	Arctic Tale (USA)	7D80CA8B
+YA3P	0	Arctic Tale (Europe) (En,Fr,De,Es,It)	0285CFE7
+YA9P	0	Chicken Attack DS (Europe) (En,Fr,De)	5D2A3B94
+YAAE	0	Arkanoid DS (USA) (En,Fr,De,Es,It)	90F6817D
+YAAP	0	Arkanoid DS (Europe) (En,Fr,De,Es,It)	5C64C625
+YABE	0	Backyard Baseball '09 (USA)	8DD0A029
+YAFE	0	AMF Bowling Pinbusters! (USA)	E9F907D8
+YAFP	0	AMF Bowling Pinbusters! (Europe) (En,Fr,De,Es,It)	C86CEAF4
+YAHE	0	Assassin's Creed - Altair's Chronicles (USA) (En,Fr,Es)	38A9A637
+YAHP	0	Assassin's Creed - Altair's Chronicles (Europe) (En,Fr,De,Es,It)	1F7E982C
+YAIE	0	Alvin and the Chipmunks (USA) (En,Fr)	B80D4547
+YAIP	0	Alvin and the Chipmunks (Europe) (En,Fr,De,Es,It)	C1FD7D52
+YAVD	0	Avatar - Der Herr der Elemente - Die Erde Brennt (Germany)	81FD5D8D
+YAVE	0	Avatar - The Last Airbender - The Burning Earth (USA)	CB4B161B
+YAVP	0	Avatar - The Legend of Aang - The Burning Earth (Europe)	AE7D61C1
+YAVX	0	Avatar - The Legend of Aang - The Burning Earth (Europe) (Fr,Nl)	F134265C
+YAWE	0	Away - Shuffle Dungeon (USA)	628095F4
+YAWP	0	Away - Shuffle Dungeon (Europe) (En,Fr,De,Es,It)	1B5F2F97
+YAYD	0	SpongeBob und Seine Freunde - Angriff der Spielzeugroboter (Germany)	E06AACF9
+YAYE	0	Nicktoons - Attack of the Toybots (USA)	F257DD5B
+YAYP	0	Nicktoons - Attack of the Toybots (United Kingdom)	E25979EF
+YAYX	0	Nicktoons - Attack of the Toybots (Europe) (En,Fr)	00DE7C81
+YAYY	0	Nicktoons - Attack of the Toybots (Europe) (Es,It)	CF1B37F7
+YAZE	0	Petz - Wild Animals - Dolphinz (USA) (En,Fr,Es)	8F9C4D5D
+YAZP	0	Dolphin Island (Europe) (En,Fr,De,Es,It,Nl)	EE75B34C
+YB2E	0	Bomberman Land Touch! 2 (USA)	102574DF
+YB2P	0	Bomberman Land Touch! 2 (Europe) (En,Fr,De,Es,It)	5CF64A5C
+YB3E	0	Harvest Moon DS - Sunshine Islands (USA)	64BC246B
+YB3P	0	Harvest Moon DS - Sunshine Islands (Europe) (En,Fr,De,Es,It)	B0C1D962
+YB4D	0	Bee Movie - Das Game (Germany)	8D881D67
+YB4E	0	Bee Movie Game (USA)	6AFAA9AD
+YB4F	0	Bee Movie - Le Jeu (France)	8205F743
+YB4H	0	Bee Movie Game (Netherlands)	902A5B9D
+YB4I	0	Bee Movie Game (Italy)	D07BAE53
+YB4P	0	Bee Movie Game (Europe)	52BDA44B
+YB4S	0	Bee Movie Game (Spain)	361D2CF2
+YBAP	0	Bomberman 2 (Europe) (En,Fr,De,Es,It)	26B0BBA3
+YBOE	0	Boogie (USA) (En,Fr,Es)	FB1091F8
+YBOP	0	Boogie (Europe) (En,Fr,De,Es,It,Nl,Pt)	BCCC90D8
+YBQP	0	Boulder Dash - Rocks! (Europe) (En,Fr,De,Es,It)	1708378E
+YBTE	0	Bleach - The 3rd Phantom (USA)	02F75374
+YBTP	0	Bleach - The 3rd Phantom (Europe) (En,Fr)	8647DB2E
+YBUD	0	Blue Dragon - Awakened Shadow (Germany)	8010B163
+YBUE	0	Blue Dragon - Awakened Shadow (USA)	6AF874F5
+YBUF	0	Blue Dragon - Awakened Shadow (France)	6E00373C
+YBUI	0	Blue Dragon - Awakened Shadow (Italy)	8F487277
+YBUP	0	Blue Dragon - Awakened Shadow (United Kingdom)	500F0D79
+YBUS	0	Blue Dragon - Awakened Shadow (Spain)	55DF81EE
+YBWE	0	Petz - Bunnyz (USA) (En,Fr,De,Es,It,Nl)	54A72E36
+YBWP	0	Bunnyz (Europe) (En,Fr,De,Es,It,Nl)	C4C6E2C4
+YBXE	0	Betty Boop's Double Shift (USA)	39B3FE04
+YBXP	0	Betty Boop's Double Shift (Europe) (En,Fr,De,Es,It)	4B93E972
+YC2E	0	SimCity - Creator (USA) (En,Fr,Es)	0282B031
+YC2P	0	SimCity - Creator (Europe) (En,Fr,De,Es,It,Nl)	5A9D9B5E
+YC5E	0	Command and Destroy (USA)	7885A10E
+YC5P	0	Command and Destroy (Europe) (En,Fr,De,Es,It)	0554F876
+YC8E	0	Petz - Catz 2 (USA) (En,Fr,Es)	48426B4C
+YC8P	0	Catz 2 (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da)	5500B70D
+YCGE	0	Rock Blast (USA)	E6DA3607
+YCIE	0	Petz - Wild Animals - Tigerz (USA) (En,Fr,Es)	79809C1C
+YCIP	0	Tigerz (Europe) (En,Fr,De,Es,It,Nl)	129E06D9
+YCMD	0	Cars - Hook International (Germany)	1BDA19E0
+YCME	0	Cars - Mater-National Championship (USA)	0A0A61D7
+YCMI	0	Cars - La Coppa Internazionale di Carl Attrezzi (Italy)	43308FE0
+YCMP	0	Cars - Mater-National Championship (Europe) (En,Sv,Da)	57DCF8F4
+YCMS	0	Cars - La Copa Internacional de Mate (Spain)	2434A751
+YCMX	0	Cars - Mater-National Championship (Europe) (Fr,Nl)	78C3CA39
+YCOD	0	Call of Duty 4 - Modern Warfare (Germany)	0F752B1B
+YCOE	0	Call of Duty 4 - Modern Warfare (USA)	E9DCBAFC
+YCOF	0	Call of Duty 4 - Modern Warfare (France)	9B5D1DD3
+YCOI	0	Call of Duty 4 - Modern Warfare (Italy)	6E665BD3
+YCOP	0	Call of Duty 4 - Modern Warfare (United Kingdom)	780986D1
+YCOS	0	Call of Duty 4 - Modern Warfare (Spain)	28BA8EDC
+YCQE	0	Cooking Mama 2 - Dinner with Friends (USA)	49B3BEE9
+YCQP	0	Cooking Mama 2 - Dinner with Friends (Europe) (En,Fr,De,Es,It)	23AEA513
+YCSE	0	Chicken Shoot (USA) (En,Fr,De,Es,It)	039A7FB7
+YCSP	0	Chicken Shoot (Europe) (En,Fr,De,Es,It)	E0E8B5A1
+YCTE	0	Contra 4 (USA)	B9DF4B8E
+YCXE	0	Retro Game Challenge (USA)	176769F0
+YCZP	0	Crazy Pig (Europe) (En,Fr,De,Es,It,Nl)	DB37DE2E
+YDDE	0	Boing! Docomodake DS (USA) (En,Fr,De,Es,It)	85F50B23
+YDDP	0	Boing! Docomodake DS (Europe) (En,Fr,De,Es,It)	6B6BEAF2
+YDHE	0	Ducati Moto (USA)	B91C652C
+YDHP	0	Ducati Moto (Europe) (En,Fr,De,Es,It)	0EB15941
+YDIE	0	Digimon World Championship (USA)	AB98D34D
+YDLE	0	Deal or No Deal (USA)	9BFD58CC
+YDME	0	CSI - Crime Scene Investigation - Dark Motives (USA) (En,Fr,De,Es,It)	31B77D57
+YDMP	0	CSI - Crime Scene Investigation - Dark Motives (Europe) (En,Fr,De,Es,It)	97DE4F06
+YDPP	0	My Pet Dolphin (Europe) (En,Fr,De,Es,It)	D8E5EEB8
+YDPP	1	My Pet Dolphin (Europe) (En,Fr,De,Es,It) (Rev 1)	839024B4
+YDQE	0	Dragon Quest IX - Sentinels of the Starry Skies (USA) (En,Fr,Es)	AACE5E9C
+YDQP	0	Dragon Quest IX - Sentinels of the Starry Skies (Europe) (En,Fr,De,Es,It)	FE8EC0E8
+YDRE	0	Dora the Explorer - Dora Saves the Mermaids (USA)	151DEE5A
+YDRP	0	Dora the Explorer - Dora Saves the Mermaids (United Kingdom)	BEE36CA8
+YDRX	0	Dora the Explorer - Dora Saves the Mermaids (Europe) (En,Fr,De,Nl)	791B87FF
+YDRY	0	Dora the Explorer - Dora Saves the Mermaids (Europe) (Sv,No,Da,Fi)	150AEE09
+YDTE	0	Dementium - The Ward (USA)	6D03B8BA
+YDTP	0	Dementium - The Ward (Europe) (En,Fr,De,Es,It)	F726EC2B
+YDVE	0	Super Dodgeball Brawlers (USA)	40F4B6DD
+YDWE	0	Drawn to Life (USA) (En,Fr)	756005D8
+YDWP	0	Drawn to Life (Europe) (En,Fr,De,Es,It)	C0B5D7D0
+YDYP	0	Crystal Mines (Australia) (En,Fr,De,Es,It)	99CCEAE5
+YEAE	0	Dark Spire, The (USA)	F07DEF81
+YECE	0	Enchanted (USA) (En,Fr,De,Es,It,Nl)	AAFD98C7
+YECP	0	Enchanted (Europe) (En,Fr,De,Es,It,Nl)	7747A442
+YEDE	0	Elements of Destruction (USA)	436906AE
+YEDP	0	Elements of Destruction (Europe) (En,Fr,De,Es)	D254AE0A
+YEED	0	Inazuma Eleven (Germany)	2DF24109
+YEEF	0	Inazuma Eleven (France)	1AB39BCA
+YEEI	0	Inazuma Eleven (Italy)	40734946
+YEEP	0	Inazuma Eleven (Europe)	C18C1468
+YEES	0	Inazuma Eleven (Spain)	FB0FFBDC
+YEJP	0	Mahjongg DS (Europe) (En,Fr,De,Es,It,Nl)	508C594B
+YEKE	0	Glory of Heracles (USA)	335B5C8E
+YEMP	0	Mind. Body. Soul. - Nutrition Matters (Europe) (En,Fr,De,Es,It)	62DD2238
+YENP	0	Elvenland (Europe) (En,Fr,De)	8F18573F
+YENX	0	Jewel Land (Europe) (En,Fr,De)	B4C4DA3A
+YERE	0	Elebits - The Adventures of Kai and Zero (USA) (En,Fr)	5B1EB3E3
+YERP	0	Eledees - The Adventures of Kai and Zero (Europe) (En,Fr,De,Es,It)	F0AC688C
+YETE	0	Tigre, El - The Adventures of Manny Rivera (USA)	58644CDF
+YETP	0	Tigre, El - The Adventures of Manny Rivera (Europe)	EF21E801
+YEXE	0	Exit DS (USA) (En,Fr,De,Es,It)	FAF7324E
+YEXP	0	Exit DS (Europe) (En,Ja,Fr,De,Es,It)	6D826FFE
+YF3E	0	FIFA Street 3 (USA) (En,Fr,Es)	3FC9804B
+YF3P	0	FIFA Street 3 (Europe) (En,Fr,De,Es,It)	89BF210C
+YF3P	1	FIFA Street 3 (Europe) (En,Fr,De,Es,It) (Rev 1)	9BF6F0F0
+YF4E	0	Final Fantasy IV (USA) (En,Fr,Es)	264FAC77
+YF4P	0	Final Fantasy IV (Europe) (En,Fr,De,Es,It)	7A3B1A57
+YF7E	0	DSTTi (World) (Unl)	B9A00CD9
+YF7E	0	Fish Tycoon (USA)	86150FFD
+YF7E	0	SuperCard DSTWO (World) (Unl)	69B6AA4D
+YF7P	0	Fish Tycoon (Europe) (En,Fr,De,Es,It)	6BB97217
+YF8E	0	FIFA Soccer 08 (USA) (En,Fr,De,Es,It)	425EEA5F
+YF8P	0	FIFA 08 (Europe) (En,Fr,De,Es,It)	EC8C7C32
+YF8P	1	FIFA 08 (Europe) (En,Fr,De,Es,It) (Rev 1)	F746349E
+YFCE	0	Mystery Case Files - MillionHeir (USA) (En,Fr,Es)	F0B3AC90
+YFCE	1	Mystery Case Files - MillionHeir (USA, Australia) (En,Fr,Es) (Rev 1)	4563D165
+YFCP	0	Mystery Case Files - MillionHeir (Europe) (En,Fr,De,Es,It)	03EE3D5B
+YFEE	0	Fire Emblem - Shadow Dragon (USA)	FED8157C
+YFEP	0	Fire Emblem - Shadow Dragon (Europe) (En,Fr,De,Es,It)	BD78C09E
+YFHE	0	Imagine - Fashion Designer (USA) (En,Fr,Es)	953C143D
+YFHP	0	Imagine - Fashion Designer (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da)	2D2895C1
+YFIE	0	Foster's Home for Imaginary Friends - Imagination Invaders (USA)	37B35C2F
+YFIP	0	Foster's Home for Imaginary Friends - Imagination Invaders (Europe)	3FFED228
+YFME	0	My World, My Way (USA)	81BC95FC
+YFTE	0	Pokemon Mystery Dungeon - Explorers of Time (USA)	D4F9C8E7
+YFTP	0	Pokemon Mystery Dungeon - Explorers of Time (Europe) (En,Fr,De,Es,It)	5A8AAEDB
+YFWE	0	Rain Drops (USA)	508EF21B
+YFYE	0	Pokemon Mystery Dungeon - Explorers of Darkness (USA)	F2EE539E
+YFYP	0	Pokemon Mystery Dungeon - Explorers of Darkness (Europe) (En,Fr,De,Es,It)	5D8D853A
+YG2E	0	Glory Days 2 (USA) (En,Fr,Es)	E7D8C88C
+YG2P	0	Glory Days 2 (Europe) (En,Fr,De,Es,It)	B348532A
+YG3E	0	Phoenix Wright - Ace Attorney - Trials and Tribulations (USA)	54505BD8
+YG3P	0	Phoenix Wright - Ace Attorney - Trials and Tribulations (Europe)	8B043D45
+YG3X	0	Phoenix Wright - Ace Attorney - Trials and Tribulations (Europe) (Fr,De)	64476F38
+YG3Y	0	Phoenix Wright - Ace Attorney - Trials and Tribulations (Europe) (Es,It)	958D666A
+YG4E	0	Suikoden - Tierkreis (USA) (En,Fr,Es)	27335679
+YG4P	0	Suikoden - Tierkreis (Europe) (En,Fr,De,Es,It)	9AD09ADA
+YG6E	0	Grid (USA) (En,Fr,Es)	A707EB2F
+YG6P	0	Race Driver - Grid (Europe) (En,Fr,De,Es,It)	A87CE7FA
+YG8E	0	Yu-Gi-Oh! - World Championship 2008 (USA) (En,Ja)	A5266BE1
+YG8P	0	Yu-Gi-Oh! - World Championship 2008 (Europe) (En,Ja,Fr,De,Es,It)	547F0A07
+YGHE	0	Guitar Hero - On Tour (USA) (En,Fr)	EF72CED6
+YGHP	0	Guitar Hero - On Tour (United Kingdom)	CDC18B1B
+YGHX	0	Guitar Hero - On Tour (Europe) (Fr,De,Es,It)	5E59FC20
+YGJE	0	George of the Jungle and the Search for the Secret (USA)	E9BF7FD5
+YGJP	0	George of the Jungle (Europe) (En,Fr,De,Es,It)	51BC6E56
+YGLE	0	Geometry Wars - Galaxies (USA)	B74C1946
+YGLP	0	Geometry Wars - Galaxies (Europe) (En,Fr,De,Es,It)	EA3F0DD2
+YGOP	0	Dragon Hunters (Europe) (En,Fr,De,Es,It)	0057BF74
+YGQE	0	Ghostbusters - The Video Game (USA) (En,Fr,Es)	89C6F92E
+YGQP	0	Ghostbusters - The Video Game (Europe) (En,Fr,De,Es,It,Nl)	EAC6CA42
+YGSE	0	Secret Files - Tunguska (USA) (En,Fr,De,Es,It)	D5DE26A7
+YGSP	0	Secret Files - Tunguska (Europe) (En,Fr,De,Es,It)	5AC3D233
+YGTE	0	Di-Gata Defenders (USA) (En,Fr,Es)	4E690F75
+YGTP	0	Di-Gata Defenders (Europe) (En,Fr,De,Es,It)	7EC41BF4
+YGWE	0	Dr. Seuss - How the Grinch Stole Christmas! (USA)	EFBBBB0D
+YGWP	0	Dr. Seuss - How the Grinch Stole Christmas! (Europe) (En,Fr,De,Es,It)	43979D3E
+YGXE	0	Grand Theft Auto - Chinatown Wars (USA) (En,Fr,De,Es,It)	CC50CF7E
+YGXP	0	Grand Theft Auto - Chinatown Wars (Europe) (En,Fr,De,Es,It)	19936579
+YH2E	0	Hannah Montana - Music Jam (USA)	253AD3D5
+YH2P	0	Hannah Montana - Music Jam (Europe) (En,Fr,De,Es,It,Nl)	67AF4C36
+YH2X	0	Hannah Montana - Music Jam (Europe) (En,Sv,No,Da)	A22B12E9
+YHDE	0	Mummy, The - Tomb of the Dragon Emperor (USA) (En,Fr,De,Es,It)	04A63BEA
+YHDP	0	Mummy, The - Tomb of the Dragon Emperor (Europe) (En,Fr,De,Es,It)	47C100FF
+YHLE	0	Time Hollow (USA) (En,Fr)	5120FCDD
+YHLP	0	Time Hollow (Europe) (En,Fr,De,Es,It)	59179759
+YHNE	0	Flower, Sun and Rain - Murder and Mystery in Paradise (USA)	93FC94B0
+YHNP	0	Flower, Sun and Rain - Murder and Mystery in Paradise (Europe) (En,Fr,De,Es,It)	E7989801
+YHWE	0	Hot Wheels - Beat That! (USA)	E90329C8
+YHWP	0	Hot Wheels - Beat That! (Europe)	4A4734F2
+YHWX	0	Hot Wheels - Beat That! (Europe) (Fr,De,It)	D54B4112
+YHXE	0	Horse Life (USA)	E16CFC36
+YHXP	0	Whitaker Family Presents, The - Horse Life (Europe) (En,Fr,De,Es,It,Nl,Pt)	2F380AA2
+YHZE	0	Petz - Horsez 2 (USA) (En,Fr,Es)	57A90726
+YHZP	0	Pippa Funnell 2 - Farm Adventures (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da)	F81006A4
+YI3E	0	High School Musical 2 - Work This Out! (USA) (En,Fr,De,Es,It,Nl)	ACA5EA73
+YI3P	0	High School Musical 2 - Work This Out! (Europe) (En,Fr,De,Es,It,Nl)	040ECC6E
+YI5E	0	Indianapolis 500 Legends (USA)	2EE2843C
+YIAE	0	Iron Chef America - Supreme Cuisine (USA)	2241AF15
+YIBE	0	Imagine - Babyz (USA) (En,Fr,Es)	E4DAA42E
+YIBP	0	Imagine - Babies (Europe) (En,Fr,De,Es,It,Nl)	D68EA126
+YICE	0	Insecticide (USA)	62A8AD60
+YIFE	0	My French Coach - Learn a New Language (USA)	71AD821C
+YIFP	0	My French Coach - Level 1 - Learn to Speak French (Europe)	C8FCAEEF
+YIFS	0	Mi Experto en Frances - Mejora Tu Vocabulario Frances (Spain)	BCB40ED6
+YIHE	0	Cory in the House (USA)	15C10919
+YIHP	0	Cory in the House (Europe)	7A55F7FD
+YIIE	0	Matchstick (USA) (En,Es)	6EFAF1E9
+YIIP	0	Matchstick Puzzle by DS (Europe) (En,Fr,De,Es,It)	554AA257
+YIKE	0	Etrian Odyssey II - Heroes of Lagaard (USA)	086551F6
+YIME	0	Iron Man (USA) (En,Fr,Es)	E635814F
+YIMP	0	Iron Man (Europe) (En,Fr,De,Es,It)	F3742334
+YIVE	0	Dragon Quest IV - Chapters of the Chosen (USA) (En,Fr,Es)	C433DB29
+YIVP	0	Dragon Quest - The Chapters of the Chosen (Europe) (En,Fr,De,Es,It)	AC5B7BD9
+YIYE	0	Championship Pony (USA)	84306C65
+YIYP	0	Mary King's Riding School (Europe) (En,Fr,De,Es,It)	8A4A2E30
+YIZE	0	Izuna 2 - The Unemployed Ninja Returns (USA)	D98F38E6
+YJ2E	0	Juiced 2 - Hot Import Nights (USA)	95DA78B8
+YJ2P	0	Juiced 2 - Hot Import Nights (Europe) (En,Fr,De,Es,It)	40E48C99
+YJAE	0	Theresia.. (USA)	535C621C
+YJBE	0	LEGO Batman - The Videogame (USA) (En,Fr,Es)	9E61FCAB
+YJBP	0	LEGO Batman - The Videogame (Europe) (En,Fr,De,Es,It,Da)	8B97D00B
+YJCE	0	Journey to the Center of the Earth (USA)	5DBB5A72
+YJCP	0	Journey to the Center of the Earth (Europe) (En,Fr,De,Es,It)	2739C5E8
+YJDE	0	John Deere - Harvest in the Heartland (USA)	B806189C
+YJDE	1	John Deere - Harvest in the Heartland (USA) (Rev 1)	3BCA9934
+YJDP	0	Farm Life - Manage Your Own Farm (Europe) (En,Fr,De,Es,It,Nl)	93475CF6
+YJEE	0	Jenga - World Tour (USA)	6243CA3D
+YJEP	0	Jenga - World Tour (Europe) (En,Fr,De,Es,It)	65778CA6
+YJKP	0	Jackass - The Game DS (Europe) (En,Fr,De,Es,It)	EAA8DAFE
+YJLE	0	I Love Babies (USA)	1BE2D286
+YJLP	0	My Little Baby (Europe) (En,De)	ED099B7F
+YJLX	0	My Little Baby (Europe) (En,Fr,De,Es)	1341E763
+YJLY	0	My Little Baby (Europe) (En,Fr,De,Es,It,Sv,No,Da)	9851E518
+YJQD	0	Jewel Quest - Expeditions (Germany)	CAA37AA6
+YJQE	0	Jewel Quest - Expeditions (USA)	824DF7AA
+YJQP	0	Jewel Quest - Expeditions (Europe) (En,Es,It)	D4AD5E04
+YJQX	0	Jewel Quest - Expeditions (Europe) (En,Fr,Nl)	B63F251D
+YJUE	0	Tokyo Beat Down (USA)	C36F6185
+YJYD	0	Einer Gegen 100 (Germany)	220D4186
+YJYF	0	1 contre 100 (France)	1A8E7B04
+YJYP	0	1 vs 100 (Australia)	A9C59AA6
+YK3P	0	Kilari - Deviens une Star (Europe) (En,Fr,Es,It)	3457F202
+YKBE	0	Heavy Armor Brigade (USA)	F5D8BCD8
+YKFD	0	Kung Fu Panda (Germany)	4CD4D171
+YKFE	0	Kung Fu Panda (USA)	061CF999
+YKFF	0	Kung Fu Panda (France)	C94E373C
+YKFH	0	Kung Fu Panda (Netherlands)	25C218AC
+YKFI	0	Kung Fu Panda (Italy)	ECB67FB0
+YKFL	0	Kung Fu Panda (Canada) (En,Fr)	FCA5FB4F
+YKFM	0	Kung Fu Panda (Sweden)	F3FEE46E
+YKFP	0	Kung Fu Panda (Europe)	BF022C66
+YKFS	0	Kung Fu Panda (Spain)	1760F73C
+YKGE	0	Kingdom Hearts - 358-2 Days (USA) (En,Fr)	CD0E9477
+YKGP	0	Kingdom Hearts - 358-2 Days (Europe) (En,Fr,De,Es,It)	EFDC88B7
+YKHE	0	Fossil Fighters (USA)	8DB1FA1C
+YKWE	0	Kirby Super Star Ultra (USA)	DBAC8944
+YKWP	0	Kirby Super Star Ultra (Europe) (En,Fr,De,Es,It)	2442F725
+YL2E	0	Luminous Arc 2 (USA)	561E459D
+YL2P	0	Luminous Arc 2 (Europe)	E561223C
+YL3E	0	Lost in Blue 3 (USA)	96A0FE65
+YL3P	0	Lost in Blue 3 (Europe) (En,Fr,De,Es,It)	C8B660F0
+YLAD	0	Deal or No Deal (Germany)	0EF26D15
+YLAF	0	Prendre ou a Laisser, A - Le Jeu Officiel (France)	82828615
+YLAH	0	Deal or No Deal (Netherlands)	BF409862
+YLAI	0	Affari Tuoi (Italy)	E0C7CC1D
+YLAP	0	Deal or No Deal - The Official Nintendo DS Game (Europe)	F2A9EDFD
+YLAU	0	Deal or No Deal (Australia)	984CC23B
+YLDE	0	Master of the Monster Lair (USA)	4E246D9C
+YLDP	0	Dungeon Maker (Europe) (En,Fr,De,Es,It)	BB79C01A
+YLEE	0	Soul Bubbles (USA) (En,Fr,De,Es,It)	4192FA85
+YLEP	0	Soul Bubbles (Europe) (En,Fr,De,Es,It)	CA1092EC
+YLGE	0	LEGO Star Wars - The Complete Saga (USA)	30585C28
+YLGP	0	LEGO Star Wars - The Complete Saga (Europe) (En,Fr,De,Es,It,Da)	BC39E766
+YLHE	0	Hero's Saga - Laevatein Tactics (USA)	535E0EA5
+YLIE	0	Lovely Lisa (USA) (En,Fr,Es)	6686821A
+YLIP	0	Lovely Lisa (Europe) (En,Fr,Es)	4F060110
+YLJE	0	LEGO Indiana Jones - The Original Adventures (USA) (En,Fr,De,Es,It,Da)	61D9A2D5
+YLJP	0	LEGO Indiana Jones - The Original Adventures (Europe) (En,Fr,De,Es,It,Da)	51D009D4
+YLKE	0	Legend of Kage 2, The (USA) (En,Fr,De,Es,It)	0B58B40B
+YLKP	0	Legend of Kage 2, The (Europe) (En,Fr,De,Es,It)	5CD1D2F9
+YLNE	0	Looney Tunes - Cartoon Conductor (USA) (En,Fr,De,Es,It)	061355B1
+YLNP	0	Looney Tunes - Cartoon Concerto (Europe) (En,Fr,De,Es,It)	B02F1ECD
+YLTD	0	Professor Layton und die Schatulle der Pandora (Germany)	BA52215D
+YLTE	0	Professor Layton and the Diabolical Box (USA)	663F4AFE
+YLTF	0	Professeur Layton et la Boite de Pandore (France)	745CBEEC
+YLTH	0	Professor Layton en de Doos van Pandora (Netherlands)	38E2C568
+YLTI	0	Professor Layton e lo Scrigno di Pandora, Il (Italy)	4AC50124
+YLTP	0	Professor Layton and Pandora's Box (Europe)	27AD5247
+YLTS	0	Profesor Layton y la Caja de Pandora, El (Spain)	EDED39ED
+YLUP	0	Last Window - The Secret of Cape West (Europe) (En,Fr,De,Es,It)	33396352
+YLXE	0	Luxor - Pharaoh's Challenge (USA)	F4125B7B
+YLXP	0	Luxor - Pharaoh's Challenge (Europe) (En,Fr,De,Es,It)	03D89F19
+YLYE	0	My Weight Loss Coach - Improve Your Health (USA) (En,Fr,Es)	BCBE0377
+YLYP	0	My Health Coach - Manage Your Weight (Europe) (En,Fr,De,Es,It,Nl)	85027D79
+YLYP	1	My Health Coach - Manage Your Weight (Europe) (En,Fr,De,Es,It,Nl) (Rev 1)	4B61A079
+YLZE	0	Rhythm Heaven (USA)	13C65089
+YLZP	0	Rhythm Paradise (Europe) (En,Fr,De)	DC2F3743
+YLZX	0	Rhythm Paradise (Europe) (En,Es,It)	FD323638
+YM2E	0	Mega Brain Boost (USA)	81DB67F0
+YM7E	0	Metal Slug 7 (USA)	15D5765D
+YM7P	0	Metal Slug 7 (Europe) (En,Fr,De,Es,It)	3CE3E8A6
+YM9E	0	Emma at the Farm (USA) (En,Fr,Es)	A9037F03
+YM9P	0	Emma at the Farm (Europe) (En,Fr,De,Es,It,Nl,Pt)	A85CE613
+YM9X	0	Emma at the Farm (Europe) (En,De,Sv,No,Da,Fi)	A54A263F
+YMFE	0	Mazes of Fate DS (USA)	7130E1AF
+YMFP	0	Mazes of Fate DS (Europe) (En,Fr,De,Es,It)	253175A0
+YMOE	0	Monster Jam (USA)	D8220FBF
+YMOP	0	Monster Jam (United Kingdom)	257B46A3
+YMOX	0	Monster Jam (Europe) (Fr,De,Es,It)	72C0A839
+YMQX	0	Real Adventures - Wild Horses - The Quest for the Golden Horse (Europe) (En,Fr,De,Es,It)	F697268C
+YMQY	0	Real Adventures - Wild Horses - The Quest for the Golden Horse (Europe) (En,Nl,Sv,No,Da)	24573433
+YMRP	0	Mr Bean (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da,Fi)	9D68E1ED
+YMXD	0	Mah Jong Quest - Expeditions (Germany)	C3708F26
+YMXE	0	Mah Jong Quest - Expeditions (USA)	B8C04A6A
+YMXP	0	Mah Jong Quest - Expeditions (Europe) (En,Es,It)	A47E5C77
+YMXX	0	Mah Jong Quest - Expeditions (Europe) (En,Fr,Nl)	3DE8F83B
+YMYE	0	Myst (USA) (En,Fr)	3AC84E3C
+YMYE	1	Myst (USA) (En,Fr) (Rev 1)	3DB80669
+YMYP	0	Myst (Europe) (En,Fr,De)	CDC16AE9
+YMZE	0	M&M's - Kart Racing (USA)	588E13A5
+YMZE	1	M&M's - Kart Racing (USA) (Rev 1)	2FBCDF98
+YN5E	0	Naruto - Path of the Ninja (USA)	A7A9B66B
+YNDE	0	Napoleon Dynamite - The Game (USA)	5768CF04
+YNGE	0	Ninja Gaiden - Dragon Sword (USA)	4D4E0C44
+YNGP	0	Ninja Gaiden - Dragon Sword (Europe) (En,Fr,De,Es,It)	207BC6A5
+YNIE	0	Ninja Reflex (USA) (En,Fr,De,Es,It)	E5A670A1
+YNIP	0	Ninja Reflex (Europe) (En,Fr,De,Es,It)	5E4DE745
+YNJE	0	Mini Ninjas (USA) (En,Fr,Es)	C448A4C0
+YNJP	0	Mini Ninjas (Europe) (En,Fr,De,Es,It,Nl)	B10D3ED5
+YNKE	0	Miami Law (USA) (En,Fr,Es)	F59BD935
+YNKP	0	Miami Crisis (Europe) (En,Fr,De,Es,It)	7F17E88B
+YNLE	0	Mission Runway (USA)	901A62E1
+YNLP	0	Germany's Next Topmodel - Das Offizielle Spiel zur Show (Germany)	31FFEB1E
+YNLX	0	Hollands Supermodel - Win de Strijd op de Catwalk! (Netherlands)	0CDECDDB
+YNLY	0	America's Next Top Model (Europe) (En,Fr,Es,It)	FF9D8B29
+YNLZ	0	America's Next Top Model (Europe) (En,Fr,Es,It,Sv,No,Da)	81F9EF04
+YNME	0	Namco Museum DS (USA)	5C663BF7
+YNMP	0	Namco Museum DS (Europe) (En,Fr,De,Es,It)	F7343AFA
+YNNE	0	Magician's Quest - Mysterious Times (USA) (En,Fr,Es)	BC1841DB
+YNNP	0	Enchanted Folk and the School of Wizardry (Europe) (En,Fr,De,Es,It)	0472D5AA
+YNPE	0	Need for Speed - ProStreet (USA) (En,Fr,De,Es,It)	4809F04D
+YNPE	1	Need for Speed - ProStreet (USA) (En,Fr,De,Es,It) (Rev 1)	66E92B3C
+YNPP	0	Need for Speed - ProStreet (Europe) (En,Fr,De,Es,It)	6841ADA8
+YNPP	1	Need for Speed - ProStreet (Europe) (En,Fr,De,Es,It) (Rev 1)	EA563449
+YNXE	0	N+ (USA)	4133C213
+YNYE	0	Aly & AJ Adventure, The (USA)	F9DD55F4
+YNYP	0	Aly & AJ Adventure, The (Europe) (En,Fr,De,Es,It)	BBA28EB8
+YNZE	0	Petz - Dogz Fashion (USA)	3F89245F
+YNZE	1	Petz - Dogz Fashion (USA) (En,Fr,Es) (Rev 1)	F3DB0C1B
+YNZP	0	Fashion Dogz (United Kingdom)	09DC13C0
+YO8E	0	Legend of Spyro, The - Dawn of the Dragon (USA) (En,Fr,De,Es,It,Nl)	2929E809
+YO8P	0	Legend of Spyro, The - Dawn of the Dragon (Europe) (En,Fr,De,Es,It,Nl)	E9EF5B05
+YOEE	0	Orcs & Elves (USA) (En,Fr,De,Es,It)	C882A3C7
+YOEP	0	Orcs & Elves (Europe) (En,Fr,De,Es,It)	F39ECB46
+YOGE	0	Avalon Code (USA)	F1A30D9C
+YOGP	0	Avalon Code (Europe) (En,Fr,De)	3BB9B9E4
+YP2E	0	Pokemon Ranger - Shadows of Almia (USA)	5F520677
+YP2P	0	Pokemon Ranger - Shadows of Almia (Europe) (En,Fr,De,Es,It)	E752BBA0
+YP4E	0	My Pet Shop (USA) (En,Fr,De,Es,It)	9615164E
+YP4P	0	My Pet Shop (Europe) (En,Fr,De,Es,It)	A98070B8
+YP8E	0	Pirates - Duels on the High Seas (USA)	D7BC0B45
+YP8P	0	Pirates - Duels on the High Seas (Europe) (En,Fr,De,Es,It)	31FFCC53
+YP9E	0	Steal Princess (USA)	F96A8447
+YPGE	0	EA Playground (USA) (En,Fr,De,Es,It)	011EBE34
+YPGP	0	EA Playground (Europe) (En,Fr,De,Es,It)	D2538663
+YPHE	0	Puzzle de Harvest Moon (USA)	074CD34F
+YPIE	0	PictoImage (USA) (En,Fr,De,Es,It)	CDB85FA3
+YPIP	0	PictoImage - Sketch and Guess on Your DS! (Europe) (En,Fr,De,Es,It)	F23F58A4
+YPOE	0	Populous DS (USA)	E38F5AEF
+YPOP	0	Populous DS (Europe) (En,Fr,De,Es,It)	408E9D5B
+YPRE	0	Power Rangers - Super Legends (USA) (En,Fr,De,Es,It)	6F04797A
+YPRP	0	Power Rangers - Super Legends (Europe) (En,Fr,De,Es,It)	FA2B64B0
+YPVE	0	Imagine - Animal Doctor (USA) (En,Fr,Es)	2BE88A54
+YPVP	0	Imagine - Pet Vet (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da)	8D63BC15
+YPZP	0	Real Adventures - Pet Vet (Europe) (En,Fr)	F17F15BB
+YPZX	0	Real Adventures - Pet Vet (Europe) (En,Nl,Sv,No,Da)	92EC420B
+YPZY	0	Real Adventures - Pet Vet (Europe) (De,Es,It)	A3A6A054
+YQ4P	0	Deep Sea Aquarium by DS (Europe) (En,Fr,It)	FC15CB38
+YQBE	0	Barnyard Blast - Swine of the Night (USA) (En,Fr,Es,Pt)	29BBE320
+YQBP	0	Barnyard Blast - Swine of the Night (Europe) (En,Fr,De,Es,It,Pt)	35BB6F02
+YQLE	0	Monster Lab (USA) (En,Fr,De,Es,It)	DCDE7AF6
+YQLP	0	Monster Lab (Europe) (En,Fr,De,Es,It)	3A6F0031
+YQNE	0	Chronicles of Narnia, The - Prince Caspian (USA) (En,Fr,Es)	02646F8C
+YQNP	0	Chronicles of Narnia, The - Prince Caspian (United Kingdom)	D9F8A18D
+YQNX	0	Chronicles of Narnia, The - Prince Caspian (Europe) (En,Fr,Es,Nl)	30BD0463
+YQNY	0	Chronicles of Narnia, The - Prince Caspian (Europe) (En,De,It,Sv,No,Da)	60168002
+YQPE	0	Imagine - Ice Champions (USA) (En,Fr,Es)	8EA50734
+YQUE	0	Chrono Trigger (USA) (En,Fr)	B3836946
+YQUP	0	Chrono Trigger (Europe) (En,Fr)	82B3787C
+YQXE	0	Yamaha Supercross (USA)	A8CDBD0D
+YQXP	0	Yamaha Supercross (Europe) (En,Fr,De,Es,It)	D65288C2
+YR5E	0	Pet Adoption Center (USA) (En,Fr,De,Nl)	68207F37
+YR5P	0	Emily - My Animal Shelter (Europe) (En,Fr,It)	A28F2592
+YR5X	0	My Own Pet Shelter (Europe) (En,Fr,De,Nl)	D48B5D8B
+YR7P	0	Pop Town (Europe) (En,Fr,It)	576B0986
+YR8E	0	Midnight Play! Pack (USA) (En,Fr,Es)	16FB488F
+YR8P	0	Midnight Play! Pack (Europe) (En,Fr,De,Es,It)	85E551B0
+YR9E	0	Castlevania - Order Of Ecclesia (USA) (Video)	A2688C8D
+YR9E	0	Castlevania - Order of Ecclesia (USA) (En,Fr)	A7612D61
+YR9P	0	Castlevania - Order of Ecclesia (Europe) (En,Fr,De,Es,It)	F7B9390D
+YRAE	0	Spitfire Heroes - Tales of the Royal Air Force (USA)	DCD52FBC
+YRBE	0	Ragnarok DS (USA)	CAAA43CE
+YRFE	0	Real Soccer 2008 (USA) (En,Fr,Es)	08EF0431
+YRFP	0	Real Football 2008 (Europe) (En,Fr,De,Es,It,Nl)	FA259FEC
+YROE	0	Princess Debut (USA)	4E666D7E
+YROP	0	Princess Debut - The Royal Ball (Europe) (En,Fr,De)	C2343A44
+YRQE	0	Pony Luv (USA) (En,Fr)	7CC20F7B
+YRQP	0	Pony Luv (Europe) (En,Fr,De)	76484147
+YRRE	0	Rayman - Raving Rabbids 2 (USA) (En,Fr,Es)	D6BC2D0F
+YRRP	0	Rayman - Raving Rabbids 2 (Europe) (En,Fr,De,Es,It,Nl)	B4B41BD8
+YRVE	0	Mega Man Star Force 2 - Zerker x Ninja (USA)	47AA32D1
+YRVP	0	Mega Man Star Force 2 - Zerker x Ninja (Europe) (En,Fr,De,Es,It)	77AEAAD8
+YRWE	0	Mega Man Star Force 2 - Zerker x Saurian (USA)	1E6C4B77
+YRWP	0	Mega Man Star Force 2 - Zerker x Saurian (Europe) (En,Fr,De,Es,It)	1B13922F
+YRZP	0	Asterix at the Olympic Games (Europe) (En,Fr,De,Es,It,Nl)	F86A851D
+YS2E	0	Sims 2, The - Castaway (USA) (En,Fr,De,Es,It,Nl,Pt)	E8EB63AF
+YS2P	0	Sims 2, The - Castaway (Europe) (En,Fr,De,Es,It,Nl,Pt)	956D4244
+YS3E	0	Sea Monsters - A Prehistoric Adventure (USA)	397DB00C
+YS3P	0	Sea Monsters - A Prehistoric Adventure (Europe) (En,Fr,De,Es,It)	66AF22C4
+YS6E	0	Sid Meier's Civilization Revolution (USA) (En,Fr,De,Es,It)	6940076F
+YS6P	0	Sid Meier's Civilization Revolution (Europe) (En,Fr,De,Es,It)	E0FD4F1C
+YS7D	0	Mr. Slime Jr. (Germany)	B07AC756
+YS7E	0	Mister Slime (USA) (En,Fr,Es)	0F04AF82
+YS7P	0	Mr. Slime Jr. (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da)	4926CD75
+YS8E	0	Spiderwick Chronicles, The (USA) (En,Fr,De,Es,It)	7E80AA4F
+YSFD	0	Spider-Man - Freund oder Feind (Germany)	D0FE048F
+YSFE	0	Spider-Man - Friend or Foe (USA)	37D1E2BD
+YSFF	0	Spider-Man - Allie ou Ennemi (France)	C67DA143
+YSFI	0	Spider-Man - Amici o Nemici (Italy)	6AF1D4B5
+YSFP	0	Spider-Man - Friend or Foe (Europe)	8E1694D2
+YSFS	0	Spider-Man - Amigo o Enemigo (Spain)	78A82CEE
+YSJP	0	Subbuteo (Europe) (En,Fr,De,Es,It)	C7BF8C34
+YSLE	0	Sands of Destruction (USA)	29C604EF
+YSPE	0	Spore Creatures (USA) (En,Fr,De,Es,It,Nl)	F20F7E7F
+YSPP	0	Spore Creatures (Europe) (En,Fr,De,Es,It,Nl)	D691A39D
+YSRD	0	Hello Kitty - Daily (Germany)	07A4E87A
+YSRE	0	Hello Kitty - Daily (USA)	992EB37F
+YSRF	0	Hello Kitty - Daily (France)	DD7616AD
+YSRI	0	Hello Kitty - Daily (Italy)	A2CEA7F1
+YSRP	0	Hello Kitty - Daily (Europe)	DBCFA7C4
+YSRS	0	Hello Kitty - Daily (Spain)	5E55A360
+YSSE	0	Legendary Starfy, The (USA)	9999E966
+YSTE	0	Star Wars - The Force Unleashed (USA) (En,Fr,De,Es,It)	22A0EA2B
+YSTP	0	Star Wars - The Force Unleashed (Europe) (En,Fr,De,Es,It)	53F47E71
+YSWE	0	Reversal Challenge (USA)	DC8E7C56
+YSYE	0	Showtime Championship Boxing (USA)	BF0D969A
+YSYP	0	Showtime Championship Boxing (Europe) (En,Fr,De,Es,It)	28971835
+YSZD	0	Simpsons, Die - Das Spiel (Germany)	1EA703B3
+YSZE	0	Simpsons Game, The (USA)	B2DCCCD3
+YSZF	0	Simpson, Les - Le Jeu (France)	1FBD26B8
+YSZI	0	Simpson, I - Il Videogioco (Italy)	9EF6EEDD
+YSZP	0	Simpsons Game, The (Europe)	3C1A58F1
+YSZS	0	Simpson, Los - El Videojuego (Spain)	A9018D4D
+YT3E	0	Tamagotchi Connection - Corner Shop 3 (USA)	A22EC823
+YT3P	0	Tamagotchi Connexion - Corner Shop 3 (Europe) (En,Fr,De,Es,It)	122E6159
+YT7E	0	SEGA Superstars Tennis (USA) (En,Fr,De,Es,It)	37688131
+YT7P	0	SEGA Superstars Tennis (Europe) (En,Fr,De,Es,It)	8B1362E2
+YT9E	0	Tony Hawk's Proving Ground (USA)	2F359B53
+YT9P	0	Tony Hawk's Proving Ground (Europe) (En,Fr,De,Es,It)	A9085E77
+YTEE	0	Tom Clancy's EndWar (USA) (En,Fr)	816D41B0
+YTEP	0	Tom Clancy's EndWar (Europe) (En,Fr,De,Es,It)	073E9898
+YTJE	0	Cheetah Girls, The - Passport to Stardom (USA)	8A312A42
+YTME	0	Tsumiki - Block Drop Mania (USA) (En,Fr,Es)	A076598B
+YTMP	0	Tsumiki - The Infernal Tower (Europe) (En,Fr,De,Es,It)	F85A5A8C
+YTRE	0	Tornado (USA) (En,Fr)	0BC7FE32
+YTRP	0	Tornado (Europe) (En,Fr)	92F5ADAA
+YTSP	0	Totally Spies! 3 - Secret Agents (Europe) (En,Fr,De,Es,It,Nl)	EF0A3A20
+YTVE	0	Thrillville - Off the Rails (USA) (En,Fr,Es)	6FB3FEC5
+YTVP	0	Thrillville - Off the Rails (Europe) (En,Fr,De,Es,It)	98EA8F01
+YTZE	0	Teenage Zombies - Invasion of the Alien Brain Thingys (USA)	C79D8C3F
+YTZP	0	Teenage Zombies - Invasion of the Alien Brain Thingys (Europe) (En,Fr,De,Es,It)	208403E0
+YU3P	0	Happy Bakery (Europe) (En,Fr,De,Es,It)	266BEB91
+YU6E	0	National Geographic - Panda (USA) (En,Fr)	FB5C326E
+YU6P	0	Petz - My Baby Panda (Europe) (En,Fr,De,Es,It,Nl,Sv,No,Da)	BDB99285
+YUBE	0	Dream Pinball 3D (USA) (En,Fr,De,Es,It)	5C377741
+YUBP	0	Dream Pinball 3D (Europe) (En,Fr,De,Es,It)	55F9CDFA
+YUIE	0	Princess on Ice (USA) (En,Fr,Es)	FCACBCF3
+YUIP	0	Princess on Ice (Europe) (En,Fr,De,Es,It)	5AEBF633
+YUIP	1	Princess on Ice (Europe) (En,Fr,De,Es,It) (Rev 1)	8FB8FE1A
+YUKE	0	Hello Kitty - Big City Dreams (USA) (En,Fr,Es)	C9013DFD
+YUKP	0	Hello Kitty - Big City Dreams (Europe) (En,Fr,De,Es,It,Nl,Pt)	4FA0B921
+YUKP	1	Hello Kitty - Big City Dreams (Europe) (En,Fr,De,Es,It,Nl,Pt) (Rev 1)	6B585AA0
+YUKX	0	Hello Kitty - Big City Dreams (Europe) (En,Sv,No,Da)	8E9583A1
+YUKX	1	Hello Kitty - Big City Dreams (Europe) (En,Sv,No,Da) (Rev 1)	CA26FE5D
+YUTE	0	Ultimate Mortal Kombat (USA) (En,Fr,De,Es,It)	AFF5CD37
+YUTP	0	Ultimate Mortal Kombat (Europe) (En,Fr,De,Es,It)	130E6AAC
+YUXE	0	Top Spin 3 (USA)	7D5B643D
+YUXP	0	Top Spin 3 (Europe) (En,Fr,De,Es,It)	9240BD76
+YV4E	0	Spectrobes - Beyond the Portals (USA)	5276C359
+YV4P	0	Spectrobes - Beyond the Portals (Europe) (En,Fr,De,Es,It,Nl)	21558AA6
+YV5E	0	Dragon Quest V - Hand of the Heavenly Bride (USA) (En,Fr,Es)	A29BBFE2
+YV5P	0	Dragon Quest - The Hand of the Heavenly Bride (Europe) (En,Fr,De,Es,It)	215CAAC1
+YVCE	0	Mon Coach Personnel - J'Enrichis Mon Vocabulaire (Canada) (Fr-CA)	407A40ED
+YVIE	0	Dragon Quest VI - Realms of Revelation (USA) (En,Fr,Es)	75085C1A
+YVIP	0	Dragon Quest VI - Realms of Reverie (Europe) (En,Fr,De,Es,It)	3400A901
+YVJE	0	thinkSMART - Labyrinth (USA) (En,Fr)	FE8F046F
+YVJP	0	Labyrinth (Europe) (En,Fr,De) (Ravensburger)	7219309B
+YVJP	1	Labyrinth (Europe) (En,Fr,De,It) (Rev 1) (Ravensburger)	C5C47C4A
+YVPE	0	Valkyrie Profile - Covenant of the Plume (USA)	479145FB
+YVPP	0	Valkyrie Profile - Covenant of the Plume (Europe)	E9871681
+YVSE	0	From the Abyss (USA)	6B437E4B
+YVSP	0	From the Abyss (Europe) (En,Fr,De,Es,It)	95E35C1A
+YVTD	0	Operation - Vietnam (Germany)	6355EE15
+YVTE	0	Operation - Vietnam (USA)	B50F3693
+YVTP	0	Operation - Vietnam (Europe) (En,Fr,Es,It)	FE0BF47E
+YW2E	0	Advance Wars - Days of Ruin (USA) (En,Fr,Es)	EAC313F3
+YW2P	0	Advance Wars - Dark Conflict (Europe) (En,Fr,De,Es,It)	4DAAE63F
+YW4E	0	Spectral Force - Genesis (USA)	D8206F3C
+YW4P	0	Spectral Force - Genesis (Europe)	CB401FBA
+YW7E	0	Commando - Steel Disaster (USA) (En,Fr,Es)	9701E9EF
+YW9P	0	WWE SmackDown vs Raw 2009 Featuring ECW (United Kingdom)	D3728F40
+YW9X	0	WWE SmackDown vs Raw 2009 Featuring ECW (Europe) (En,Fr,De,Es,It)	82F8549F
+YWBE	0	World Series of Poker 2008 - The Official Video Game - Battle for the Bracelets (USA)	C75F35BA
+YWBP	0	World Series of Poker 2008 - The Official Video Game - Battle for the Bracelets (Europe)	458C56EA
+YWCE	0	Winx Club - Mission Enchantix (USA) (En,Fr,De,Es,It)	4B275080
+YWCP	0	Winx Club - Mission Enchantix (Europe) (En,Fr,De,Es,It)	D570F2C2
+YWDE	0	I Love Horses (USA)	88E5ACA8
+YWDP	0	I Love Horses (Europe) (En,Fr,De,Es,It)	33FF07C4
+YWDW	0	I Love Horses (Europe) (Sv,No,Da,Fi)	FCB9840C
+YWDX	0	I Love Horses (Europe) (En,Fr,Es,It,Nl)	18FC58D8
+YWDZ	0	I Love Horses (Europe) (En,Fr,Es,It,Nl) (YWDZ)	52667E9C
+YWDZ	1	I Love Horses (Europe) (En,Fr,Es,It,Nl) (Rev 1) (YWDZ)	C1497BEF
+YWLE	0	WALL-E (USA) (En,Fr)	10FE7AF9
+YWLE	1	WALL-E (USA) (En,Fr,Es) (Rev 1)	C6AA73CF
+YWLP	0	WALL-E (United Kingdom)	E580B2BA
+YWLW	0	WALL-E (Europe) (It,El)	D3507A04
+YWLX	0	WALL-E (Europe) (En,Sv,No,Da)	942CDF3D
+YWLY	0	WALL-E (Europe) (Fr,De,Nl)	984D71F0
+YWLZ	0	WALL-E (Europe) (Es,Pt)	469E717C
+YWOP	0	Top Trumps - Doctor Who (Europe)	79D329FE
+YWRE	0	Wacky Races - Crash & Dash (USA) (En,Fr,De,Es,It)	B1211B2E
+YWRP	0	Wacky Races - Crash & Dash (Europe) (En,Fr,De,Es,It)	097731D4
+YWSE	0	Sonic Chronicles - The Dark Brotherhood (USA) (En,Fr,De,Es,It)	3E3F7FBE
+YWZE	0	Zubo (USA) (En,Fr,Es)	C8EFDFFD
+YWZP	0	Zubo (Europe) (En,Fr,De,Es,It,Nl,Sv)	E9CE7EA2
+YX8E	0	Tomb Raider - Underworld (USA) (En,Fr,Es)	17787275
+YX8P	0	Tomb Raider - Underworld (Europe) (En,Fr,De,Nl)	C6C4CB7B
+YX8X	0	Tomb Raider - Underworld (Europe) (En,Es,It)	CE707991
+YXXE	0	Space Invaders Extreme (USA) (En,Ja,Fr,De,Es,It)	CD45C61F
+YXXP	0	Space Invaders Extreme (Europe) (En,Ja,Fr,De,Es,It)	8FFA7C4B
+YYBE	0	Blue Dragon Plus (USA)	88E2E48E
+YYBP	0	Blue Dragon Plus (Europe) (En,Fr,De,Es,It)	7782665A
+YYCE	0	Carnival Games (USA) (En,Fr)	E40BD22D
+YYCE	1	Carnival Games (USA) (En,Fr,Es) (Rev 1)	9700C2CC
+YYCP	0	Carnival Games (Europe) (En,Fr,De,Es,It,Nl)	A6895EE0
+YYHP	0	Doodle Hex (Europe) (En,Fr,De,Es,It)	3C8C58E7
+YYJE	0	Dokapon Journey (USA)	62749E3A
+YYKE	0	Trauma Center - Under the Knife 2 (USA)	1497600D
+YYRE	0	Speed Racer - The Videogame (USA) (En,Fr,Es,Pt)	A780E985
+YYRP	0	Speed Racer - The Videogame (Europe) (En,Fr,De,Es,It,Nl)	E231B00B
+YYTE	0	Toy Shop (USA)	87DEAAD5
+YYTP	0	Toy Shop Tycoon (Europe) (En,Fr,De,Es,It,Pt)	62D6E146
+YYUE	0	Defendin' DePenguin (USA) (En,Es)	36E01F82
+YYUP	1	Defendin' DePenguin (Europe) (Rev 1)	6A58588C
+YYWE	0	Touch Mechanic (USA) (En,Fr,Es)	0866F16B
+YYWF	0	Touch Mechanic (France)	E7C1157B
+YZHE	0	Zoo Hospital (USA)	60568AC6
+YZHP	0	Zoo Hospital (United Kingdom)	06CAF4AF
+YZHX	0	Zoo Hospital (Europe) (En,Fr,De,Es,It)	0B2B4C8F
+YZTE	0	Zoo Tycoon 2 DS (USA)	42EB7595
+YZTP	0	Zoo Tycoon 2 DS (Europe) (En,Fr,De,Es,It)	E3BE42ED
+YZXE	0	Mega Man ZX - Advent (USA)	6CA425E5
+YZXP	0	Mega Man ZX - Advent (Europe) (En,Ja,Fr,De,Es,It)	56DA9FCF
+YZYE	0	Zoey 101 - Field Trip Fiasco (USA)	04E610F7

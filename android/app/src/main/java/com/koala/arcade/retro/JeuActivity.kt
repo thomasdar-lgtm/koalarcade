@@ -404,8 +404,8 @@ class JeuActivity : Activity(), LifecycleOwner {
     fun basculer(c: Codes.Actif) {
         if (!pret) return
         // Deux codes qui remplissent la même case se disputeraient : le dernier choisi l'emporte.
-        val case = c.nom.substringBefore(" : ").takeIf { x -> !c.actif && !c.main && x != c.nom && CASES.any { x.startsWith(it) } }
-        val reste = codes.filter { it.code != c.code && (case == null || it.main || it.nom.substringBefore(" : ") != case) }
+        val case = c.nom.substringBefore(" : ").takeIf { x -> console != Console.NDS && !c.actif && !c.main && x != c.nom && CASES.any { x.startsWith(it) } }
+        val reste = codes.filter { it.code != c.code && !(console == Console.NDS && !c.actif && !it.main && Codes.rivaux(it.code, c.code)) && (case == null || it.main || it.nom.substringBefore(" : ") != case) }
         val attendait = codesEnAttente
         changerCodes(if (!c.actif) reste + c.copy(actif = true) else if (c.main) reste + c.copy(actif = false) else reste)
         if (codesEnAttente && !attendait) dire("Entre dans une maison ou sors-en : le code démarrera tout seul")

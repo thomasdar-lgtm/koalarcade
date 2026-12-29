@@ -1,6 +1,6 @@
 """Fabrique les fichiers de codes de l'appli : android/app/src/main/assets/retro/codes/<console>.txt (sommaire) et <console>-<n>.bin (paquets).
 Usage : python3 construire.py <dossier cht de libretro-database> <dossier assets/retro/codes>"""
-import sys,os,re,zlib,unicodedata,shutil
+import sys,os,re,zlib,unicodedata
 from lire import SYS,lire
 from traduire import traduire
 ALIAS={'pokemonleafgreenversion':'pokemonleafgreenversion','pokemonrubyversionv11':'pokemonrubyversion'}
@@ -34,7 +34,7 @@ def francais():
         else:J[k].append(l)
     return [x for k,l in J.items() for x in [k]+l]
 def main(src,dst):
-    shutil.rmtree(dst,ignore_errors=True);os.makedirs(dst)
+    os.makedirs(dst,exist_ok=True)   # les fichiers nds* viennent de ds.py
     total=0
     for s in SYS:
         J={}
