@@ -17,9 +17,15 @@ int main(void) {
 #define S(m, R, V, B) if (k & (m)) c = RGB15(R, V, B);
         S(KEY_UP, 11, 0, 0) S(KEY_DOWN, 0, 11, 0) S(KEY_LEFT, 0, 0, 11) S(KEY_RIGHT, 11, 11, 0)
         S(KEY_A, 0, 27, 0) S(KEY_B, 27, 0, 0) S(KEY_X, 0, 0, 27) S(KEY_Y, 27, 27, 0) S(KEY_L, 27, 0, 27) S(KEY_R, 0, 27, 27) S(KEY_START, 30, 30, 30) S(KEY_SELECT, 30, 16, 0)
+        // Ne redessiner que si quelque chose a changé : sinon l'image est prise en plein coloriage.
+        static int avant = -1; static int ax = -1, ay = -1;
+        int tx = (k & KEY_TOUCH) ? t.px : -1, ty = (k & KEY_TOUCH) ? t.py : -1;
+        if (c == avant && tx == ax && ty == ay) goto suite;
+        avant = c; ax = tx; ay = ty;
         plein(VRAM_A, c);
         plein(bas, deja ? RGB15(0, 0, 14) : RGB15(0, 0, 4));
         if (k & KEY_TOUCH) for (int y = t.py - 13; y < t.py + 13; y++) for (int x = t.px - 13; x < t.px + 13; x++) if (x >= 0 && x < 256 && y >= 0 && y < 192) bas[y * 256 + x] = 0xFFFF;
+suite:
         // Un jeu écrit sa sauvegarde quand on le demande : ici, sur A.
         if (!ecrit && (k & KEY_A)) { cardWriteEeprom(0, mot, 4, 2); ecrit = 1; }
     }
