@@ -1,0 +1,134 @@
+ roms/ctrltest.sfc: 1 file pushed, 0 skipped. 204.3 MB/s (32768 bytes in 0.000s)
+
+ roms/KoalaCodes.gba: 1 file pushed, 0 skipped. 12.0 MB/s (1024 bytes in 0.000s)
+
+ roms/Libbet.gb: 1 file pushed, 0 skipped. 232.0 MB/s (32768 bytes in 0.000s)
+
+ roms/lisezmoi.md: 1 file pushed, 0 skipped. 0.1 MB/s (11 bytes in 0.000s)
+
+ roms/KoalaSMS.sms: 1 file pushed, 0 skipped. 221.6 MB/s (32768 bytes in 0.000s)
+
+ roms/Pokemon Version Saphir.gba: 1 file pushed, 0 skipped. 77.2 MB/s (8825 bytes in 0.000s)
+
+ roms/KoalaPSP.iso: 1 file pushed, 0 skipped. 12.4 MB/s (225280 bytes in 0.017s)
+
+ roms/KoalaMD.md: 1 file pushed, 0 skipped. 292.4 MB/s (131072 bytes in 0.000s)
+
+ roms/Thwaite.nes: 1 file pushed, 0 skipped. 159.9 MB/s (24592 bytes in 0.000s)
+
+ roms/Pokemon Version Rouge Feu.gba: 1 file pushed, 0 skipped. 3.1 MB/s (352 bytes in 0.000s)
+
+ roms/ucity.gbc: 1 file pushed, 0 skipped. 112.4 MB/s (131072 bytes in 0.001s)
+
+ roms/KoalaTroisDS.3dsx: 1 file pushed, 0 skipped. 83.9 MB/s (80020 bytes in 0.001s)
+
+ roms/arm.gba: 1 file pushed, 0 skipped. 81.2 MB/s (8824 bytes in 0.000s)
+
+ roms/Jeu verrouille.3ds: 1 file pushed, 0 skipped. 438.1 MB/s (200000 bytes in 0.000s)
+
+ roms/Pokemon Bleu.gb: 1 file pushed, 0 skipped. 269.3 MB/s (32768 bytes in 0.000s)
+
+ roms/KoalaCartouche.nds: 1 file pushed, 0 skipped. 126.8 MB/s (262144 bytes in 0.002s)
+
+ roms/Pokemon Bleu Color.gbc: 1 file pushed, 0 skipped. 213.7 MB/s (32768 bytes in 0.000s)
+
+/sdcard/Jeux:
+total 1260
+drwxrws--- 2 u0_a170 media_rw   4096 2026-12-29 19:19 Advance
+-rw-rw---- 1 u0_a170 media_rw 200000 2026-12-29 19:13 Jeu verrouille.3ds
+-rw-rw---- 1 u0_a170 media_rw 262144 2026-12-29 19:13 KoalaCartouche.nds
+-rw-rw---- 1 u0_a170 media_rw 131072 2026-12-29 19:13 KoalaMD.md
+-rw-rw---- 1 u0_a170 media_rw 225280 2026-12-29 19:13 KoalaPSP.iso
+-rw-rw---- 1 u0_a170 media_rw  32768 2026-12-29 19:13 KoalaSMS.sms
+-rw-rw---- 1 u0_a170 media_rw  80020 2026-12-29 19:13 KoalaTroisDS.3dsx
+-rw-rw---- 1 u0_a170 media_rw  32768 2026-12-29 19:13 Libbet.gb
+-rw-rw---- 1 u0_a170 media_rw  32768 2026-12-29 19:13 Pokemon Bleu Color.gbc
+-rw-rw---- 1 u0_a170 media_rw  32768 2026-12-29 19:13 Pokemon Bleu.gb
+-rw-rw---- 1 u0_a170 media_rw  24592 2026-12-29 19:13 Thwaite.nes
+-rw-rw---- 1 u0_a170 media_rw  32768 2026-12-29 19:13 ctrltest.sfc
+-rw-rw---- 1 u0_a170 media_rw     11 2026-12-29 19:13 lisezmoi.md
+-rw-rw---- 1 u0_a170 media_rw 131072 2026-12-29 19:13 ucity.gbc
+
+/sdcard/Jeux/Advance:
+total 48
+-rw-rw---- 1 u0_a170 media_rw 1024 2026-12-29 19:13 KoalaCodes.gba
+-rw-rw---- 1 u0_a170 media_rw  352 2026-12-29 19:13 Pokemon Version Rouge Feu.gba
+-rw-rw---- 1 u0_a170 media_rw 8825 2026-12-29 19:13 Pokemon Version Saphir.gba
+-rw-rw---- 1 u0_a170 media_rw 8824 2026-12-29 19:13 arm.gba
+
+Performing Streamed Install
+Success
+
+OK   entrée Rétro
+--------- beginning of main
+12-29 19:19:54.857  6244  6893 I KoalaRetro: ANALYSE 16 fichiers, 16 jeux, 2 dossiers, en ligne=false
+
+OK   jeux listés
+Performing Streamed Install
+Success
+
+DRIVE 8 fichiers, 8 jeux, 8 dossiers
+SORTIES 
+OK   drive : jeux trouvés
+OK   drive : réponse vide puis pleine
+OK   drive : autres dossiers ignorés
+OK   drive : aucun jeu téléchargé pour la liste
+OK   drive : titres
+APPLI FERMÉE, rouverte.           process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=1 (EXIT_SELF) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=67MB rss=188MB description=isolated not needed state=empty trace=null
+          process=com.koala.arcade reason=6 (ANR) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=114MB rss=272MB description=user request after error: Input dispatching timed out (ec0fc6a com.koala.arcade/com.koala.arcade.MainActivity (server) is not responding. Waited 5007ms for KeyEvent(deviceId=-1, eventTime=398133053653, source=KEYBOARD, displayId=-1, action=DOWN, flags=0x00000000, keyCode=SHIFT_LEFT(59), scanCode=0, metaState=0x00000041, repeatCount=0), policyFlags=0x6b000000) state=empty trace=/data/system/procexitstore/anr_2026-12-29-19-21-47-400.gz
+
+OK   drive-nes démarre
+OK   drive : jeu téléchargé
+OK   drive : deuxième partie sans télécharger
+/home/runner/work/koalarcade/koalarcade/android/essai/essai.py:130: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', b=True))).convert('RGB').crop((max(0, q[0]), q[1], min(w, q[2]), q[3])); d = list(i.getdata())
+/home/runner/work/koalarcade/koalarcade/android/essai/essai.py:130: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', b=True))).convert('RGB').crop((max(0, q[0]), q[1], min(w, q[2]), q[3])); d = list(i.getdata())
+/home/runner/work/koalarcade/koalarcade/android/essai/essai.py:130: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', b=True))).convert('RGB').crop((max(0, q[0]), q[1], min(w, q[2]), q[3])); d = list(i.getdata())
+IMAGES 0.77 0.0 0.78
+OK   pochettes : image du jeu de fan
+OK   pochettes : jeu sans pochette officielle
+OK   pochettes : la pochette officielle reste
+RELU 1 None
+ANALYSES 1 ['8', '9', '10']
+OK   drive : liste en mémoire d'abord (1)
+OK   drive : nouveaux jeux trouvés (1)
+RELU 2 None
+ANALYSES 2 ['10', '10', '11']
+OK   drive : liste en mémoire d'abord (2)
+OK   drive : nouveaux jeux trouvés (2)
+/home/runner/work/koalarcade/koalarcade/android/essai/essai.py:130: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', b=True))).convert('RGB').crop((max(0, q[0]), q[1], min(w, q[2]), q[3])); d = list(i.getdata())
+/home/runner/work/koalarcade/koalarcade/android/essai/essai.py:130: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', b=True))).convert('RGB').crop((max(0, q[0]), q[1], min(w, q[2]), q[3])); d = list(i.getdata())
+/home/runner/work/koalarcade/koalarcade/android/essai/essai.py:130: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', b=True))).convert('RGB').crop((max(0, q[0]), q[1], min(w, q[2]), q[3])); d = list(i.getdata())
+/home/runner/work/koalarcade/koalarcade/android/essai/essai.py:130: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', b=True))).convert('RGB').crop((max(0, q[0]), q[1], min(w, q[2]), q[3])); d = list(i.getdata())
+/home/runner/work/koalarcade/koalarcade/android/essai/essai.py:130: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', b=True))).convert('RGB').crop((max(0, q[0]), q[1], min(w, q[2]), q[3])); d = list(i.getdata())
+/home/runner/work/koalarcade/koalarcade/android/essai/essai.py:130: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', b=True))).convert('RGB').crop((max(0, q[0]), q[1], min(w, q[2]), q[3])); d = list(i.getdata())
+/home/runner/work/koalarcade/koalarcade/android/essai/essai.py:130: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', b=True))).convert('RGB').crop((max(0, q[0]), q[1], min(w, q[2]), q[3])); d = list(i.getdata())
+/home/runner/work/koalarcade/koalarcade/android/essai/essai.py:130: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', b=True))).convert('RGB').crop((max(0, q[0]), q[1], min(w, q[2]), q[3])); d = list(i.getdata())
+/home/runner/work/koalarcade/koalarcade/android/essai/essai.py:130: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', b=True))).convert('RGB').crop((max(0, q[0]), q[1], min(w, q[2]), q[3])); d = list(i.getdata())
+/home/runner/work/koalarcade/koalarcade/android/essai/essai.py:130: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', b=True))).convert('RGB').crop((max(0, q[0]), q[1], min(w, q[2]), q[3])); d = list(i.getdata())
+/home/runner/work/koalarcade/koalarcade/android/essai/essai.py:130: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', b=True))).convert('RGB').crop((max(0, q[0]), q[1], min(w, q[2]), q[3])); d = list(i.getdata())
+/home/runner/work/koalarcade/koalarcade/android/essai/essai.py:130: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', b=True))).convert('RGB').crop((max(0, q[0]), q[1], min(w, q[2]), q[3])); d = list(i.getdata())
+/home/runner/work/koalarcade/koalarcade/android/essai/essai.py:130: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  q = list(map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', nd).groups())); i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', b=True))).convert('RGB').crop((max(0, q[0]), q[1], min(w, q[2]), q[3])); d = list(i.getdata())
+SILENCIEUX 0.0 0.75 ['RELECTURE 2 à 58 s : 11 -> 11 jeux, 0 changés', 'SYNCHRO DEMANDEE essai.nuage', 'RELECTURE 1 à 28 s : 11 -> 11 jeux, 1 changés', 'RELECTURE 2 à 60 s : 11 -> 11 jeux, 0 changés']
+OK   drive : pochette seule, sans signal du service
+OK   drive : plus rien ne tourne ensuite
+
+OK   aucun plantage
+BILAN TOUT OK

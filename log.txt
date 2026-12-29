@@ -1,0 +1,9 @@
+--------- beginning of main
+12-29 19:30:02.437   910   910 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 19:30:02.452   910  1006 D EGL_emulation: app_time_stats: avg=2414.02ms min=2414.02ms max=2414.02ms count=1
+12-29 19:30:12.437   910   910 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+--------- beginning of kernel
+12-29 19:30:15.066     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-29 19:30:21.375     0     0 I logd    : logdr: UID=2000 GID=2000 PID=9810 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 19:30:21.389     0     0 I logd    : logdr: UID=2000 GID=2000 PID=9813 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 19:30:21.402     0     0 I logd    : logdr: UID=2000 GID=2000 PID=9816 n tail=0 logMask=10 pid=0 start=0ns deadline=0ns

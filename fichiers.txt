@@ -1,0 +1,49 @@
+/data/data/com.koala.arcade/files/retro:
+total 24
+drwx------ 3 u0_a192 u0_a192 4096 2026-12-29 19:22 .
+drwxrwx--x 3 u0_a192 u0_a192 4096 2026-12-29 19:22 ..
+drwx------ 2 u0_a192 u0_a192 4096 2026-12-29 19:22 saves
+
+/data/data/com.koala.arcade/files/retro/saves:
+total 16
+drwx------ 2 u0_a192 u0_a192 4096 2026-12-29 19:22 .
+drwx------ 3 u0_a192 u0_a192 4096 2026-12-29 19:22 ..
+
+/data/data/com.koala.arcade/no_backup/retro:
+total 56
+drwx------ 6 u0_a192 u0_a192 4096 2026-12-29 19:29 .
+drwxrwx--x 3 u0_a192 u0_a192 4096 2026-12-29 19:19 ..
+drwx------ 2 u0_a192 u0_a192 4096 2026-12-29 19:27 covers
+-rw------- 1 u0_a192 u0_a192 2747 2026-12-29 19:29 index.json
+drwx------ 2 u0_a192 u0_a192 4096 2026-12-29 19:22 roms
+drwx------ 2 u0_a192 u0_a192 4096 2026-12-29 19:23 states
+drwx------ 2 u0_a192 u0_a192 4096 2026-12-29 19:19 states3ds
+
+/data/data/com.koala.arcade/no_backup/retro/covers:
+total 168
+drwx------ 2 u0_a192 u0_a192  4096 2026-12-29 19:27 .
+drwx------ 6 u0_a192 u0_a192  4096 2026-12-29 19:29 ..
+-rw------- 1 u0_a192 u0_a192   734 2026-12-29 19:27 N0681459D-ae9b8832.webp
+-rw------- 1 u0_a192 u0_a192   798 2026-12-29 19:21 N2B225EB0-d121e298.webp
+-rw------- 1 u0_a192 u0_a192 28398 2026-12-29 19:21 N4F0EDB88-6e0f8f54.webp
+-rw------- 1 u0_a192 u0_a192 28208 2026-12-29 19:21 N5E37A847-def70e96.webp
+-rw------- 1 u0_a192 u0_a192 28398 2026-12-29 19:21 NC99BBD84-6e0f8f54.webp
+-rw------- 1 u0_a192 u0_a192 28398 2026-12-29 19:21 ND3D8EEF9-6e0f8f54.webp
+-rw------- 1 u0_a192 u0_a192   732 2026-12-29 19:21 ND8C45987-547b811b.webp
+
+/data/data/com.koala.arcade/no_backup/retro/roms:
+total 48
+drwx------ 2 u0_a192 u0_a192  4096 2026-12-29 19:22 .
+drwx------ 6 u0_a192 u0_a192  4096 2026-12-29 19:29 ..
+-rw------- 1 u0_a192 u0_a192 24592 2026-12-29 19:22 N2B225EB0.nes
+
+/data/data/com.koala.arcade/no_backup/retro/states:
+total 36
+drwx------ 2 u0_a192 u0_a192  4096 2026-12-29 19:23 .
+drwx------ 6 u0_a192 u0_a192  4096 2026-12-29 19:29 ..
+-rw------- 1 u0_a192 u0_a192 13758 2026-12-29 19:23 N2B225EB0.auto
+
+/data/data/com.koala.arcade/no_backup/retro/states3ds:
+total 16
+drwx------ 2 u0_a192 u0_a192 4096 2026-12-29 19:19 .
+drwx------ 6 u0_a192 u0_a192 4096 2026-12-29 19:29 ..
