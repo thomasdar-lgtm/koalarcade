@@ -34,7 +34,7 @@ public class Drive extends DocumentsProvider {
         Uri u = DocumentsContract.buildChildDocumentsUri("essai.nuage.documents", id);
         h.postDelayed(() -> { int s = serveur(); Integer a = connu.put(id, s); if (a == null || a != s) { Log.i("FauxDrive", "MAJ " + id + " " + s); getContext().getContentResolver().notifyChange(u, null); } }, ms);
     }
-    @Override public boolean refresh(Uri uri, Bundle args, CancellationSignal s) { String id = DocumentsContract.getDocumentId(uri); Log.i("FauxDrive", "FRAIS " + id); majDans(id, 1500); return true; }
+    @Override public boolean refresh(Uri uri, Bundle args, CancellationSignal s) { String id = DocumentsContract.getDocumentId(uri); Log.i("FauxDrive", "FRAIS " + id); majDans(id, 9000); return true; }
     Object[] ajout(String id) { for (Object[] a : AJOUTS) if (id.equals(a[1] + "/" + a[2])) return a; return null; }
     boolean dossier(String id) { Object[] a = ajout(id); if (a != null) return (Long) a[3] == 0; try { return getContext().getAssets().list(id).length > 0; } catch (IOException e) { return false; } }
     void ligne(MatrixCursor c, String id) {
@@ -51,7 +51,7 @@ public class Drive extends DocumentsProvider {
         Log.i("FauxDrive", "LISTE " + id + " pret=" + pret);
         if (pret) {
             Integer v = connu.get(id); if (v == null) { v = ajout(id) != null ? serveur() : 0; connu.put(id, v); }
-            if (serveur() == 1 && v != 1) majDans(id, 2500);
+            if (serveur() == 1 && v != 1) majDans(id, 9000);
             for (Object[] a : AJOUTS) if (a[1].equals(id) && (Integer) a[0] <= v) ligne(c, id + "/" + a[2]);
             if (ajout(id) == null) try { for (String n : getContext().getAssets().list(id)) ligne(c, id + "/" + n); } catch (IOException e) { throw new RuntimeException(e); }
             h.postDelayed(() -> prets.remove(id), 4000); // plus tard, le service rechargera
