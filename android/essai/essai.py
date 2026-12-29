@@ -34,7 +34,7 @@ def tape(m, attente=20):
         if a and 'responding' in x: sh(f'input tap {a[0]} {a[1]}'); time.sleep(2); continue
         p = trouve(m, x)
         if p: sh(f'input tap {p[0]} {p[1]}'); return p
-        if m in ('^Quitter$', '^Recommencer le jeu$') and trouve('^Reprendre$|^Réglages$|^Avance rapide', x): sh('input swipe 540 1500 540 500 300') # bas du menu
+        if m in ('^Quitter$', '^Recommencer le jeu$') and trouve('^Reprendre$|^Réglages$|^Avance rapide', x): (lambda c: sh(f'input swipe {c[0]} {c[1] + 250} {c[0]} {max(60, c[1] - 700)} 300'))(trouve('^Reprendre$|^Réglages$|^Avance rapide', x)) # bas du menu, debout ou couché
         time.sleep(1)
     print('INTROUVABLE', m); photo('introuvable'); open(f'{OUT}/ecran.xml', 'w').write(ecran()); return None
 def verif(nom, ok):
@@ -117,7 +117,7 @@ sh('input keyevent KEYCODE_BACK'); time.sleep(1); m1 = jeu(); time.sleep(3); ver
 tape('^Couleurs'); tape('^Couleurs'); tape('^Image'); sh('input keyevent KEYCODE_BACK'); time.sleep(2); photo('gb-vert-lcd'); verif('jeu vivant après réglages', actif())
 sh('wm size 1980x2800; wm density 320'); time.sleep(5); photo('tablette-portrait')
 sh('wm user-rotation lock 1'); time.sleep(4); photo('tablette-paysage'); verif('tablette pivotée', int.from_bytes(open(sorted(f'{OUT}/' + f for f in os.listdir(OUT) if f.endswith('.png'))[-1], 'rb').read()[16:20], 'big') > 2000); sh('input keyevent KEYCODE_BACK'); time.sleep(2); photo('tablette-menu'); sh('input keyevent KEYCODE_BACK')
-sh('wm user-rotation lock 0; wm size reset; wm density reset'); time.sleep(5); verif('tablette ok', actif())
+sh('wm user-rotation lock 0; wm size reset; wm density reset'); time.sleep(5); sh('wm user-rotation lock 0'); time.sleep(3); verif('tablette ok', actif())
 sh('input keyevent KEYCODE_BACK'); time.sleep(1); tape('^Quitter$'); time.sleep(3)
 
 # Game Boy Advance

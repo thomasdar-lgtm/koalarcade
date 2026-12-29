@@ -17,6 +17,8 @@ for m in morceaux[1:]:
 
         b = [x for x in morceaux if titre(x).startswith('# Les boutons')][0]
         gardes.append(b[:b.index('for _ in range(12)')]); gardes += [bloc, "sh('am force-stop com.koala.arcade'); sh('pm clear com.koala.arcade')\n"]
+if sys.argv[1] == 'gba': # Game Boy, Advance et codes de triche
+    gardes = [morceaux[0]] + [m for m in morceaux[1:] if re.match('# (Game Boy|Les boutons|Color, NES|Codes)', titre(m))]
 if sys.argv[1] == 'suite': # tout sauf ce qui n'a pas de lien avec l'enchaînement DS, Color, NES, Super Nintendo, synchro
     gardes = [morceaux[0]] + [m.split('DEBOUT = ')[0] if titre(m).startswith('# Nintendo 3DS') else m for m in morceaux[1:] if not re.match('# (Codes|Mega|Dossier)', titre(m))]
 if sys.argv[1] == 'gel': # lancements répétés d'un jeu PSP : où est le fil principal quand il se fige ?
