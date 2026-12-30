@@ -45,38 +45,28 @@ pose(p,ac*np.exp(-x/.62)*np.clip((1.55-x)/.6,0,1)**1.5,C+.16,.17)
 for i,(f,d) in enumerate(((1174.66,0),(1479.98,.07),(1760,.14))): pose(p,modes(.9,[(f,1,.22),(f*2.01,.2,.09)],.004),C+.24+d,.055)
 sauver('lancement',salle(p,.9,.20),.5)
 
-# ---- insertion : pose (0 s), frottement des contacts, enclenchement (0,22 s). Trois caractères.
-def frappe(d,l,dur,dose=.5):
-    # objet frappé : chaque mode est excité par un contact bref et granuleux plutôt que par un sinus pur
-    e=np.hanning(max(8,int(dur*SR)))*(1+dose*G.standard_normal(max(8,int(dur*SR)))); x=t(d)
-    r=sum(a*np.sin(2*np.pi*f*x+.2)*np.exp(-x/tau) for f,a,tau in l); y=fftconvolve(e,r)[:len(x)]*np.minimum(1,np.arange(len(x))[::-1]/(len(x)*.3)); return y/np.abs(y).max()
-def eparpille(l,n=.03): return [(f*(1+G.normal(0,n)),a,tau) for f,a,tau in l]
-PLAST=[(620,.7,.013),(1040,1,.010),(1530,.8,.008),(2280,.6,.006),(3350,.42,.004),(4700,.25,.003),(6900,.12,.002)]
-CAISSE=[(148,.8,.040),(232,1,.034),(347,.7,.026),(505,.5,.019),(760,.35,.013)]
-def contacts(d,n,f0,f1):
-    # les broches une à une contre les lamelles, serrées vers la fin
-    p=np.zeros(int((d+.05)*SR))
-    for i in range(n):
-        u=(i+.5)/n; a=d*u**.85+G.normal(0,.0008); f=f0+(f1-f0)*u
-        pose(p,frappe(.02,eparpille([(f,1,.0022),(f*1.62,.6,.0016),(f*2.4,.3,.001)],.05),.0004),max(0,a),(.35+.65*u)*G.uniform(.6,1))
-    fr=bp(bruit(d),1700,7500)*np.linspace(.35,1,int(d*SR))*np.minimum(1,np.arange(int(d*SR))[::-1]/300); pose(p,fr,0,.16); return p
+# ---- insertion : de vrais enregistrements (prises/, Kenney, CC0), ralentis pour prendre la taille d'une cartouche.
+# La cartouche touche la fente à 0 s et s'enclenche à 0,22 s. Aucun frottement ajouté.
+import subprocess
+def prise(n,v=1.):
+    x=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i','prises/'+n,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,'f4').astype(float)
+    i=np.arange(0,len(x)-1,v); y=np.interp(i,np.arange(len(x)),lp(x,min(20000,SR/2*.9/max(v,1)))); y=y/np.abs(y).max(); f=int(.03*SR); y[-f:]*=np.linspace(1,0,f); return y
+def tape(p,x,a,g,avant=None):
+    # le sommet du choc tombe exactement à l'instant voulu ; « avant » : ce qu'on garde de l'approche (s)
+    k=int(np.argmax(np.abs(x))); d=0 if avant is None else max(0,k-int(avant*SR)); y=x[d:].copy(); r=min(int(.002*SR),len(y)); y[:r]*=np.linspace(0,1,r); a=int(a*SR)-(k-d)
+    if a<0: y=y[-a:]; a=0
+    n=min(len(y),len(p)-a); p[a:a+n]+=g*y[:n]
+def sourd(x,f): return lp(x,f)
+MARGE=.06   # la piste commence 60 ms avant le contact, pour garder les attaques entières
 def insertion(v):
-    p=np.zeros(int(1.1*SR)); K=.22
-    pose(p,frappe(.10,eparpille(PLAST),.0007),0,.26); pose(p,frappe(.10,eparpille(PLAST),.0006),.011,.15); pose(p,frappe(.16,CAISSE,.002),0,.20)      # elle se pose, un bord puis l'autre
-    if v=='A':   # franche : cartouche pleine, siège net
-        pose(p,contacts(.12,14,2300,3000),.03,.38)
-        pose(p,frappe(.12,eparpille(PLAST),.0005),K,.62); pose(p,frappe(.25,CAISSE,.0022),K+.001,.85); pose(p,frappe(.4,[(58,.7,.075),(88,1,.060),(131,.6,.045)],.004),K+.002,.80)
-        pose(p,frappe(.08,eparpille([(1850,1,.007),(2900,.8,.005),(4300,.4,.003)]),.0004),K+.034,.34)
-    if v=='B':   # mécanique : ressort comprimé puis verrou
-        pose(p,contacts(.13,20,2700,3700),.03,.46)
-        x=t(.10); pose(p,np.sin(2*np.pi*(310*x+2300*x*x))*np.sin(np.pi*x/.10)**2*(1+.4*np.sin(2*np.pi*92*x)),K-.10,.07)
-        pose(p,frappe(.10,eparpille([(980,.8,.009),(1720,1,.008),(2650,.9,.006),(3900,.6,.004),(5600,.35,.0025)]),.0003),K,.75); pose(p,frappe(.22,CAISSE,.0018),K+.001,.62); pose(p,frappe(.3,[(96,1,.045),(143,.6,.035)],.003),K+.002,.50)
-        pose(p,frappe(.09,eparpille([(1400,.8,.008),(2450,1,.006),(3600,.6,.004)]),.0003),K+.058,.55); pose(p,frappe(.15,CAISSE,.0015),K+.059,.30)
-        z=t(.35); pose(p,sum(a*np.sin(2*np.pi*f*z)*np.exp(-z/.09) for f,a in((1210,.5),(1874,.35),(2510,.2)))*(1+.5*np.sin(2*np.pi*31*z)),K+.06,.030)
-    if v=='C':   # lourde : grosse machine, graves de cinéma
-        pose(p,contacts(.12,10,1500,2100),.03,.38)
-        pose(p,frappe(.14,eparpille([(f*.72,a,tau*1.4) for f,a,tau in PLAST]),.0009),K,.50); pose(p,frappe(.35,[(f*.72,a,tau*1.6) for f,a,tau in CAISSE],.003),K+.001,.80)
-        x=t(.7); pose(p,np.sin(2*np.pi*(46*x+3.4*(1-np.exp(-x/.035))))*np.exp(-x/.16)*np.minimum(1,x/.002),K,.95); pose(p,lp(bruit(.3),420)*np.exp(-t(.3)/.05),K,.45)
-        pose(p,frappe(.10,eparpille([(1150,1,.010),(1900,.7,.007),(2900,.3,.004)]),.0006),K+.045,.26)
-    return np.tanh(p*1.15)/1.15
-for v,m,cr in(('A',.07,.86),('B',.08,.80),('C',.20,.88)): sauver('clac'+v,salle(insertion(v),.35 if v!='C' else .8,m),cr)
+    p=np.zeros(int(1.2*SR)); z=MARGE; K=z+.22
+    if v=='A':   # une seule prise d'interrupteur : clic, puis clac, avec un peu de bois
+        x=prise('switch34.wav',1); e=np.abs(x); a=int(np.argmax(e)); b=a+int(.10*SR); b=b+int(np.argmax(e[b:])); r=(b-a)/SR/.22; y=prise('switch34.wav',r); a2=int(a/r); b2=int(b/r); m=b2-int(.025*SR)
+        g=np.interp(np.arange(len(y)),[0,m,b2-int(.004*SR),len(y)],[.32,.32,1/np.abs(y[m:]).max()*.8,1/np.abs(y[m:]).max()*.8]); y=y*g; d=int(z*SR)-a2; y=y[-d:] if d<0 else np.concatenate([np.zeros(d),y]); n=min(len(p),len(y)); p[:n]+=y[:n]; print('A : prise ralentie à %.2f'%r)
+        tape(p,sourd(prise('impactPlank_medium_000.mp3',.9),1400),K,.50,.004)
+    if v=='B':   # clac double, bien mécanique, plus grave
+        tape(p,prise('switch31.wav',.80),z,.20,.03); tape(p,prise('switch18.wav',.62),K,.80,.03); tape(p,sourd(prise('impactPlank_medium_000.mp3',.72),1100),K,.55,.004)
+    if v=='C':   # tout simple : un seul clac mat et lourd
+        tape(p,prise('switch16.wav',.55),K,.75,.02); tape(p,sourd(prise('impactPunch_medium_000.mp3',.8),700),K+.012,.60,.02); tape(p,sourd(prise('impactPlank_medium_000.mp3',.62),900),K,.45,.004)
+    q=np.arange(len(p))/SR-K-.06; return p*np.where(q>0,np.exp(-np.maximum(q,0)/.09),1)   # fin douce, sans souffle de fond
+for v in 'ABC': sauver('clac'+v,salle(insertion(v),.30,.06),.82)
