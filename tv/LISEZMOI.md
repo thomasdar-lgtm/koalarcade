@@ -1,0 +1,1 @@
+Accueil TV en 3D. Décor : `python3 piece.py rendu/led.png led 160 1` (et `cle`), converti en webp dans app/img. Code : `npx esbuild src.js --bundle --minify --target=chrome120 --loader:.webp=dataurl --outfile=app/app.js`.
