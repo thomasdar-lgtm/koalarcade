@@ -1225,6 +1225,14 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 .slTop span{color:#8a93b5;font-weight:700}
 .slTop i,.slTop em{font-style:normal}.slTop em{text-align:left}
 #slLv{flex:none;width:min(280px,80vw)}
+/* ---- flipper koala jungle ---- */
+#vFj{--g:var(--sun);background:#05060c}
+#vFj .main{position:relative;padding:4px;gap:0;justify-content:center;touch-action:none;overflow:hidden;background:radial-gradient(80% 50% at 50% 40%,#0d3b3a,#05060c)}
+#vFj canvas{display:block}
+#vFj .back{position:absolute;left:8px;top:14px;width:42px;height:42px;z-index:6}
+#vFj .ov{z-index:5}
+#vFj .ov p{font-size:14px;line-height:1.4;max-width:330px}#vFj .ov p b{font-size:26px;color:#fff}
+#fjTop{list-style:none;margin:6px 0 0;padding:0;width:min(270px,80vw);font-weight:800;font-size:14px}#fjTop li{display:flex;justify-content:space-between;padding:4px 10px;border-radius:9px}#fjTop li.new{background:#ffffff1f}#fjTop i{font-style:normal;color:var(--mut)}
 /* ---- en ligne ---- */
 .netst{width:min(94vw,430px);text-align:center;font-weight:700;font-size:13px;color:var(--mut);margin-top:-6px}
 .netst.on{color:var(--mint)}
@@ -1434,7 +1442,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
           <img class="art" src="img/crossy.webp" alt="" width="160" height="160">
           <b>Crossy Koala</b><span class="rec" id="hvCr"></span>
         </button>
-        <button class="tile" data-go="vKj" style="--g:var(--lime)">
+        <button class="tile" data-go="vFj" style="--g:var(--lime)">
           <img class="art" src="img/jump.webp" alt="" width="160" height="160">
           <b>Koala Jump</b><span class="rec" id="hvKj"></span>
         </button>
@@ -2304,8 +2312,17 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
   <div class="main" id="fpZone">
     <div class="snkWrap">
       <canvas id="fpCv"></canvas>
-      <div class="ov" id="fpOv"><h3 id="fpOt">Flipper</h3><p id="fpOp">Touche à gauche ou à droite pour les flippers. Garde le doigt à droite puis lâche pour lancer.<br><br>K-O-A : bonus ×2 à ×5 · 3 cibles : verrou · 2 verrous : multibille · orbite gauche : combos et jackpot</p><button class="btn" id="fpGo">Jouer</button></div>
+      <div class="ov" id="fpOv"><h3 id="fpOt">Flipper</h3><p id="fpOp">Touche à gauche ou à droite pour les flippers. Garde le doigt à droite puis lâche pour lancer.<br><br>K-O-A : bonus ×2 à ×5 · 3 cibles : verrou · 2 verrous : multibille · orbite gauche : combos et jackpot</p><button class="btn" data-go="vFj" style="--g:var(--sun)">Essayer la nouvelle table</button><button class="btn" id="fpGo">Jouer</button></div>
     </div>
+  </div>
+</section>
+
+<!-- FLIPPER KOALA JUNGLE (nouvelle table, code dans flipper.js) -->
+<section class="view" id="vFj">
+  <div class="main" id="fjZone">
+    <canvas id="fjCv"></canvas>
+    <button class="back" aria-label="Retour"><svg style="transform:rotate(180deg)"><use href="#arrow"/></svg></button>
+    <div class="ov" id="fjOv"><h3 id="fjT">Koala Jungle</h3><p id="fjP">Touche à gauche ou à droite pour les batteurs.<br>Garde le doigt à droite puis lâche pour lancer.<br><br>Frappe le crocodile jusqu’à ouvrir sa gueule, puis tire dedans. Suis les flèches qui clignotent : l’objectif du moment est écrit sous l’afficheur.</p><button class="btn" id="fjGo">Jouer</button><ol id="fjTop"></ol></div>
   </div>
 </section>
 
@@ -2539,7 +2556,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 <script src="croises.js"></script>
 <script>
 'use strict';
-const APP_VERSION='2.22.14';
+const APP_VERSION='2.23.0';
 document.getElementById('ver').textContent='Koalarcade v'+APP_VERSION;
 document.getElementById('mVer').textContent='Version installée : v'+APP_VERSION;
 
@@ -9600,5 +9617,6 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
+<script src="flipper.js"></script>
 </body>
 </html>
