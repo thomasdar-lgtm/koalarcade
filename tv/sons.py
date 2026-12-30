@@ -24,29 +24,6 @@ def toc(k):
 for i,k in enumerate((1,1.06,.95)): sauver('toc%d'%i,salle(toc(k),.25,.10),.30)
 # changement d'étagère : bois plus grave et souffle du néon qui change
 p=np.zeros(int(.6*SR)); pose(p,modes(.3,[(132,1,.05),(205,.6,.035),(330,.3,.02),(560,.15,.012)]),0); x=t(.55); v=sum(np.sin(2*np.pi*f*x)*a for f,a in((220,.5),(330,.35),(440,.2)))*np.sin(np.pi*np.minimum(1,x/.55))**2; pose(p,v,.02,.10); pose(p,bp(bruit(.5),500,2200)*np.hanning(int(.5*SR)),.0,.05); sauver('etage',salle(p,.5,.16),.34)
-# lancement : une seule piste, calée sur l'animation
-D=3.7; p=np.zeros(int(D*SR))
-pose(p,modes(.08,[(1500,.5,.006),(2600,.3,.004),(420,.4,.014)]),0,.30)                                   # l'interrupteur
-def souffle(d,f0,f1,g,a):
-    n=bruit(d); N=len(n); k=12; y=np.zeros(N); w=np.hanning(2*N//k+2)
-    for i in range(k):
-        c=int((i+.5)*N/k); f=f0*(f1/f0)**((i+.5)/k); s=max(0,c-len(w)//2); e=min(N,s+len(w)); y[s:e]+=bp(n[s:e],f*.7,min(f*1.4,20000))*w[:e-s]
-    pose(p,y*np.hanning(N)**.7,a,g)
-souffle(.55,1500,380,.16,.02)                                                                               # la pièce s'éteint, la boîte vient
-fr=bp(bruit(.42),1400,6200)*(np.hanning(int(.42*SR))**.6)*(1+.5*np.sin(2*np.pi*47*t(.42)))*.6; pose(p,fr,.50,.13); pose(p,modes(.05,[(1900,.5,.006),(3100,.3,.004)]),.92,.14)  # la cartouche glisse hors de la boîte
-souffle(.62,420,1300,.13,1.0)                                                                               # elle tourne
-x=t(.62); pose(p,np.sin(2*np.pi*(46+10*x)*x)*np.hanning(len(x))**.6,.92,.11); pose(p,modes(.25,[(74,1,.05),(118,.5,.035),(240,.2,.015)]),1.50,.20)        # la console monte et se cale
-C=1.96
-x=t(1.55); ac=np.zeros(len(x))                                                                              # le courant arrive : accord chaud qui s'ouvre
-for f,a in((73.42,.9),(146.83,.8),(220,.6),(329.63,.45),(369.99,.42),(587.33,.2)):
-    for dt in(-.0022,.0019): 
-        for h in range(1,7): ac+=a/h**1.7*np.sin(2*np.pi*f*(1+dt)*h*x+G.uniform(0,6))*np.minimum(1,x/(.05+.07*h))/2
-pose(p,ac*np.exp(-x/.62)*np.clip((1.55-x)/.6,0,1)**1.5,C+.16,.17)
-for i,(f,d) in enumerate(((1174.66,0),(1479.98,.07),(1760,.14))): pose(p,modes(.9,[(f,1,.22),(f*2.01,.2,.09)],.004),C+.24+d,.055)
-sauver('lancement',salle(p,.9,.20),.5)
-
-# ---- insertion : de vrais enregistrements (prises/, Kenney, CC0), ralentis pour prendre la taille d'une cartouche.
-# La cartouche touche la fente à 0 s et s'enclenche à 0,22 s. Aucun frottement ajouté.
 import subprocess
 def prise(n,v=1.):
     x=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i','prises/'+n,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,'f4').astype(float)
@@ -56,6 +33,30 @@ def tape(p,x,a,g,avant=None):
     k=int(np.argmax(np.abs(x))); d=0 if avant is None else max(0,k-int(avant*SR)); y=x[d:].copy(); r=min(int(.002*SR),len(y)); y[:r]*=np.linspace(0,1,r); a=int(a*SR)-(k-d)
     if a<0: y=y[-a:]; a=0
     n=min(len(y),len(p)-a); p[a:a+n]+=g*y[:n]
+NIV=0.14593   # niveau de l'accord, qui sert de repère
+# lancement : une seule piste, calée sur l'animation
+D=3.7; p=np.zeros(int(D*SR))
+tape(p,prise('switch7.wav',.85),.03,.16,.02)   # l'interrupteur
+def souffle(d,f0,f1,g,a):
+    n=bruit(d); N=len(n); k=12; y=np.zeros(N); w=np.hanning(2*N//k+2)
+    for i in range(k):
+        c=int((i+.5)*N/k); f=f0*(f1/f0)**((i+.5)/k); s=max(0,c-len(w)//2); e=min(N,s+len(w)); y[s:e]+=bp(n[s:e],f*.7,min(f*1.4,20000))*w[:e-s]
+    pose(p,y*np.hanning(N)**.7,a,g)
+souffle(.55,1500,380,.16,.02)                                                                               # la pièce s'éteint, la boîte vient
+pose(p,lp(prise('cards-pack-take-out-1.mp3',.80),9000),.47,.17)   # la cartouche glisse hors de sa boîte (vraie prise)
+souffle(.62,420,1300,.13,1.0)                                                                               # elle tourne
+x=t(.62); pose(p,np.sin(2*np.pi*(46+10*x)*x)*np.hanning(len(x))**.6,.92,.11); tape(p,lp(prise('impactSoft_heavy_000.mp3',.8),500),1.50,.18,.01)   # la console monte et se cale
+C=1.96
+x=t(1.55); ac=np.zeros(len(x))                                                                              # le courant arrive : accord chaud qui s'ouvre
+for f,a in((73.42,.9),(146.83,.8),(220,.6),(329.63,.45),(369.99,.42),(587.33,.2)):
+    for dt in(-.0022,.0019): 
+        for h in range(1,7): ac+=a/h**1.7*np.sin(2*np.pi*f*(1+dt)*h*x+G.uniform(0,6))*np.minimum(1,x/(.05+.07*h))/2
+pose(p,ac*np.exp(-x/.62)*np.clip((1.55-x)/.6,0,1)**1.5,C+.16,.17)
+for i,(f,d) in enumerate(((1174.66,0),(1479.98,.07),(1760,.14))): pose(p,modes(.9,[(f,1,.22),(f*2.01,.2,.09)],.004),C+.24+d,.055)
+y=salle(p,.9,.20); r=np.sqrt((y[int(2.3*SR):int(2.7*SR)]**2).mean()); sauver('lancement',y,min(.8,np.abs(y).max()*NIV/r))
+
+# ---- insertion : de vrais enregistrements (prises/, Kenney, CC0), ralentis pour prendre la taille d'une cartouche.
+# La cartouche touche la fente à 0 s et s'enclenche à 0,22 s. Aucun frottement ajouté.
 def sourd(x,f): return lp(x,f)
 MARGE=.06   # la piste commence 60 ms avant le contact, pour garder les attaques entières
 def insertion(v):
