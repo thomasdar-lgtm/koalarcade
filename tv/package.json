@@ -10,7 +10,11 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@noble/ciphers": "^2.5.0",
+    "@noble/hashes": "^2.5.1",
     "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "firebase": "^13.5.1",
     "three": "^0.188.0"
   }
 }
