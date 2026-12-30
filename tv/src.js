@@ -6,9 +6,7 @@ import S0 from './app/toc0.mp3';
 import S1 from './app/toc1.mp3';
 import S2 from './app/toc2.mp3';
 import SE from './app/etage.mp3';
-import KA from './app/clacA.mp3';
-import KB from './app/clacB.mp3';
-import KC from './app/clacC.mp3';
+import KA from './app/clac.mp3';
 import SL from './app/lancement.mp3';
 import LED from './app/img/led.webp';
 import CLE from './app/img/cle.webp';
@@ -152,10 +150,10 @@ function lancer(vide) {
   if (lan) return; const b = choisi(), j = b.j, img = b.im || couverture(j).image, tc = texCart(j, img), cart = new T.Mesh(geoCart(j.s), matBoite(tc, false, LL)), bo = new T.Mesh(geo(j.s), matBoite(b.m.material.uniforms.map.value, false, { ...LL, bas: { value: -1 }, k: { value: 1 } }));
   cart.frustumCulled = bo.frustumCulled = false; const z = .32, e = F / (D - z), px = (b.x + (rangs[y].cx || 0)) * e, py = 344 * 0 + (Y0 - 344) + (CY - .055 - b.h * .55) * e; // place de la boîte à l'écran au départ
   LL.ton.value.set(TON[j.s][0]); uC.ton.value.set(TON[j.s][0]); uC.corps.value.set(TON[j.s][1]).lerp(tmp.set(TON[j.s][2]), .25); LL.sx.value = 0; GL.clear(); GL.add(cart, bo);
-  lan = { t: 0, b, j, cart, bo, tc, x0: px / 250, y0: (482 - py) / 250, vide, hc: FC[j.s][1], sc: Math.min(1, b.w * 1.62 * .92 / (FC[j.s][0] + .04)) }; if (!vide) { $('haut').style.opacity = 0; jouerSon('lancement', .65); { const v = 'ABC'[essaiSon++ % 3]; try { localStorage.setItem('essaiSon', essaiSon % 3); } catch (e) { /* rien */ } jouerSon('clac' + v, 1, POSE - .06); $('version').textContent = 'Son ' + v; $('version').style.opacity = 1; noter('son ' + v); } noter('lancement ' + j.t); } besoin = 3;
+  lan = { t: 0, b, j, cart, bo, tc, x0: px / 250, y0: (482 - py) / 250, vide, hc: FC[j.s][1], sc: Math.min(1, b.w * 1.62 * .92 / (FC[j.s][0] + .04)) }; if (!vide) { $('haut').style.opacity = 0; jouerSon('lancement', .65); jouerSon('clac', 1, POSE - .06); noter('lancement ' + j.t); } besoin = 3;
 }
-const FIN = 3.12, IMPACT = 1.96, POSE = 1.74; let essaiSon = 0; try { essaiSon = +localStorage.getItem('essaiSon') || 0; } catch (e) { /* rien */ }
-function finLancer(annule) { const l = lan; if (!l) return; lan = null; l.tc.dispose(); GL.clear(); l.cart.material.dispose(); l.bo.material.dispose(); if (l.vide) return; if (annule || !partir(l.j)) { retourLum = 0; $('haut').style.opacity = 1; } $('version').style.opacity = 0; besoin = 3; }
+const FIN = 3.12, IMPACT = 1.96, POSE = 1.74;
+function finLancer(annule) { const l = lan; if (!l) return; lan = null; l.tc.dispose(); GL.clear(); l.cart.material.dispose(); l.bo.material.dispose(); if (l.vide) return; if (annule || !partir(l.j)) { retourLum = 0; $('haut').style.opacity = 1; } besoin = 3; }
 let retourLum = 1;
 function scene(l) {
   const t = l.t, h = l.b.h, a = sorti(pct(0, .5, t)), S0_ = 1.1 * (F / (D - .32)) / 250, S = S0_ + (1.62 - S0_) * a, chute = Math.pow(pct(.98, 1.42, t), 2.2), noir = 1 - lisse(2.68, 3.07, t), sc0 = l.sc, cy = 1.72 - l.hc * sc0 - h * .81;
@@ -178,7 +176,7 @@ function scene(l) {
 const vif2 = new T.Color('#fff');
 /* ---- sons ---- */
 let ac = null; const sons = {}; let dernierToc = 0;
-function preparerSons() { try { ac = new AudioContext(); } catch (e) { return; } Object.entries({ toc0: S0, toc1: S1, toc2: S2, etage: SE, lancement: SL, clacA: KA, clacB: KB, clacC: KC }).forEach(([n, d]) => ac.decodeAudioData(d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength)).then(b => { sons[n] = b; }).catch(e => noter('son ' + n + ' ' + e.message))); }
+function preparerSons() { try { ac = new AudioContext(); } catch (e) { return; } Object.entries({ toc0: S0, toc1: S1, toc2: S2, etage: SE, lancement: SL, clac: KA }).forEach(([n, d]) => ac.decodeAudioData(d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength)).then(b => { sons[n] = b; }).catch(e => noter('son ' + n + ' ' + e.message))); }
 let voix = null;
 function jouerSon(n, vol, dans) { if (!ac || !sons[n]) return; if (ac.state !== 'running') ac.resume(); const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = sons[n]; if (n.startsWith('toc')) s.playbackRate.value = .97 + Math.random() * .06; g.gain.value = vol; s.connect(g).connect(ac.destination); g.gain.value = vol; s.start(ac.currentTime + (dans || 0)); if (n === 'lancement') voix = [g]; else if (dans) voix.push(g); }
 function toc() { const t = performance.now(); if (t - dernierToc < 60) return; dernierToc = t; jouerSon('toc' + Math.floor(Math.random() * 3), .55); }
@@ -215,7 +213,7 @@ function dessiner() {
   if (lan) { R.clearDepth(); R.render(GC, orth); R.render(GL, camL); R.render(GH, orth); }
 }
 let lent = 0, av = 0, mes = [], suite = false, niveau = 0; const lignes_ = [], idTv = 'acc' + Date.now().toString(36);
-function noter(t) { lignes_.push(new Date().toTimeString().slice(0, 8) + ' ' + t); clearTimeout(noter.t); noter.t = setTimeout(() => { try { const x = new XMLHttpRequest(); x.open('POST', 'https://koalatv-dae7b-default-rtdb.europe-west1.firebasedatabase.app/h/dbgkoalatv/' + idTv + '.json?x-http-method-override=PUT', true); x.setRequestHeader('Content-Type', 'text/plain'); x.send(JSON.stringify({ v: 'accueil-retro 1.6.0', ua: navigator.userAgent, at: Date.now(), l: lignes_.slice(-150) })); } catch (e) { /* hors ligne */ } }, 1500); }
+function noter(t) { lignes_.push(new Date().toTimeString().slice(0, 8) + ' ' + t); clearTimeout(noter.t); noter.t = setTimeout(() => { try { const x = new XMLHttpRequest(); x.open('POST', 'https://koalatv-dae7b-default-rtdb.europe-west1.firebasedatabase.app/h/dbgkoalatv/' + idTv + '.json?x-http-method-override=PUT', true); x.setRequestHeader('Content-Type', 'text/plain'); x.send(JSON.stringify({ v: 'accueil-retro 1.7.0', ua: navigator.userAgent, at: Date.now(), l: lignes_.slice(-150) })); } catch (e) { /* hors ligne */ } }, 1500); }
 window.onerror = (m, f, l) => noter('ERREUR ' + m + ' ' + l);
 let calc = 0, calcP = 0, chauffe = 40;
 function mesurer(ms) { // images trop lentes : on allège, d'abord les reflets, puis la finesse
