@@ -43,6 +43,10 @@ object Nuage {
 
     private fun memoire(c: Context) = File(c.noBackupFilesDir, "retro/synchro").apply { mkdirs() }
 
+    /** Nom de ce téléphone, montré sur les autres appareils. */
+    fun nom(c: Context) = (runCatching { Settings.Global.getString(c.contentResolver, Settings.Global.DEVICE_NAME) }.getOrNull()?.takeIf { it.isNotBlank() } ?: Build.MODEL).take(40)
+    fun acces(c: Context): Synchro.Acces? = lire(c)?.let { r -> Synchro.Acces(r.getString("id"), r.getString("cle").chunked(2).map { it.toInt(16).toByte() }.toByteArray()) }
+
     fun synchro(c: Context): Synchro? {
         val r = lire(c) ?: return null
         val cle = r.getString("cle").chunked(2).map { it.toInt(16).toByte() }.toByteArray()

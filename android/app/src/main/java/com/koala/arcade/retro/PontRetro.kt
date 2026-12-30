@@ -139,6 +139,22 @@ class PontRetro(private val activite: Activity, private val web: WebView) {
     @JavascriptInterface fun synchroMaintenant() { if (Nuage.actif(activite) && !Nuage.enCours) envois.execute { synchroniser() } }
     private fun synchroniser() { var n = 0; Nuage.tout(activite, true) { k, t -> ludo.noter(k, t); n++ }; if (n > 0) changer() }
 
+    // ---- Koalarcade Rétro sur la TV ----
+
+    @JavascriptInterface fun tele(): String = Tele.etat(activite, ludo.jeux).toString()
+    /** Vrai si le code a la bonne forme ; la suite arrive par retroTele. */
+    @JavascriptInterface
+    fun teleRelier(code: String): Boolean {
+        val c = Tele.lireCode(code) ?: return false
+        images.execute { val neuf = !Nuage.actif(activite); Tele.relier(activite, c, ludo); eveil(); if (neuf && Nuage.actif(activite)) envois.execute { synchroniser() } }
+        return true
+    }
+    @JavascriptInterface fun teleEnvoyer() = images.execute { Tele.envoyer(activite, ludo); eveil() }
+    @JavascriptInterface fun teleArreter() = images.execute { Tele.arreter(); eveil() }
+    @JavascriptInterface fun teleOublier() = images.execute { Tele.oublier(activite); eveil() }
+    /** L'écran reste allumé pendant l'envoi : en veille, Android couperait le Wi-Fi de l'appli. */
+    private fun eveil() = activite.runOnUiThread { val f = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON; if (Tele.actif) activite.window.addFlags(f) else activite.window.clearFlags(f) }
+
     private fun ouvrir(cle: String) {
         val j = ludo.jeu(cle) ?: return
         Nuage.enJeu = cle
@@ -159,11 +175,11 @@ class PontRetro(private val activite: Activity, private val web: WebView) {
         return true
     }
 
-    init { Nuage.change = { js("window.retroSynchro&&retroSynchro()") } }
+    init { Nuage.change = { js("window.retroSynchro&&retroSynchro()") }; Tele.change = { js("window.retroTele&&retroTele()"); eveil() } }
     /** Retour à l'appli : plus aucun jeu n'est ouvert. */
     fun retour() { Nuage.enJeu = null; changer() }
     fun changer() = js("window.retroChange&&retroChange()")
-    fun fermer() { analyse.shutdownNow(); images.shutdownNow(); Nuage.change = null }
+    fun fermer() { analyse.shutdownNow(); images.shutdownNow(); Nuage.change = null; Tele.change = null; Tele.arreter() }
     private fun js(code: String) { web.post { if (!activite.isDestroyed) web.evaluateJavascript(code, null) } }
 
     companion object {

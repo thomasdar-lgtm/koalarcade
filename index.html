@@ -1236,7 +1236,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 #rtFeu b{font-weight:900;font-size:21px;line-height:1.2}#rtFeu p{white-space:pre-line;line-height:1.45;color:#d5dcf7}#rtFeu small{color:#b4c0ee;font-weight:700;min-height:1.2em;font-size:14px}#rtFeu small.ko{color:#ffb0a6}
 #rtFeu output,#rtFeu input{font-family:inherit;font-weight:900;font-size:clamp(19px,6.200vw,27px);line-height:1.2;letter-spacing:.06em;font-variant-numeric:lining-nums tabular-nums;text-align:center;color:#fff6dd;background:#070d2b;border:1.500px solid #3a4f9c;border-radius:14px;padding:14px 6px;width:100%;box-shadow:0 3px 8px #0009 inset;user-select:all;-webkit-user-select:all}#rtFeu output[hidden],#rtFeu input[hidden]{display:none}#rtFeu input{text-transform:uppercase}#rtFeu input::placeholder{color:#6175b8}
 #rtFeuB{display:flex;flex-direction:column;gap:10px}#rtFeuB .btn{width:100%;font-size:17px;min-height:50px}#rtFeuB .btn span{display:block;font-size:13px;font-weight:700;opacity:.85;margin-top:2px}#rtFeuB .btn{box-shadow:0 4px 0 #8f7010}#rtFeuB .btn.bis{--g:#33458f;color:#fff;box-shadow:0 4px 0 #1a2661}
-#vRetro header{gap:8px}#rtNua{position:relative}#rtNua i{position:absolute;right:3px;bottom:3px;width:12px;height:12px;border-radius:50%;border:2px solid #14205a;background:#7d8bc4}#rtNua.ok i{background:#4fd47a}#rtNua.ko i{background:#ff9d3c}#rtNua.cours i{background:#7fb4ff;animation:rtPouls .8s ease-in-out infinite alternate}@keyframes rtPouls{to{opacity:.25}}
+#vRetro header{gap:8px}@media (max-width:430px){#vRetro header:has(#rtTele:not([hidden])) h1{font-size:0}}#rtTele{position:relative}#rtTele i{display:none;position:absolute;right:3px;bottom:3px;width:12px;height:12px;border-radius:50%;border:2px solid #14205a;background:#7fb4ff;animation:rtPouls 1.1s infinite}#rtTele.cours i{display:block}#rtNua{position:relative}#rtNua i{position:absolute;right:3px;bottom:3px;width:12px;height:12px;border-radius:50%;border:2px solid #14205a;background:#7d8bc4}#rtNua.ok i{background:#4fd47a}#rtNua.ko i{background:#ff9d3c}#rtNua.cours i{background:#7fb4ff;animation:rtPouls .8s ease-in-out infinite alternate}@keyframes rtPouls{to{opacity:.25}}
 #who{position:fixed;inset:0;z-index:70;background:#00071acc;display:flex;align-items:flex-end;justify-content:center;padding:16px}
 #who[hidden]{display:none}
 #who .sheet{width:min(460px,100%);background:var(--plate);border:1.5px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:8px;text-align:center;
@@ -1626,6 +1626,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 <section class="view" id="vRetro">
   <header><button class="back" id="rtBack" aria-label="Retour"><svg style="transform:rotate(180deg)"><use href="#arrow"/></svg></button><h1 id="rtTitre">Rétro</h1>
     <button class="menuBtn" id="rtLoupe" aria-label="Chercher un jeu" aria-expanded="false" hidden><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <button class="menuBtn" id="rtTele" aria-label="Envoyer à la TV" hidden><svg viewBox="0 0 24 24"><rect x="2.500" y="4.500" width="19" height="12.500" rx="2" fill="none" stroke="currentColor" stroke-width="2.400"/><path d="M8 21h8" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg><i></i></button>
     <button class="menuBtn" id="rtNua" aria-label="Sauvegardes partagées" hidden><svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.500a4 4 0 0 1-.5 8.500z" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linejoin="round"/></svg><i></i></button>
     <button class="menuBtn" id="rtRef" aria-label="Actualiser les jeux" hidden><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="menuBtn" id="rtDir" aria-label="Changer de dossier" hidden><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.500h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></button></header>
@@ -2538,7 +2539,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 <script src="croises.js"></script>
 <script>
 'use strict';
-const APP_VERSION='2.24.0';
+const APP_VERSION='2.24.1';
 document.getElementById('ver').textContent='Koalarcade v'+APP_VERSION;
 document.getElementById('mVer').textContent='Version installée : v'+APP_VERSION;
 
@@ -9147,7 +9148,7 @@ setTimeout(()=>cloud.sync(false),1500);
 
 /* ---------- rétro : émulateurs, seulement dans l'appli Android (window.KoalaRetro) ---------- */
 (function(){
-  const APK_MIN='1.12.3',APK_URL='https://github.com/thomasdar-lgtm/koalarcade/releases/latest/download/Koalarcade.apk';
+  const APK_MIN='1.13.0',APK_URL='https://github.com/thomasdar-lgtm/koalarcade/releases/latest/download/Koalarcade.apk';
   const K=window.KoalaRetro||null;
   $('rtHome').hidden=!K&&!/Android/i.test(navigator.userAgent);
   const SYS={'3ds':'Nintendo 3DS',nds:'Nintendo DS',psp:'PSP',gba:'Advance',gbc:'Color',gb:'Game Boy',snes:'Super Nintendo',nes:'NES',md:'Mega Drive',sms:'Master System'},LARG={'3ds':1.12,nds:1.12,psp:.8,nes:.86,snes:1.28,md:.86,sms:.86},calme=matchMedia('(prefers-reduced-motion: reduce)');
@@ -9194,7 +9195,7 @@ setTimeout(()=>cloud.sync(false),1500);
   function liste(){
     const js=etat.jeux,qq=norm(q).trim(),filtre=rayon||qq,out=$('rtRangs');
     const ok=js.filter(j=>(!rayon||j.s===rayon)&&(!qq||norm(j.t).includes(qq)));
-    $('rtTitre').textContent=rayon?SYS[rayon]:'Rétro';$('rtDir').hidden=!!rayon;if(K.synchro)$('rtNua').hidden=!!rayon;$('rtRef').hidden=!!rayon||etat.analyse;$('rtNone').hidden=ok.length>0;
+    $('rtTitre').textContent=rayon?SYS[rayon]:'Rétro';$('rtDir').hidden=!!rayon;if(K.synchro)$('rtNua').hidden=!!rayon;if(K.tele)$('rtTele').hidden=!!rayon||!js.length;$('rtRef').hidden=!!rayon||etat.analyse;$('rtNone').hidden=ok.length>0;
     const der=js.filter(j=>j.p>0).sort((a,b)=>b.p-a.p)[0];
     $('rtUne').hidden=!!filtre||!der;
     if(der&&!filtre){const u=der.k+'|'+der.n+'|'+der.t;if($('rtUneB').dataset.u!==u){$('rtUneB').dataset.u=u;$('rtUneB').replaceChildren(boite(der))}$('rtUneN').textContent=der.t;$('rtUneD').textContent=ilYA(der.p);$('rtUneGo').textContent=der.r?'Reprendre':'Jouer';$('rtUneGo').onclick=()=>lancer(der)}
@@ -9209,7 +9210,7 @@ setTimeout(()=>cloud.sync(false),1500);
     for(const r of out.children){const x=ou.get(r.dataset.s);if(x&&r.dataset.s)r.querySelector('.rtFile').scrollLeft=x}
   }
   function draw(){
-    ['rtInfo','rtMaj','rtScan','rtBar','rtUne','rtNone','rtLoupe','rtRef','rtDir','rtNua'].forEach(i=>$(i).hidden=true);$('rtTitre').textContent='Rétro';
+    ['rtInfo','rtMaj','rtScan','rtBar','rtUne','rtNone','rtLoupe','rtRef','rtDir','rtNua','rtTele'].forEach(i=>$(i).hidden=true);$('rtTitre').textContent='Rétro';
     if(!K){info('Dans l’appli Android','Les jeux rétro ont besoin de la dernière version de l’appli Android de Koalarcade. Installe-la par-dessus : tes records restent en place.','Télécharger l’appli',apk);return}
     etat=JSON.parse(K.etat());
     etat.jeux.forEach(j=>{if(pochettes.has(j.k)&&pochettes.get(j.k)!==j.n){arts.delete(j.k);asked.delete(j.k);teintes.delete(j.k)}pochettes.set(j.k,j.n)}); // pochette remplacée : on oublie l'ancienne
@@ -9242,12 +9243,32 @@ setTimeout(()=>cloud.sync(false),1500);
   }
   function saisie(){
     feuille('code','Saisis le code','Il est affiché sur ton autre appareil, dans Rétro, bouton nuage.',[['Relier cet appareil',()=>{if(K.synchroRejoindre($('rtFeuI').value)){$('rtFeuE').className='';$('rtFeuE').textContent='Liaison en cours…';$('rtFeuI').blur();vueFeu='etat'}else{$('rtFeuE').className='ko';$('rtFeuE').textContent='Ce code contient une erreur, vérifie-le.'}}],['Annuler',reglage,1]]);
-    const i=$('rtFeuI');i.hidden=false;i.value='';i.focus();
+    const i=$('rtFeuI');i.hidden=false;i.value='';i.placeholder='XXXX-XXXX-XXXX';i.setAttribute('aria-label','Code de synchronisation');i.focus();
   }
-  $('rtFeuI').addEventListener('input',e=>{const i=e.target;if(i.selectionStart<i.value.length)return;i.value=i.value.toUpperCase().replace(/[^0-9A-Z]/g,'').slice(0,12).replace(/(.{4})(?=.)/g,'$1-')});
+  $('rtFeuI').addEventListener('input',e=>{const i=e.target;if(i.selectionStart<i.value.length)return;i.value=i.value.toUpperCase().replace(/[^0-9A-Z]/g,'').slice(0,vueFeu==='teleCode'?8:12).replace(/(.{4})(?=.)/g,'$1-')});
   $('rtNua').addEventListener('click',()=>{sfx.play('tick');reglage()});
   feu.addEventListener('click',e=>{if(e.target===feu&&vueFeu!=='conflit')fermerFeu()});
   window.retroSynchro=()=>{if(current==='vRetro'){nuage();}};
+  // ---- Koalarcade Rétro sur la TV ----
+  function tele(){
+    if(!K||!K.tele)return;const t=JSON.parse(K.tele());$('rtTele').classList.toggle('cours',!!t.actif&&!t.bilan);
+    if(feu.hidden||!vueFeu.startsWith('tele')||vueFeu==='teleCode')return;const e=$('rtFeuE'),jx=n=>n+(n>1?' jeux':' jeu');
+    if(vueFeu==='teleLien'&&!t.actif&&!t.erreur)return; // le téléphone prépare l'envoi
+    if(t.erreur&&!t.actif){if(t.reliee)teleMenu();else teleCode();e.className='ko';e.textContent=t.erreur;return}
+    if(t.bilan){const b=t.bilan,p=b.plein?'La mémoire de la TV est pleine : certains jeux n’ont pas pu y aller. Retire des jeux depuis la TV, puis recommence.':b.echecs?jx(b.echecs)+(b.echecs>1?' ne sont pas passés':' n’est pas passé')+'. Recommence l’envoi, seuls ceux-là partiront.':'Tu peux poser le téléphone, la TV a tout ce qu’il lui faut.';
+      if(vueFeu!=='teleFin')feuille('teleFin',b.neufs?jx(b.neufs)+(b.neufs>1?' envoyés':' envoyé')+' à la TV':b.echecs||b.plein?'Envoi incomplet':'La TV est déjà à jour',p,[['Fermer',()=>{K.teleArreter();fermerFeu()}]]);return}
+    if(t.actif){if(vueFeu!=='teleCours')feuille('teleCours','Envoi à la TV','Garde Koalarcade ouvert et l’écran allumé jusqu’à la fin.',[['Arrêter',()=>{K.teleArreter();fermerFeu()},1]]);
+      e.className='';e.textContent=t.total?t.faits+' sur '+t.total+(t.titre?' : '+t.titre:''):t.vue?'La TV prépare la liste…':t.attente>25000?'La TV ne répond pas encore. Ouvre Koalarcade Rétro dessus, sur le même Wi-Fi que le téléphone.':'En attente de la TV… Ouvre Koalarcade Rétro dessus.';return}
+  }
+  const teleLance=f=>{f();vueFeu='teleLien';$('rtFeuE').className='';$('rtFeuE').textContent='Connexion…'};
+  function teleMenu(){const t=JSON.parse(K.tele());feuille('teleMenu','Envoyer à la TV',(t.nb>1?'Tes '+t.nb+' jeux compatibles':'Ton jeu compatible')+' et les pochettes partent par le Wi-Fi. Seules les nouveautés sont copiées.\n\nOuvre Koalarcade Rétro sur la TV avant de commencer.',[['Envoyer mes jeux',()=>teleLance(()=>K.teleEnvoyer())],['Relier une autre TV',teleCode,1],['Fermer',fermerFeu,1]])}
+  function teleCode(){
+    feuille('teleCode','Relier la TV','Ouvre Koalarcade Rétro sur la TV et tape ici le code affiché.\n\nTes jeux partiront par le Wi-Fi, et tes parties seront partagées entre les deux.',[['Relier et envoyer',()=>{const v=$('rtFeuI').value;if(v.replace(/[^0-9A-Z]/gi,'').length!==8||!K.teleRelier(v)){$('rtFeuE').className='ko';$('rtFeuE').textContent='Ce code contient une erreur, vérifie-le.';return}$('rtFeuI').blur();teleLance(()=>{})}],['Annuler',fermerFeu,1]]);
+    const i=$('rtFeuI');i.hidden=false;i.value='';i.placeholder='XXXX-XXXX';i.setAttribute('aria-label','Code affiché sur la TV');i.focus();
+  }
+  window.retroTele=()=>{if(current==='vRetro')tele()};
+  setInterval(()=>{if(!feu.hidden&&vueFeu==='teleCours')tele()},3000);
+  $('rtTele').addEventListener('click',()=>{sfx.play('tick');const t=JSON.parse(K.tele());if(t.actif||t.bilan){vueFeu='tele';feu.hidden=false;tele()}else if(t.reliee)teleMenu();else teleCode()});
   window.retroConflit=o=>{fini();const j=etat.jeux.find(x=>x.k===o.k)||{t:'ce jeu'};
     feuille('conflit','Quelle partie garder ?','Tu as joué à « '+j.t+' » sur deux appareils sans qu’ils se synchronisent.',[['Celle de cet appareil',()=>{fermerFeu();K.trancher(o.k,true)},0,'Jouée '+quand(o.ici)],['Celle de l’autre appareil',()=>{fermerFeu();K.trancher(o.k,false)},0,(o.d?o.d+', ':'Jouée ')+quand(o.t)],['Plus tard',fermerFeu,1]])};
   window.retroChange=()=>{avance='';if(document.visibilityState==='visible'&&!depart)fini();if(current==='vRetro')draw()};

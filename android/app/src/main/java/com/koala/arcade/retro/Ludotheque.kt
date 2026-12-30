@@ -267,14 +267,21 @@ class Ludotheque(private val c: Context) {
         }
     }
 
+    /** Pochette en grand pour la TV, prise à la source quand elle est rangée avec les jeux. Null sinon. */
+    fun grande(cle: String): ByteArray? {
+        val nom = jeu(cle)?.pochette?.takeIf { it.startsWith(IMAGE) } ?: return null
+        val uri = DocumentsContract.buildDocumentUriUsingTree(dossier, nom.removePrefix(IMAGE).substringBeforeLast('|').substringBeforeLast('|'))
+        return c.contentResolver.openInputStream(uri)?.use { it.readBytes() }?.let { reduire(it, 640) }
+    }
+
     /** Image ramenée à la taille d'une boîte. */
-    private fun reduire(data: ByteArray): ByteArray? {
+    private fun reduire(data: ByteArray, large: Int = 300): ByteArray? {
         val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(data, 0, data.size, o)
         o.inJustDecodeBounds = false
-        o.inSampleSize = maxOf(1, Integer.highestOneBit(maxOf(1, o.outWidth / 300)))
+        o.inSampleSize = maxOf(1, Integer.highestOneBit(maxOf(1, o.outWidth / large)))
         val image = BitmapFactory.decodeByteArray(data, 0, data.size, o) ?: return null
-        val l = minOf(300, image.width)
+        val l = minOf(large, image.width)
         val petite = Bitmap.createScaledBitmap(image, l, maxOf(1, image.height * l / image.width), true)
         val sortie = java.io.ByteArrayOutputStream()
         @Suppress("DEPRECATION") petite.compress(Bitmap.CompressFormat.WEBP, 82, sortie)
