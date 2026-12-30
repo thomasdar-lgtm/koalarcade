@@ -6,6 +6,9 @@ import S0 from './app/toc0.mp3';
 import S1 from './app/toc1.mp3';
 import S2 from './app/toc2.mp3';
 import SE from './app/etage.mp3';
+import KA from './app/clacA.mp3';
+import KB from './app/clacB.mp3';
+import KC from './app/clacC.mp3';
 import SL from './app/lancement.mp3';
 import LED from './app/img/led.webp';
 import CLE from './app/img/cle.webp';
@@ -149,22 +152,22 @@ function lancer(vide) {
   if (lan) return; const b = choisi(), j = b.j, img = b.im || couverture(j).image, tc = texCart(j, img), cart = new T.Mesh(geoCart(j.s), matBoite(tc, false, LL)), bo = new T.Mesh(geo(j.s), matBoite(b.m.material.uniforms.map.value, false, { ...LL, bas: { value: -1 }, k: { value: 1 } }));
   cart.frustumCulled = bo.frustumCulled = false; const z = .32, e = F / (D - z), px = (b.x + (rangs[y].cx || 0)) * e, py = 344 * 0 + (Y0 - 344) + (CY - .055 - b.h * .55) * e; // place de la boîte à l'écran au départ
   LL.ton.value.set(TON[j.s][0]); uC.ton.value.set(TON[j.s][0]); uC.corps.value.set(TON[j.s][1]).lerp(tmp.set(TON[j.s][2]), .25); LL.sx.value = 0; GL.clear(); GL.add(cart, bo);
-  lan = { t: 0, b, j, cart, bo, tc, x0: px / 250, y0: (482 - py) / 250, vide, hc: FC[j.s][1], sc: Math.min(1, b.w * 1.62 * .92 / (FC[j.s][0] + .04)) }; if (!vide) { $('haut').style.opacity = 0; jouerSon('lancement', 1); noter('lancement ' + j.t); } besoin = 3;
+  lan = { t: 0, b, j, cart, bo, tc, x0: px / 250, y0: (482 - py) / 250, vide, hc: FC[j.s][1], sc: Math.min(1, b.w * 1.62 * .92 / (FC[j.s][0] + .04)) }; if (!vide) { $('haut').style.opacity = 0; jouerSon('lancement', .65); { const v = 'ABC'[essaiSon++ % 3]; try { localStorage.setItem('essaiSon', essaiSon % 3); } catch (e) { /* rien */ } jouerSon('clac' + v, 1, POSE); $('version').textContent = 'Son ' + v; $('version').style.opacity = 1; noter('son ' + v); } noter('lancement ' + j.t); } besoin = 3;
 }
-const FIN = 2.95, IMPACT = 1.8;
-function finLancer(annule) { const l = lan; if (!l) return; lan = null; l.tc.dispose(); GL.clear(); l.cart.material.dispose(); l.bo.material.dispose(); if (l.vide) return; if (annule || !partir(l.j)) { retourLum = 0; $('haut').style.opacity = 1; } besoin = 3; }
+const FIN = 3.12, IMPACT = 1.96, POSE = 1.74; let essaiSon = 0; try { essaiSon = +localStorage.getItem('essaiSon') || 0; } catch (e) { /* rien */ }
+function finLancer(annule) { const l = lan; if (!l) return; lan = null; l.tc.dispose(); GL.clear(); l.cart.material.dispose(); l.bo.material.dispose(); if (l.vide) return; if (annule || !partir(l.j)) { retourLum = 0; $('haut').style.opacity = 1; } $('version').style.opacity = 0; besoin = 3; }
 let retourLum = 1;
 function scene(l) {
-  const t = l.t, h = l.b.h, a = sorti(pct(0, .5, t)), S0_ = 1.1 * (F / (D - .32)) / 250, S = S0_ + (1.62 - S0_) * a, chute = Math.pow(pct(.98, 1.42, t), 2.2), noir = 1 - lisse(2.5, 2.9, t), sc0 = l.sc, cy = 1.72 - l.hc * sc0 - h * .81;
+  const t = l.t, h = l.b.h, a = sorti(pct(0, .5, t)), S0_ = 1.1 * (F / (D - .32)) / 250, S = S0_ + (1.62 - S0_) * a, chute = Math.pow(pct(.98, 1.42, t), 2.2), noir = 1 - lisse(2.68, 3.07, t), sc0 = l.sc, cy = 1.72 - l.hc * sc0 - h * .81;
   l.bo.visible = t < 1.42; l.bo.scale.setScalar(S); l.bo.position.set(l.x0 * (1 - a), (l.y0 - h * .55 * S0_) * (1 - a) + (cy - h * .5 * S) * a - chute * 5.2, .1 * a); l.bo.rotation.set(chute * .35, Math.sin(a * Math.PI) * -.32, 0); l.bo.material.uniforms.k.value = (1 - chute * .7) * noir; l.bo.material.uniforms.av.value = Math.sin(a * Math.PI);
   // cartouche : cachée dans la boîte, elle monte, avance en tournant, puis plonge
-  const m = lisse(.5, .98, t), v = lisse(.98, 1.58, t), p = pct(1.62, IMPACT, t), en = Math.pow(p, 2.4), reb = t > IMPACT ? Math.exp(-(t - IMPACT) * 16) * Math.sin((t - IMPACT) * 60) * .02 : 0, c = l.hc;
+  const m = lisse(.5, .98, t), v = lisse(.98, 1.58, t), en = .56 * Math.pow(pct(1.6, POSE, t), 2) + .1 * pct(POSE + .02, 1.88, t) + .34 * Math.pow(pct(1.88, IMPACT, t), 1.7), reb = t > IMPACT ? Math.exp(-(t - IMPACT) * 16) * Math.sin((t - IMPACT) * 60) * .02 : 0, c = l.hc;
   const sc = sc0 + (1 - sc0) * v, c0 = c * sc0, yb = cy + (h * S - c0) * .5 - .1, yh = cy + h * S * .5 + c0 * .5 + .02, yv = .28, yf = -1.1 - .5 + c * .5 - .1; const y1 = yb + (yh - yb) * m; l.cart.visible = t > .45; l.cart.scale.setScalar(sc);
   l.cart.position.set(0, (y1 + (yv - y1) * v) + (yf - yv) * en + reb, .1 * a * (1 - v) + Math.sin(v * Math.PI) * .75); l.cart.rotation.set(Math.sin(v * Math.PI) * .12, v * Math.PI * 2, 0); l.cart.material.uniforms.av.value = Math.sin(v * Math.PI); l.cart.material.uniforms.k.value = noir;
   LL.k.value = noir; LL.f.value = noir;
   const monte = sorti(pct(.9, 1.5, t)), choc = t > IMPACT ? Math.exp(-(t - IMPACT) * 15) * Math.cos((t - IMPACT) * 55) * 9 : 0, oy = (1 - monte) * 440 + choc;
   coque.position.set(960, 660 + 210 + oy, 0); uC.k.value = noir * lisse(.9, 1.4, t); LL.bas.value = (1080 - 784 - oy) * (niveau > 1 ? .75 : 1);
-  const al = t < IMPACT + .06 ? 0 : t < IMPACT + .11 ? .7 : t < IMPACT + .15 ? .15 : Math.min(1, .55 + (t - IMPACT - .15) * 1.6), ec = Math.exp(-Math.max(0, t - IMPACT - .06) * 5) * (t > IMPACT + .06 ? 1 : 0), ouv = lisse(2.05, 2.85, t);
+  const al = t < IMPACT + .06 ? 0 : t < IMPACT + .11 ? .7 : t < IMPACT + .15 ? .15 : Math.min(1, .55 + (t - IMPACT - .15) * 1.6), ec = Math.exp(-Math.max(0, t - IMPACT - .06) * 5) * (t > IMPACT + .06 ? 1 : 0), ouv = lisse(2.22, 3.02, t);
   uC.feu.value = al * noir; LL.feu.value = al * 1.1 * noir; const T0 = tmp.set(TON[l.j.s][0]);
   hFente.position.set(960, 752 + oy, 0); hFente.scale.set(1150 + ouv * 1500, 420 + ouv * 1500, 1); hFente.material.color.copy(T0).multiplyScalar((.36 * al + .42 * ec) * noir);
   hLarge.position.set(960, 700, 0); hLarge.scale.set(2600 + ouv * 1400, 1700 + ouv * 1600, 1); hLarge.material.color.copy(T0).multiplyScalar((.26 * al + .3 * ec + .5 * ouv) * noir);
@@ -175,9 +178,9 @@ function scene(l) {
 const vif2 = new T.Color('#fff');
 /* ---- sons ---- */
 let ac = null; const sons = {}; let dernierToc = 0;
-function preparerSons() { try { ac = new AudioContext(); } catch (e) { return; } Object.entries({ toc0: S0, toc1: S1, toc2: S2, etage: SE, lancement: SL }).forEach(([n, d]) => ac.decodeAudioData(d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength)).then(b => { sons[n] = b; }).catch(e => noter('son ' + n + ' ' + e.message))); }
+function preparerSons() { try { ac = new AudioContext(); } catch (e) { return; } Object.entries({ toc0: S0, toc1: S1, toc2: S2, etage: SE, lancement: SL, clacA: KA, clacB: KB, clacC: KC }).forEach(([n, d]) => ac.decodeAudioData(d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength)).then(b => { sons[n] = b; }).catch(e => noter('son ' + n + ' ' + e.message))); }
 let voix = null;
-function jouerSon(n, vol) { if (!ac || !sons[n]) return; if (ac.state !== 'running') ac.resume(); const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = sons[n]; if (n.startsWith('toc')) s.playbackRate.value = .97 + Math.random() * .06; g.gain.value = vol; s.connect(g).connect(ac.destination); s.start(); if (n === 'lancement') voix = g; }
+function jouerSon(n, vol, dans) { if (!ac || !sons[n]) return; if (ac.state !== 'running') ac.resume(); const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = sons[n]; if (n.startsWith('toc')) s.playbackRate.value = .97 + Math.random() * .06; g.gain.value = vol; s.connect(g).connect(ac.destination); g.gain.value = vol; s.start(ac.currentTime + (dans || 0)); if (n === 'lancement') voix = [g]; else if (dans) voix.push(g); }
 function toc() { const t = performance.now(); if (t - dernierToc < 60) return; dernierToc = t; jouerSon('toc' + Math.floor(Math.random() * 3), .55); }
 /* ---- étagères ---- */
 let rangs = [], y = 0, defile = 0, manette = false;
@@ -212,7 +215,7 @@ function dessiner() {
   if (lan) { R.clearDepth(); R.render(GC, orth); R.render(GL, camL); R.render(GH, orth); }
 }
 let lent = 0, av = 0, mes = [], suite = false, niveau = 0; const lignes_ = [], idTv = 'acc' + Date.now().toString(36);
-function noter(t) { lignes_.push(new Date().toTimeString().slice(0, 8) + ' ' + t); clearTimeout(noter.t); noter.t = setTimeout(() => { try { const x = new XMLHttpRequest(); x.open('POST', 'https://koalatv-dae7b-default-rtdb.europe-west1.firebasedatabase.app/h/dbgkoalatv/' + idTv + '.json?x-http-method-override=PUT', true); x.setRequestHeader('Content-Type', 'text/plain'); x.send(JSON.stringify({ v: 'accueil-retro 1.3.0', ua: navigator.userAgent, at: Date.now(), l: lignes_.slice(-150) })); } catch (e) { /* hors ligne */ } }, 1500); }
+function noter(t) { lignes_.push(new Date().toTimeString().slice(0, 8) + ' ' + t); clearTimeout(noter.t); noter.t = setTimeout(() => { try { const x = new XMLHttpRequest(); x.open('POST', 'https://koalatv-dae7b-default-rtdb.europe-west1.firebasedatabase.app/h/dbgkoalatv/' + idTv + '.json?x-http-method-override=PUT', true); x.setRequestHeader('Content-Type', 'text/plain'); x.send(JSON.stringify({ v: 'accueil-retro 1.4.0', ua: navigator.userAgent, at: Date.now(), l: lignes_.slice(-150) })); } catch (e) { /* hors ligne */ } }, 1500); }
 window.onerror = (m, f, l) => noter('ERREUR ' + m + ' ' + l);
 let calc = 0, calcP = 0, chauffe = 40;
 function mesurer(ms) { // images trop lentes : on allège, d'abord les reflets, puis la finesse
@@ -220,7 +223,7 @@ function mesurer(ms) { // images trop lentes : on allège, d'abord les reflets, 
 }
 function tour(t) { requestAnimationFrame(tour); manettes(); const b = t - av, dt = Math.min(.05, b / 1000 || .016); av = t; if (lan) { lan.t += dt; besoin = 2; if (lan.t > FIN) finLancer(); } else if (retourLum < 1) { retourLum = Math.min(1, retourLum + dt * 2.2); besoin = 2; } if (avancer(dt)) besoin = 2; if (besoin > 0) { besoin--; if (suite && b < 200) mesurer(b); suite = true; const c = performance.now(); dessiner(); const d = performance.now() - c; calc += d; if (d > calcP) calcP = d; } else suite = false; }
 let pav = null, rep = 0, der = {}; const DIR = { 12: 'h', 13: 'b', 14: 'g', 15: 'd' };
-function une(d, src) { const t = performance.now(), x = der[d]; if (x && x.s !== src && t - x.t < 250) return; der[d] = { t, s: src }; if (lan) { if (d === 'retour' && lan.t < 1.7) { if (voix) voix.gain.setTargetAtTime(0, ac.currentTime, .05); finLancer(true); } return; } if (d === 'retour') { location.href = '../index.html'; return; } if (d === 'ok') { lancer(); return; } manette = src === 'm'; aller(d); texte(); }
+function une(d, src) { const t = performance.now(), x = der[d]; if (x && x.s !== src && t - x.t < 250) return; der[d] = { t, s: src }; if (lan) { if (d === 'retour' && lan.t < 1.7) { if (voix) voix.forEach(g => g.gain.setTargetAtTime(0, ac.currentTime, .03)); finLancer(true); } return; } if (d === 'retour') { location.href = '../index.html'; return; } if (d === 'ok') { lancer(); return; } manette = src === 'm'; aller(d); texte(); }
 function manettes() {
   let l = []; try { l = [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(p => p && p.connected); } catch (e) { /* rien */ }
   if (manettes.n !== l.length) { manettes.n = l.length; $('iPad').classList.toggle('ok', l.length > 0); } let d = ''; for (const p of l) { for (const k in DIR) if (p.buttons[k] && p.buttons[k].pressed) d = DIR[k]; const [a, b] = p.axes; if (a < -.6) d = 'g'; if (a > .6) d = 'd'; if (b < -.6) d = 'h'; if (b > .6) d = 'b'; if (p.buttons[1] && p.buttons[1].pressed) d = 'retour'; if (p.buttons[0] && p.buttons[0].pressed) d = 'ok'; }
