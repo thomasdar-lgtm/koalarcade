@@ -2539,7 +2539,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 <script src="croises.js"></script>
 <script>
 'use strict';
-const APP_VERSION='2.22.13';
+const APP_VERSION='2.22.14';
 document.getElementById('ver').textContent='Koalarcade v'+APP_VERSION;
 document.getElementById('mVer').textContent='Version installée : v'+APP_VERSION;
 
@@ -4544,6 +4544,7 @@ refreshHome();
     const out=src.slice(0,n);seen=seen.concat(out).slice(-Math.floor(QUIZ.length*.7));store.set('qzSeen',seen);return out;
   }
   function start(m){mode=m;const n=m==='duo'?ROUND*2:ROUND;qs=pick(n);qi=0;pts=[0,0];good=[0,0];show('qzPlay');sfx.play('start');ask()}
+  const who=()=>mode==='duo'?qi%2:0;
   function ask(){
     locked=false;const q=QUIZ[qs[qi]],ans=q.slice(2).map((t,k)=>({t,ok:k===0}));
     for(let i=ans.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ans[i],ans[j]]=[ans[j],ans[i]]}
