@@ -2551,7 +2551,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 <script src="croises.js"></script>
 <script>
 'use strict';
-const APP_VERSION='2.22.9';
+const APP_VERSION='2.22.10';
 document.getElementById('ver').textContent='Koalarcade v'+APP_VERSION;
 document.getElementById('mVer').textContent='Version installée : v'+APP_VERSION;
 
@@ -9629,7 +9629,7 @@ setTimeout(()=>cloud.sync(false),1500);
   leaveHooks.vRetro=()=>{rayon=null;fini();fermerFeu()};
   window.addEventListener('resize',()=>{if(current==='vRetro'&&etat&&(rayon||q))liste()});
   let ouvert=false;
-  enterHooks.vRetro=()=>{draw();if(K&&K.synchroMaintenant)K.synchroMaintenant();if(K&&etat&&etat.dossier&&!ouvert){ouvert=true;K.actualiser()}}; // relit le dossier à la première ouverture
+  enterHooks.vRetro=()=>{draw();if(K&&K.synchroMaintenant)K.synchroMaintenant();if(K&&etat&&etat.dossier&&!ouvert){ouvert=true;let vu=null;try{vu=localStorage.getItem('rtVerif')}catch(e){}if(!etat.jeux.length||vu!==K.version()){try{localStorage.setItem('rtVerif',K.version())}catch(e){}K.actualiser()}}}; // vérification à la main, sauf sans aucun jeu connu ou une fois après une mise à jour de l'APK
 })();
 
 /* ---------- service worker ---------- */
