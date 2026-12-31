@@ -57,7 +57,8 @@ class Guichet(private val jeton: String, private val source: Source, adresse: In
                 // Compressé à la volée, sans taille annoncée : la fin du fichier gzip prouve que tout est passé.
                 var commence = false
                 val z by lazy { commence = true; tete("200 OK", "application/octet-stream", null); GZIPOutputStream(o, 1 shl 16) }
-                val ok = source.jeu(cle, object : OutputStream() { override fun write(b: Int) = z.write(b); override fun write(b: ByteArray, d: Int, l: Int) = z.write(b, d, l) })
+                // Rien n'est encore parti : la TV peut savoir pourquoi, et le noter.
+                val ok = try { source.jeu(cle, object : OutputStream() { override fun write(b: Int) = z.write(b); override fun write(b: ByteArray, d: Int, l: Int) = z.write(b, d, l) }) } catch (e: Exception) { if (commence) throw e; return rend("500 Non", "text/plain; charset=utf-8", "${e.javaClass.simpleName} ${e.message.orEmpty()}".take(200).toByteArray()) }
                 if (commence) { if (ok) z.finish(); o.flush() } else rend("404 Non", "text/plain", ByteArray(0))
             }
             else -> rend("404 Non", "text/plain", ByteArray(0))
