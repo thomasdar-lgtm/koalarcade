@@ -18,10 +18,17 @@ import * as DEPOT from './roms.js';
 import * as TC from './touches.js';
 import * as RX from './recevoir.js';
 import * as G from './jeu.js';
+import { rendus, portable } from './image.js';
+import { adoucir } from './son.js';
+import * as C from './codes.js';
 const SYS = { gba: 'Game Boy Advance', gbc: 'Game Boy Color', gb: 'Game Boy', nes: 'NES', snes: 'Super Nintendo', md: 'Mega Drive', sms: 'Master System' };
 // néon de l'étagère, couleurs de la boîte sans pochette
 const TON = { gba: ['#7a4dff', '#8a63ff', '#2c1470', '#fff'], gbc: ['#12d6c4', '#1fbfb2', '#033b38', '#eafffc'], gb: ['#ffab1f', '#ffc23d', '#8a4a00', '#2b1800'], nes: ['#ff2f42', '#e5384b', '#5c0612', '#fff3e6'], snes: ['#8f9dff', '#c9c6de', '#5d5988', '#1d1936'], md: ['#2f7dff', '#3a3d4c', '#08090d', '#fff'], sms: ['#ff5a3c', '#e8e6e2', '#a7a29b', '#1c1a18'] };
-const FORME = { nes: [.86, 1.22], md: [.86, 1.22], sms: [.86, 1.22], snes: [1.28, .92] }, EPAIS = .24, ECART = .3;
+const FORME = { nes: [.86, 1.22], md: [.86, 1.22], sms: [.86, 1.22], snes: [1.28, .92], d_p: [.76, 1.12], d_l: [1.26, .78], d_s: [1.72, .5] }, EPAIS = .24, ECART = .3;
+// lampe de la pièce : fraîche le matin, claire à midi, dorée le soir, tamisée la nuit
+const JOUR = { value: new T.Color(1, .74, .5) }, DOUCE = { value: new T.Color(1, .965, .91) }, HEURES = [[0, .78, .47, .28], [6, .8, .52, .36], [8.5, .98, .82, .66], [13, 1.06, .93, .8], [17, 1.05, .82, .58], [19.5, 1, .7, .43], [22, .86, .55, .33], [24, .78, .47, .28]];
+const AMB = { value: new T.Color(0, 0, 0) };
+function eclairer(h) { let i = 0; while (h > HEURES[i + 1][0]) i++; const a = HEURES[i], b = HEURES[i + 1], t = (h - a[0]) / (b[0] - a[0]), c = [1, 2, 3].map(k => a[k] + (b[k] - a[k]) * t); JOUR.value.setRGB(...c); const m = Math.max(...c); AMB.value.setRGB(...c.map(x => x * .05 * Math.pow(m, 6))); DOUCE.value.setRGB(...c.map((x, k) => ([1, .985, .95][k] * .55 + x / m * .45) * (.7 + .3 * m))); }
 const LARG = 1920, HAUTE = 1080, F = 3250, D = 13, CY = 3, PLAQUE = 500, Y0 = 196, TOURNE = .42;
 
 const R = new T.WebGLRenderer({ canvas: $('scene'), antialias: true, stencil: true, alpha: false, powerPreference: 'high-performance' });
@@ -34,29 +41,29 @@ function cadrer(y) { // chaque étagère est vue sous le même angle, puis posé
 /* ---- décor : deux éclairages rendus à l'avance, dosés ici ---- */
 const tl = new T.TextureLoader(), tex = u => { const t = tl.load(u, dem); t.colorSpace = T.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = T.LinearFilter; return t; };
 const orth = new T.OrthographicCamera(0, LARG, 0, HAUTE, -1, 1);
-const fond = new T.Scene(), uni = { led: { value: tex(LED) }, cle: { value: tex(CLE) }, ton: { value: new T.Color() }, a: { value: 1 }, b: { value: 1 }, px: { value: 960 }, amb: { value: .02 } };
+const fond = new T.Scene(), uni = { led: { value: tex(LED) }, cle: { value: tex(CLE) }, ton: { value: new T.Color() }, jour: JOUR, ja: AMB, a: { value: 1 }, b: { value: 1 }, px: { value: 960 }, amb: { value: .02 } };
 const pan = new T.Mesh(new T.PlaneGeometry(LARG, PLAQUE), new T.ShaderMaterial({ uniforms: uni, depthTest: false, depthWrite: false, side: T.DoubleSide, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `varying vec2 v;uniform sampler2D led,cle;uniform vec3 ton;uniform float a,b,px,amb;
+  fragmentShader: `varying vec2 v;uniform sampler2D led,cle;uniform vec3 ton,jour,ja;uniform float a,b,px,amb;
   float bruit(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
   void main(){vec2 u=vec2(v.x,1.-v.y);vec3 L=texture2D(led,u).rgb,C=texture2D(cle,u).rgb;
   vec2 q=vec2((v.x*1920.-px)/360.,(v.y*500.-330.)/260.);float s=exp(-dot(q,q)*1.15);
   float bord=smoothstep(0.,.16,v.x)*smoothstep(1.,.84,v.x);
-  float g=dot(L,vec3(.25,.35,.4));L=mix(L,vec3(g*1.25),.62);vec3 c=L*ton*a*(.35+.65*bord)+C*(vec3(1.,.74,.5)*s*b+ton*amb*a);
+  float g=dot(L,vec3(.25,.35,.4));L=mix(L,vec3(g*1.25),.62);vec3 c=L*ton*a*(.35+.65*bord)+C*(jour*s*b*1.25+ton*amb*a+ja*a*(.5+.5*bord));
   c=mix(c,vec3(dot(c,vec3(.3,.6,.1))),-.08);c=max(c,0.);
   gl_FragColor=linearToOutputTexel(vec4(c,1.));gl_FragColor.rgb+=(bruit(gl_FragCoord.xy)-.5)/255.;}` }));
 pan.position.x = LARG / 2; fond.add(pan);
 /* ---- lumière des boîtes : calculée d'un coup dans un seul programme, sans ombres portées en direct (trop lourdes pour la TV) ---- */
 const M = new T.Scene(), corps = new T.Group(), miroir = new T.Group(); M.add(corps, miroir); M.matrixAutoUpdate = false;
-const LUM = { ton: { value: new T.Color() }, k: { value: 1 }, f: { value: 1 }, sx: { value: 0 } };
+const LUM = { jour: DOUCE, ton: { value: new T.Color() }, k: { value: 1 }, f: { value: 1 }, sx: { value: 0 } };
 const matBoite = (map, reflet, G) => new T.ShaderMaterial({ uniforms: { ...(G || LUM), map: { value: map }, av: { value: 0 } }, transparent: !!reflet, ...(reflet ? { stencilWrite: true, stencilRef: 1, stencilFunc: T.EqualStencilFunc, side: T.FrontSide } : {}),
   vertexShader: `varying vec2 u;varying vec3 P,N;void main(){u=uv;vec4 p=modelMatrix*vec4(position,1.);P=p.xyz${G ? '*vec3(1.,1.,1.)' : ''};N=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*p;}`,
-  fragmentShader: `precision mediump float;${G ? 'uniform float bas,feu;' : ''}varying vec2 u;varying highp vec3 P;varying vec3 N;uniform sampler2D map;uniform vec3 ton;uniform float k,f,sx,av;
+  fragmentShader: `precision mediump float;${G ? 'uniform float bas,feu;' : ''}varying vec2 u;varying highp vec3 P;varying vec3 N;uniform sampler2D map;uniform vec3 ton,jour;uniform float k,f,sx,av;
   void main(){${G ? 'if(gl_FragCoord.y<bas)discard;' : ''}vec3 n=normalize(N),v=normalize(${G ? 'vec3(0.,1.2,6.5)' : 'vec3(0.,3.,13.)'}-P),b=texture2D(map,u).rgb;
   ${reflet ? `vec3 c=b*(ton*.25*f+.34*k+.04)*.42;gl_FragColor=vec4(c,.55*f);` : `
   float d=(P.x-sx)/2.9,s=exp(-d*d)*k;
   vec3 kl=normalize(vec3(sx-2.6,5.4,9.)-P);
   float face=max(dot(n,vec3(-.177,.294,.939)),0.),cle=max(dot(n,kl),0.),haut=max(dot(n,vec3(0.,.94,-.34)),0.);
-  vec3 c=b*(vec3(1.,.965,.91)*(face*(.1+.5*k)+cle*s*.92)+ton*(haut*1.15+.07)*f+.012);
+  vec3 c=b*(jour*(face*(.1+.5*k)+cle*s*.92)+ton*(haut*1.15+.07)*f+.012);
   ${G ? 'c+=b*ton*feu*(max(-n.y,0.)*1.2+.55*max(n.z,0.)*exp(-max(P.y+1.1,0.)*1.5));' : ''}
   float nv=max(dot(n,v),0.),q=1.-nv,fr=.045+.955*q*q*q*q*q;vec3 e=reflect(-v,n);
   float bande=smoothstep(.62,.8,e.y)*smoothstep(1.,.86,e.y),gauche=smoothstep(.5,.72,-e.x)*smoothstep(.98,.8,-e.x);
@@ -136,6 +143,25 @@ class Boite {
     this.p.position.set(x + .16 + .16 * e, this.h * s * .46, -.415); this.p.scale.set(W * s * 1.6, this.h * s * 1.42, 1); this.p.material.opacity = .8 * l;
   }
 }
+/* ---- une console de notre invention au bout de chaque collection ---- */
+const texDeco = {};
+function dessinDeco(s) {
+  if (texDeco[s]) return texDeco[s]; const f = s === 'gba' ? 'd_l' : portable(s) ? 'd_p' : 'd_s', [w, h] = FORME[f], c = TON[s], W = Math.round(w * 512), H = Math.round(h * 512), n = document.createElement('canvas'); n.width = TR + W + PA; n.height = H; const g = n.getContext('2d');
+  g.fillStyle = c[2]; g.fillRect(0, 0, n.width, H); g.fillStyle = c[1]; g.fillRect(TR + W, 0, PA, H / 2); g.save(); g.translate(TR, 0);
+  const d = g.createLinearGradient(0, 0, W * .5, H); d.addColorStop(0, c[1]); d.addColorStop(1, c[2]); g.fillStyle = d; g.fillRect(0, 0, W, H);
+  const rr = (x, y, a, b, q, k) => { g.fillStyle = k; g.beginPath(); g.roundRect(x, y, a, b, q); g.fill(); }, rond = (x, y, q, k) => { g.fillStyle = k; g.beginPath(); g.arc(x, y, q, 0, 7); g.fill(); }, creux = (x, y, a, b, q) => { rr(x, y + 3, a, b, q, 'rgba(255,255,255,.22)'); rr(x, y, a, b, q, '#08070d'); };
+  const ecran = (x, y, a, b) => { creux(x - 18, y - 18, a + 36, b + 36, 26); const k = g.createLinearGradient(x, y, x + a * .4, y + b); k.addColorStop(0, '#fff'); k.addColorStop(.12, c[0]); k.addColorStop(1, '#0a0818'); g.save(); g.beginPath(); g.roundRect(x, y, a, b, 12); g.clip(); g.fillStyle = k; g.fillRect(x, y, a, b); g.globalAlpha = .5; g.fillStyle = '#0a0818'; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(x + a * (i * .22 - .05), y + b * 1.12, b * (.34 + (i * 7 % 5) * .05), 0, 7); g.fill(); } g.globalAlpha = 1; rond(x + a * .72, y + b * .32, b * .13, '#fff'); g.restore(); };
+  const croix = (x, y, t) => { g.save(); g.translate(x, y); g.rotate(Math.PI / 4); for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) rr(i * t * .56 - t * .46, j * t * .56 - t * .46, t * .92, t * .92, t * .3, '#15131d'); g.restore(); };
+  if (f === 'd_p') { ecran(W * .15, H * .1, W * .7, W * .62); croix(W * .28, H * .7, 34); rond(W * .66, H * .75, 27, '#15131d'); rond(W * .82, H * .67, 27, '#15131d'); rond(W * .66, H * .745, 21, c[0]); rond(W * .82, H * .665, 21, c[0]); for (let i = 0; i < 3; i++) rr(W * (.42 + i * .07), H * .9, 14, 14, 7, '#15131d'); }
+  else if (f === 'd_l') { ecran(W * .25, H * .16, W * .5, H * .62); croix(W * .11, H * .4, 30); rond(W * .86, H * .5, 24, '#15131d'); rond(W * .925, H * .34, 24, '#15131d'); rond(W * .86, H * .495, 18, c[0]); rond(W * .925, H * .335, 18, c[0]); rr(W * .07, H * .74, 60, 12, 6, '#15131d'); rr(W * .87, H * .74, 60, 12, 6, '#15131d'); }
+  else { creux(W * .28, H * .1, W * .44, H * .13, 12); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, H * .42, W, 7); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(0, H * .42 + 7, W, 3); for (const x of [.1, .29]) { creux(W * x, H * .6, W * .15, H * .2, 14); rr(W * (x + .035), H * .67, W * .08, H * .06, 7, '#3b3948'); } rr(W * .52, H * .66, W * .3, 12, 6, c[0]); rr(W * .52, H * .66 + 3, W * .3, 4, 2, '#fff'); rond(W * .9, H * .68, 26, '#0d0b13'); rond(W * .9, H * .68, 17, c[0]); }
+  g.restore(); const t = new T.CanvasTexture(n); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return texDeco[s] = { t, f };
+}
+class Deco {
+  constructor(s, r, x) { const { t, f } = dessinDeco(s); this.r = r; [this.w, this.h] = FORME[f]; this.x = x + pas(this.w) / 2; this.v = { t: 0 }; this.m = new T.Mesh(geo(f), matBoite(t)); this.q = new T.Mesh(geo(f), matBoite(t, true)); this.o = new T.Mesh(carre, ombreM(tContact)); this.o.rotation.x = -Math.PI / 2; this.p = new T.Mesh(carre, ombreM(tMur)); this.p.renderOrder = -2; this.o.renderOrder = -1; for (const m of [this.m, this.q, this.o, this.p]) m.frustumCulled = false; }
+  jeter() { for (const m of [this.m, this.q, this.o, this.p]) m.material.dispose(); }
+}
+Deco.prototype.poser = Boite.prototype.poser;
 /* ---- plaques de laiton ---- */
 function plaque(nom, nb) {
   const c = document.createElement('canvas').getContext('2d'); c.font = '900 52px Raleway'; const a = c.measureText(nom).width; c.font = '800 44px Raleway'; const b = nb ? c.measureText(nb).width + 26 : 0, W = Math.ceil(a + b + 68), H = 92;
@@ -144,7 +170,7 @@ function plaque(nom, nb) {
 }
 /* ---- lancement : la pièce s'éteint, la boîte vient, la cartouche en sort, tourne et s'enfonce dans la console ---- */
 const camL = new T.PerspectiveCamera(); camL.position.set(0, 1.2, 6.5); camL.updateMatrixWorld(); { const n = 1, f = 16, F2 = 1625; camL.projectionMatrix.makePerspective(-960 / F2, 960 / F2, 182 / F2, -898 / F2, n, f); camL.projectionMatrixInverse.copy(camL.projectionMatrix).invert(); }
-const LL = { ton: { value: new T.Color() }, k: { value: 1 }, f: { value: 1 }, sx: { value: 0 }, bas: { value: -1 }, feu: { value: 0 } };
+const LL = { jour: DOUCE, ton: { value: new T.Color() }, k: { value: 1 }, f: { value: 1 }, sx: { value: 0 }, bas: { value: -1 }, feu: { value: 0 } };
 const GL = new T.Scene(), GC = new T.Scene(), uC = { b: { value: tex(CB) }, s: { value: tex(CS) }, n: { value: tex(CN) }, corps: { value: new T.Color() }, ton: { value: new T.Color() }, k: { value: 0 }, feu: { value: 0 } };
 const coque = new T.Mesh(new T.PlaneGeometry(1500, 420), new T.ShaderMaterial({ uniforms: uC, transparent: true, depthTest: false, depthWrite: false, side: T.DoubleSide, vertexShader: 'varying vec2 v;void main(){v=vec2(uv.x,1.-uv.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 v;uniform sampler2D b,s,n;uniform vec3 corps,ton;uniform float k,feu;void main(){vec4 B=texture2D(b,v);vec3 S=texture2D(s,v).rgb,N=texture2D(n,v).rgb;float blanc=smoothstep(.75,1.,N.g);vec3 c=(max(B.rgb-S,0.)*corps*1.75+S*1.5)*k+(N*ton*2.1+vec3(blanc*.55))*feu;gl_FragColor=vec4(c,B.a);
   #include <tonemapping_fragment>
@@ -208,12 +234,13 @@ function toc() { const t = performance.now(); if (t - dernierToc < 60) return; d
 let rangs = [], y = 0, defile = 0, manette = false;
 const pas = w => w * Math.cos(TOURNE) + EPAIS * Math.sin(TOURNE) + ECART, GAUCHE = -3.38;
 function ranger(jeux) {
-  rangs.forEach(r => { r.b.forEach(b => b.jeter()); r.p.forEach(p => { p.m.material.map.dispose(); p.m.material.dispose(); p.m.geometry.dispose(); }); });
+  rangs.forEach(r => { r.b.forEach(b => b.jeter()); r.d.forEach(b => b.jeter()); r.p.forEach(p => { p.m.material.map.dispose(); p.m.material.dispose(); p.m.geometry.dispose(); }); });
   const la = new Set(jeux.map(j => j.k)); for (const [k, h] of habits) if (!la.has(k)) { if (h.t) h.t.dispose(); habits.delete(k); }
-  const lots = [], der = jeux.filter(j => j.p).sort((a, b) => b.p - a.p).slice(0, 6); if (der.length) lots.push([{ nom: 'Reprendre', l: der, seul: 1 }]); let place = 0;
-  Object.keys(SYS).forEach(s => { const l = jeux.filter(j => j.s === s); if (!l.length) return; const w = l.length * pas((FORME[s] || [1])[0]) + .3, d = lots[lots.length - 1]; if (d && !d[0].seul && place + w < 7.6) { d.push({ nom: SYS[s], l }); place += w; } else { lots.push([{ nom: SYS[s], l }]); place = w; } });
-  rangs = lots.map((g, n) => { const r = { n, b: [], p: [], x: 0, vx: 0, k: n ? 0 : 1, i: 0, ton: new T.Color(TON[g[0].l[0].s][0]) }; let x = GAUCHE; g.forEach(o => { const x0 = x; o.l.forEach(j => { const w = pas((FORME[j.s] || [1])[0]); r.b.push(new Boite(j, r, x + (w - ECART) / 2)); x += w; }); const p = plaque(o.nom, o.seul ? '' : o.l.length + (o.l.length > 1 ? ' jeux' : ' jeu')); r.p.push({ m: p, a: x0, z: x - ECART }); x += .3; }); r.fin = x - .3 - ECART; return r; });
+  const lots = [], der = jeux.filter(j => j.p).sort((a, b) => b.p - a.p).slice(0, 6); if (der.length) lots.push([{ nom: 'Reprendre', l: der, seul: 1 }]); const fav = jeux.filter(j => favoris.has(j.k)); if (fav.length) lots.push([{ nom: 'Favoris', l: fav, seul: 1 }]); let place = 0;
+  Object.keys(SYS).forEach(s => { const l = jeux.filter(j => j.s === s); if (!l.length) return; const w = l.length * pas((FORME[s] || [1])[0]) + .3 + LD(s), d = lots[lots.length - 1]; if (d && !d[0].seul && place + w < 7.6) { d.push({ nom: SYS[s], l }); place += w; } else { lots.push([{ nom: SYS[s], l }]); place = w; } });
+  rangs = lots.map((g, n) => { const r = { n, b: [], p: [], d: [], seul: !!g[0].seul, x: 0, vx: 0, k: n ? 0 : 1, i: 0, ton: new T.Color(TON[g[0].l[0].s][0]) }; let x = GAUCHE; g.forEach(o => { const x0 = x; o.l.forEach(j => { const w = pas((FORME[j.s] || [1])[0]); r.b.push(new Boite(j, r, x + (w - ECART) / 2)); x += w; }); const p = plaque(o.nom, o.seul ? '' : o.l.length + (o.l.length > 1 ? ' jeux' : ' jeu')); r.p.push({ m: p, a: x0, z: x - ECART }); if (!o.seul) { const c = o.l[0].s; r.d.push(new Deco(c, r, x)); x += LD(c); } x += .3; }); r.fin = x - .3 - ECART; return r; });
 }
+const LD = s => pas(FORME[s === 'gba' ? 'd_l' : portable(s) ? 'd_p' : 'd_s'][0]);
 const choisi = () => rangs[y].b[rangs[y].i];
 function viser() { const r = rangs[y], b = choisi(); let x = r.cx || 0; if (b.x + x < -2.55) x = -2.55 - b.x; if (b.x + x > 2.55) x = 2.55 - b.x; r.cx = Math.max(Math.min(0, 3.42 - r.fin), Math.min(0, x)); besoin = 3; texte(); }
 const vif = new T.Color(), tmp = new T.Color(); vif.set('#fff');
@@ -231,6 +258,7 @@ function dessiner() {
     uni.ton.value.copy(ton).lerp(tmp.set('#fff'), .03); uni.a.value = 2.1 * f; uni.b.value = .5 * r.k * sort; uni.px.value = 960 + spotX * 252; pan.position.y = Y + PLAQUE / 2; R.render(fond, orth);
     cadrer(Y); corps.children.length = 0; miroir.children.length = 1; const x2 = LARG / 2 / 250 + .8;
     r.b.forEach(b => { if (Math.abs(b.x + r.x) > x2 || lan && lan.b === b) return; b.poser(r.x); corps.children.push(b.p, b.o, b.m); miroir.children.push(b.q); });
+    r.d.forEach(b => { if (Math.abs(b.x + r.x) > x2) return; b.poser(r.x); corps.children.push(b.p, b.o, b.m); miroir.children.push(b.q); });
     r.p.forEach(p => { const w = p.m.userData.w; p.m.position.x = Math.max(p.a + r.x, Math.min(GAUCHE - .02, p.z + r.x - w)) + w / 2; corps.children.push(p.m); });
     r.p.forEach(p => p.m.material.color.setScalar((.13 + .75 * r.k) * sort + .02 * nuit));
     LUM.ton.value.copy(ton); LUM.k.value = r.k * sort; LUM.f.value = f; LUM.sx.value = spotX;
@@ -249,9 +277,19 @@ const montre = i => $(i).classList.add('vu'), cache = i => $(i).classList.remove
 const quand = t => { const j = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5); return j < 1 ? 'Joué aujourd’hui' : j < 2 ? 'Joué hier' : j < 31 ? 'Joué il y a ' + j + ' jours' : 'Joué il y a longtemps'; };
 const dess = { croix: '<path d="M5 5l14 14M19 5L5 19"/>', carre: '<path d="M5 5h14v14H5z"/>', triangle: '<path d="M12 4l9 16H3z"/>' };
 const touche = (d, x) => '<span><i class="tch' + (/^c-/.test(d) ? ' coul' : '') + '"' + (/^c-/.test(d) ? ' style="background:' + d.slice(2) + '"' : '') + '>' + (dess[d] ? '<svg viewBox="0 0 24 24">' + dess[d] + '</svg>' : /^c-/.test(d) ? '' : d) + '</i>' + x + '</span>';
+const duree = ms => { const m = Math.round(ms / 60000); return m < 1 ? '' : m < 60 ? m + ' min de jeu' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' de jeu'; };
+let temps = {}, favoris = new Set();
+/* dernière image de la partie, en fond du bandeau */
+const vues = new Map(); let filVue = 0;
+function apercu(j) {
+  clearTimeout(filVue); const im = $('vueG'); if (apercu.k !== j.k) im.classList.remove('vu'); apercu.k = j.k;
+  filVue = setTimeout(async () => { if (!vues.has(j.k)) { const b = await S.reglage('derniere:' + j.k, null).catch(() => null); vues.set(j.k, b ? URL.createObjectURL(b) : null); if (vues.size > 30) { const [k, u] = vues.entries().next().value; if (k !== j.k) { vues.delete(k); if (u) URL.revokeObjectURL(u); } } } const u = vues.get(j.k); if (!u || apercu.k !== j.k) return; if (im.src !== u) { im.src = u; try { await im.decode(); } catch (e) { return; } } if (apercu.k === j.k) im.classList.add('vu'); }, 320);
+}
+const oublierVue = k => { const u = vues.get(k); if (u) URL.revokeObjectURL(u); vues.delete(k); apercu.k = null; $('vueG').classList.remove('vu'); };
+function basculerFavori() { const j = choisi().j; if (favoris.has(j.k)) favoris.delete(j.k); else favoris.add(j.k); S.regler('favoris', [...favoris]).catch(() => {}); dire(favoris.has(j.k) ? '« ' + j.t + ' » est dans tes favoris' : '« ' + j.t + ' » n’est plus dans tes favoris', 3000); toc(); const s = y, seul = rangs[y].seul; charger(true).then(() => { if (seul) { y = Math.min(s, rangs.length - 1); rangs[y].i = Math.min(rangs[y].i, rangs[y].b.length - 1); viser(); } }); }
 function texte() {
-  if (!rangs.length) return; const j = choisi().j, n = $('nom'); n.textContent = j.t; n.className = j.t.length > 30 ? 'long' : ''; $('det').textContent = SYS[j.s] + '  ·  ' + (j.p ? quand(j.p) : 'Jamais joué'); $('haut').style.setProperty('--ton', TON[j.s][0]);
-  const h = touche(manette ? 'croix' : 'OK', reprises.has(j.k) ? 'Reprendre' : 'Jouer') + touche(manette ? 'carre' : 'c-#d8283a', 'Options'); if (h !== texte.h) { texte.h = h; $('aide').innerHTML = h; }
+  if (!rangs.length) return; const j = choisi().j, n = $('nom'); n.textContent = j.t; apercu(j); n.className = j.t.length > 30 ? 'long' : ''; $('det').textContent = SYS[j.s] + '  ·  ' + (j.p ? quand(j.p) : 'Jamais joué') + (temps[j.k] && duree(temps[j.k]) ? '  ·  ' + duree(temps[j.k]) : ''); $('etoile').hidden = !favoris.has(j.k); $('haut').style.setProperty('--ton', TON[j.s][0]);
+  const h = touche(manette ? 'croix' : 'OK', reprises.has(j.k) ? 'Reprendre' : 'Jouer') + touche(manette ? 'triangle' : 'c-#e8c21c', 'Favori') + touche(manette ? 'carre' : 'c-#d8283a', 'Options'); if (h !== texte.h) { texte.h = h; $('aide').innerHTML = h; }
 }
 function aller(d) { if (!rangs.length) return; const r = rangs[y]; if (d === 'g' && r.i > 0) r.i--; else if (d === 'd' && r.i < r.b.length - 1) r.i++; else if (d === 'h' && y > 0 || d === 'b' && y < rangs.length - 1) { const m = choisi().x + (r.cx || 0); y += d === 'h' ? -1 : 1; const q = rangs[y]; let e = 9; q.b.forEach((b, i) => { const k = Math.abs(b.x + (q.cx || 0) - m); if (k < e) { e = k; q.i = i; } }); } else return; if (d === 'h' || d === 'b') jouerSon('etage', .7); else toc(); viser(); habiller(); }
 
@@ -259,7 +297,7 @@ function aller(d) { if (!rangs.length) return; const r = rangs[y]; if (d === 'g'
 let jeux = [], reprises = new Set();
 async function charger(garder) {
   const roms = new Set(await DEPOT.cles()); jeux = (await S.tout('jeux')).filter(j => roms.has(j.k) && SYS[j.s] && G.COEUR[j.s]).sort((a, b) => a.t.localeCompare(b.t, 'fr', { numeric: true })); reprises = new Set(await S.cles('reprises'));
-  const ici = garder && rangs.length ? choisi().j.k : null; if (!jeux.length) { rangs.forEach(r => r.b.forEach(b => b.jeter())); rangs = []; y = 0; return; }
+  const ici = garder && rangs.length ? choisi().j.k : null; if (!jeux.length) { rangs.forEach(r => { r.b.forEach(b => b.jeter()); r.d.forEach(b => b.jeter()); }); rangs = []; y = 0; return; }
   ranger(jeux); y = Math.min(y, rangs.length - 1); if (ici) rangs.some((r, n) => { const i = r.b.findIndex(b => b.j.k === ici); if (i < 0) return false; y = n; r.i = i; return true; }); defile = y; rangs.forEach((r, n) => { r.k = n === y ? 1 : 0; }); viser(); besoin = 3; habiller();
 }
 const revenir = () => { retourLum = 0; $('haut').style.opacity = 1; besoin = 3; };
@@ -271,11 +309,11 @@ function dire(t, ms) { $('msg').textContent = t; montre('msg'); clearTimeout(fil
 /* ---- feuilles : un menu à la fois, la plus récente reçoit les touches ---- */
 let feuille = null;
 function ouvrirFeuille(titre, texteF, choix, o = {}) {
-  feuille = { choix, i: 0, retour: o.retour || fermerFeuille, o }; $('fT').textContent = titre; $('fP').textContent = texteF || ''; $('fP').hidden = !texteF; $('boiteF').classList.toggle('serre', !!o.serre); montre('feuille');
-  $('fC').replaceChildren(...choix.map((c, i) => { const b = el('button', '', ''); b.append(el('b', '', c[0])); if (c[2]) b.append(el('small', '', c[2])); if (c[3]) b.append(el('em', c[4] ? 'pris' : '', c[3])); b.onmousemove = () => { if (feuille && feuille.i !== i) { feuille.i = i; marquer(); } }; b.onclick = () => valider(i); return b; })); marquer();
+  feuille = { choix, i: 0, retour: o.retour || fermerFeuille, o }; $('fT').textContent = titre; $('fP').textContent = texteF || ''; $('fP').hidden = !texteF; $('boiteF').className = (o.serre ? 'serre ' : '') + (o.moyen ? 'moyen ' : '') + (o.cote ? 'cote ' : '') + (choix.some(c => c[5] !== undefined) ? 'images' : ''); $('feuille').classList.toggle('clair', !!o.cote); montre('feuille');
+  $('fC').replaceChildren(...choix.map((c, i) => { const b = el('button', '', ''); b.append(el('b', '', c[0])); if (c[2]) b.append(el('small', '', c[2])); if (c[3]) b.prepend(el('em', c[4] ? 'pris' : '', c[3])); if (c[5]) { const im = el('img'); im.src = c[5]; b.prepend(im); } b.onmousemove = () => { if (feuille && feuille.i !== i) { feuille.i = i; marquer(); } }; b.onclick = () => valider(i); return b; })); marquer();
 }
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
-const marquer = () => [...$('fC').children].forEach((b, i) => b.classList.toggle('ici', i === feuille.i));
+const marquer = () => [...$('fC').children].forEach((b, i) => { b.classList.toggle('ici', i === feuille.i); if (i === feuille.i) b.scrollIntoView({ block: 'nearest' }); });
 function fermerFeuille() { feuille = null; cache('feuille'); besoin = 3; }
 function valider(i) { const c = feuille.choix[i]; if (c && c[1]) c[1](); }
 const questionner = (t, p, choix, o) => new Promise(ok => ouvrirFeuille(t, p, choix.map((c, i) => [c[0], () => { fermerFeuille(); ok(i); }, c[1]]), { ...o, retour: () => { fermerFeuille(); ok(-1); } }));
@@ -314,19 +352,55 @@ async function partir(j) {
     r = sync ? await sync : null;
     if (r && r.conflit) { clearTimeout(attente); $('jeuE').textContent = ''; const c = await questionner('Quelle partie garder ?', 'Tu as joué à « ' + j.t + ' » ici et ailleurs sans que les deux se synchronisent.', [['Celle de la TV', 'Jouée le ' + jour(r.ici)], ['Celle de ' + (r.conflit.d || 'l’autre appareil'), 'Jouée le ' + jour(r.conflit.t)]], { jeu: 1 }); if (c < 0) throw new Error(''); await delai(N.trancher(j.k, c === 0), 15000, 'Partie impossible à récupérer'); }
     const prep = await G.preparer(j); clearTimeout(attente); $('jeuE').textContent = ''; if (r === 'recu') dire('Partie de ' + N.appareil() + ' récupérée'); else if (prep.repris) dire('Partie reprise', 2500);
-    pad.neuf = true; const f = G.jouer(prep, boutons); j.p = Date.now(); const g = jeux.find(x => x.k === j.k) || j; g.p = j.p; S.ecrire('jeux', j.k, { ...g, p: j.p }).catch(() => {}); await f;
+    pad.neuf = true; verrou = false; premier = manettes.qui; const f = G.jouer(prep, boutons); G.avertir(dire); oublierVue(j.k); j.p = Date.now(); const g = jeux.find(x => x.k === j.k) || j; g.p = j.p; S.ecrire('jeux', j.k, { ...g, p: j.p }).catch(() => {}); const b = await f; temps[j.k] = (temps[j.k] || 0) + b.ms; S.regler('temps', temps).catch(() => {}); oublierVue(j.k);
   } catch (e) { clearTimeout(attente); if (e.message) { noter('échec ' + e.message); dire(e.message, 6000); } }
-  $('jeuE').textContent = ''; cache('jeu'); feuille = null; cache('feuille'); y = 0; await charger(false); if (rangs.length) { rangs[0].i = 0; viser(); } revenir(); pad.neuf = true;
+  verrou = false; badge(''); $('jeuE').textContent = ''; cache('jeu'); feuille = null; cache('feuille'); y = 0; await charger(false); if (rangs.length) { rangs[0].i = 0; viser(); } revenir(); pad.neuf = true;
   if (N.relie()) N.envoyer(j.k).then(x => { noter('envoi ' + (x.conflit ? 'conflit' : x)); }).catch(e => noter('envoi : ' + e.message));
   if (enAttente) { const o = enAttente; enAttente = null; prendre(o); }
 }
-function menuJeu() {
-  if (feuille) return; G.pause(true); const reprendre = () => { fermerFeuille(); pad.neuf = true; G.pause(false); };
-  ouvrirFeuille('Pause', '', [['Reprendre', reprendre], ['Quitter le jeu', () => { fermerFeuille(); G.quitter(); }, 'Ta partie est gardée, tu reprendras au même endroit'], ['Boutons de la manette', () => boutonsManette(enCours, () => { fermerFeuille(); menuJeu(); })], ['Recommencer le jeu', () => ouvrirFeuille('Recommencer ?', 'Ce que tu as joué depuis ta dernière sauvegarde dans le jeu sera perdu.', [['Annuler', reprendre], ['Recommencer', () => { G.recommencer(); reprendre(); }]], { jeu: 1, retour: reprendre })]], { jeu: 1, retour: reprendre });
+function menuJeu(ici = 0) {
+  if (feuille) return; G.pause(true); badge(''); activite = performance.now(); const fermer = () => { fermerFeuille(); pad.neuf = true; activite = performance.now(); G.pause(false); }, retour = i => () => { fermerFeuille(); menuJeu(i); }, l = [['Reprendre', fermer]], ajoute = (t, f, x, d) => l.push([t, () => f(retour(l.findIndex(c => c[0] === t))), x, d]);
+  ajoute('Sauvegardes', menuPlaces, G.partage(enCours) ? 'Trois emplacements, partagés avec ton téléphone' : 'Trois emplacements, gardés sur la TV');
+  const s = G.recul(); if (s >= 5) l.push(['Revenir en arrière', () => { if (G.reculer(Math.min(10, s))) { fermer(); dire('Retour en arrière', 1800); } }, 'De ' + Math.min(10, s) + ' secondes']);
+  if (C.prise(enCours)) { const n = G.codesActifs().length; ajoute('Codes de triche', menuCodes, '', n ? n + (n > 1 ? ' allumés' : ' allumé') : ''); }
+  ajoute('Image et son', menuImage); ajoute('Manettes', r => { if (pads().length > 1 && !portable(enCours)) menuManettes(r); else boutonsManette(enCours, r); });
+  l.push(['Recommencer le jeu', () => { ouvrirFeuille('Recommencer ?', 'Ce que tu as joué depuis ta dernière sauvegarde dans le jeu sera perdu.', [['Annuler', retour(l.length - 2)], ['Recommencer', () => { G.recommencer(); fermer(); }]], { jeu: 1, retour: retour(l.length - 2) }); }], ['Quitter le jeu', () => { fermerFeuille(); G.quitter(); }, 'Ta partie est gardée, tu reprendras au même endroit']);
+  ouvrirFeuille('Pause', '', l, { jeu: 1, moyen: 1, retour: fermer }); feuille.i = Math.min(ici, l.length - 1); marquer();
+}
+const quandCourt = t => { const d = new Date(t), h = d.getHours() + ' h ' + String(d.getMinutes()).padStart(2, '0'); return new Date().toDateString() === d.toDateString() ? 'Aujourd’hui à ' + h : jour(t); };
+let urls = []; const url = b => { if (!b) return ''; const u = URL.createObjectURL(b); urls.push(u); return u; };
+async function menuPlaces(retour, ici = 0) {
+  const l = await G.emplacements(); urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
+  ouvrirFeuille('Sauvegardes', '', [...l.map((e, i) => ['Emplacement ' + e.n, () => {
+    const revenir2 = () => menuPlaces(retour, i), sauver = async () => { try { await G.garder(e.n); dire('Partie sauvegardée', 2500); } catch (x) { noter('emplacement ' + x.message); dire('Sauvegarde impossible', 4000); } revenir2(); };
+    if (!e.plein) return sauver();
+    ouvrirFeuille('Emplacement ' + e.n, e.t ? quandCourt(e.t) : 'Faite sur ' + N.appareil(), [['Reprendre cette sauvegarde', async () => { if (await G.reprendre(e.n)) { fermerFeuille(); pad.neuf = true; G.pause(false); dire('Partie reprise', 2000); } else { revenir2(); dire('Cette sauvegarde n’est pas lisible par la TV', 5000); } }], ['Sauvegarder ici', sauver, 'Remplace ce qui s’y trouve'], ['Retour', revenir2]], { jeu: 1, retour: revenir2 });
+  }, e.plein ? (e.t ? quandCourt(e.t) : 'Faite sur ' + N.appareil()) : 'Vide, choisis-le pour y sauvegarder', '', 0, url(e.vue)]), ['Retour', retour]], { jeu: 1, retour }); feuille.i = ici; marquer();
+}
+function menuImage(retour, ici = 0) {
+  const r = G.reglages(), s = enCours, l = rendus(s), n = Math.max(0, l.findIndex(x => x[0] === r.rendu[s])), refaire = i => menuImage(retour, i), tourner = () => { G.regler({ rendu: { ...r.rendu, [s]: l[(n + 1) % l.length][0] } }); refaire(0); }, c = [['Image', tourner, '', l[n][1], 0, undefined, tourner]];
+  const bascule = (t, v, f, x, oui, non) => { const i = c.length, g = () => { f(!v); refaire(i); }; c.push([t, g, x, v ? oui || 'Oui' : non || 'Non', 0, undefined, g]); };
+  if (portable(s)) bascule('Couleurs d’origine', !!r.coul[s], v => G.regler({ coul: { ...r.coul, [s]: v } }), s === 'gb' ? 'Le vert de la première Game Boy' : 'Plus douces, comme sur le vrai écran');
+  bascule('Son', !!r.doux, v => { G.regler({ doux: v }); adoucir(v); }, '', 'Adouci', 'D’origine'); bascule('Son pendant l’accélération', !!r.sonVite, v => G.regler({ sonVite: v }), '');
+  ouvrirFeuille('Image et son', '', [...c, ['Retour', retour]], { jeu: 1, retour, cote: 1 }); feuille.i = ici; marquer();
+}
+function menuManettes(retour) {
+  const revoir = () => menuManettes(retour); ouvrirFeuille('Manettes', '', [['Échanger les joueurs 1 et 2', () => { const l = joueurs(); premier = l[1].index; retour(); dire('Manettes échangées', 2500); }], ['Boutons de la manette', () => boutonsManette(enCours, revoir)], ['Retour', retour]], { jeu: 1, retour });
+}
+async function menuCodes(retour) {
+  ouvrirFeuille('Codes de triche', 'Recherche des codes de ce jeu…', [['Retour', retour]], { jeu: 1, retour }); const f = feuille; let r; try { r = await G.chercherCodes(); } catch (e) { noter('codes ' + e.message); r = { sections: [] }; } if (feuille !== f) return;
+  if (!r.dit) { r.dit = 1; noter('codes : ' + (r.exact || 'jeu inconnu') + ' ' + r.marque + ', ' + r.sections.reduce((a, x) => a + x.codes.length, 0)); }
+  const gr = []; r.sections.forEach(x => x.codes.forEach(c => { const v = x.version && !x.sure ? 'Prévus pour la version ' + x.version : x.sure ? 'Pour ta version du jeu' : ''; let g = gr.find(q => q.nom === (c.groupe || 'Général') && q.v === v); if (!g) gr.push(g = { nom: c.groupe || 'Général', v, l: [] }); g.l.push(c); }));
+  const revoir = i => { const act = G.codesActifs(), n = act.length, l = []; if (n) l.push(['Éteindre tous les codes', async () => { await G.eteindreCodes(); revoir(0); }, '', n + (n > 1 ? ' allumés' : ' allumé')]); l.push(...gr.map((g, k) => { const m = g.l.filter(c => act.some(a => a.code === c.code)).length; return [g.nom, () => liste(g, () => revoir(k + (n ? 1 : 0))), g.v, m ? m + ' sur ' + g.l.length : g.l.length + (g.l.length > 1 ? ' codes' : ' code')]; }));
+    G.avantCodes().then(a => { if (a) l.push(['Reprendre la partie d’avant les codes', async () => { const c = await questionner('Revenir avant les codes ?', 'La partie repart de l’instant où tu as allumé ton premier code. Ce que tu as joué depuis est perdu.', [['Annuler'], ['Revenir avant les codes']], { jeu: 1 }); if (c === 1) { dire(await G.revenirAvantCodes() ? 'Partie d’avant les codes reprise' : 'Reprise impossible'); } revoir(0); }]); l.push(['Retour', retour]);
+      ouvrirFeuille('Codes de triche', gr.length ? 'Sauvegarde ta partie avant d’essayer un code : certains peuvent l’abîmer.' : 'Aucun code connu pour ce jeu.', l, { jeu: 1, serre: 1, retour }); feuille.i = Math.min(i, l.length - 1); marquer(); }); };
+  const liste = (g, dos2, i = 0) => { const act = G.codesActifs(); ouvrirFeuille(g.nom, g.v, [...g.l.map((c, k) => { const la = act.some(a => a.code === c.code); return [c.nom, async () => { const att = await G.basculerCode(c); liste(g, dos2, k); if (att) dire('Entre dans une maison ou sors-en : le code démarrera tout seul', 5000); }, '', la ? 'Allumé' : '']; }), ['Retour', dos2]], { jeu: 1, serre: 1, retour: dos2 }); feuille.i = i; marquer(); };
+  revoir(0);
 }
 /* ---- options ---- */
 function options() {
   const j = rangs.length ? choisi().j : null, l = [], exclus = options.exclus || 0;
+  if (rangs.length) { l.push(['Rechercher un jeu', () => { fermerFeuille(); rechercher(); }]); l.push([favoris.has(j.k) ? 'Retirer des favoris' : 'Mettre en favori', () => { fermerFeuille(); basculerFavori(); }, '« ' + j.t + ' »']); }
   if (N.relie()) l.push(['Recevoir mes jeux', () => { fermerFeuille(); dire('Sur ' + N.appareil() + ' : Koalarcade, Rétro, icône de télévision, « Envoyer mes jeux »', 9000); }, 'Ouvre Koalarcade sur ton téléphone']); else l.push(['Relier mon téléphone', relier, 'Pour recevoir tes jeux et partager tes parties']);
   if (j) l.push(['Retirer « ' + j.t + ' » de la TV', async () => { const c = await questionner('Retirer ce jeu ?', '« ' + j.t + ' » ne sera plus sur la TV. Il reste sur ton téléphone, et ta partie est gardée.', [['Annuler'], ['Retirer']]); if (c === 1) { await RX.retirer(j.k); options.exclus = 1; y = Math.min(y, 99); await charger(true); if (!rangs.length) accueilVide(); dire('Jeu retiré'); } }]);
   if (exclus) l.push(['Remettre les jeux retirés', async () => { await S.regler('exclus', []); options.exclus = 0; fermerFeuille(); dire('Ils reviendront au prochain envoi depuis ton téléphone', 6000); }]);
@@ -334,17 +408,26 @@ function options() {
   l.push(['Boutons de la manette', () => boutonsManette(j ? j.s : 'gb', options), j ? 'Pour la console de « ' + j.t + ' »' : '']);
   if (N.relie()) l.push(['Délier le téléphone', async () => { const c = await questionner('Délier le téléphone ?', 'Tes jeux et tes parties restent sur la TV, mais elles ne se partageront plus.', [['Annuler'], ['Délier']]); if (c === 1) { await N.oublier(); $('iNua').classList.remove('ok'); if (!rangs.length) accueilVide(); dire('Téléphone délié'); } }]);
   l.push(['À propos', () => ouvrirFeuille('Koalarcade Rétro ' + VERSION, 'Moteurs libretro : Gambatte et FCEUmm (GPL-2), mGBA (MPL-2), Genesis Plus GX et Snes9x (usage non commercial). Affichage : three.js (MIT). Bruits de la boîte et de la cartouche : Kenney (CC0). Sources : github.com/thomasdar-lgtm/koalarcade', [['Fermer', fermerFeuille]])]);
-  ouvrirFeuille('Options', '', l);
+  ouvrirFeuille('Options', '', l, { moyen: 1 });
 }
 
 /* ---- commandes : manette, télécommande, pointeur ---- */
 const CLAV = { 37: 6, 38: 4, 39: 7, 40: 5, 13: 8, 403: 0, 404: 3, 405: 2, 406: 1 };
 const pad = { neuf: true, touches: 0, vu: 0, menu: 0 }; let pav = null, rep = 0, der = {}, activite = performance.now(), dernierClav = 0; const DIR = { 12: 'h', 13: 'b', 14: 'g', 15: 'd' };
 const pads = () => { try { return [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(p => p && p.connected); } catch (e) { return []; } };
+let verrou = false, premier = -1, tenuV = false;
+/** Manettes dans l'ordre des joueurs : la première est celle qui a lancé le jeu. */
+const joueurs = () => pads().sort((a, b) => (b.index === premier) - (a.index === premier) || a.index - b.index);
+const DBL = { vite: '<path d="M3 5l8 7-8 7zM12 5l8 7-8 7z"/>', ret: '<path d="M21 5l-8 7 8 7zM12 5l-8 7 8 7z"/>' };
+function badge(t) { if (badge.t === t) return; badge.t = t; const b = $('badge'); b.innerHTML = t ? '<svg viewBox="0 0 24 24">' + DBL[t] + '</svg>' : ''; b.className = t ? 'vu' : ''; }
 function boutons() {
-  const { b, vite, menu } = TC.lire(pads(), enCours);
-  if (b || vite) pad.vu = performance.now(); if (pad.neuf) { if (b || menu) return { b: 0, vite: false }; pad.neuf = false; } // les boutons du menu ne passent pas dans le jeu
-  if (menu) { pad.neuf = true; menuJeu(); return { b: 0, vite: false }; } return { b: b | pad.touches, vite };
+  const l = joueurs(), c = TC.lire(l, enCours), seul = portable(enCours); if (seul) c.j = [c.j[0] | c.j[1], 0];
+  if (boutons.n !== l.length) { if (boutons.n === 1 && l.length === 2 && !seul) dire('Deuxième manette : joueur 2', 3000); boutons.n = l.length; }
+  const b = c.j[0] | c.j[1]; if (b || c.vite || c.ret || pad.touches) pad.vu = activite = performance.now(); if (pad.neuf) { if (b || c.menu || c.verrou || c.ret) return { b: 0, b2: 0, vite: verrou }; pad.neuf = false; tenuV = false; } // les boutons du menu ne passent pas dans le jeu
+  if (c.menu) { pad.neuf = true; menuJeu(); return { b: 0, b2: 0, vite: false }; }
+  if (c.verrou && !tenuV) { verrou = !verrou; dire(verrou ? 'Accélération verrouillée' : 'Vitesse normale', 1800); } tenuV = c.verrou;
+  if (!verrou && performance.now() - activite > 900000) { menuJeu(); return { b: 0, b2: 0, vite: false }; } // personne ne joue : on protège la dalle
+  const vite = c.vite || verrou; badge(c.ret ? 'ret' : vite ? 'vite' : ''); return { b: c.j[0] | pad.touches, b2: c.j[1], vite, ret: c.ret };
 }
 /* Choix d'un bouton : on attend que tout soit relâché, puis le premier appui compte. */
 let ecoute = null, dernier = { i: -1, t: 0 }; const compte = {};
@@ -365,40 +448,60 @@ function retourEcran() { if (sortie.dit === undefined) return; const i = sortie.
 window.addEventListener('blur', () => sortie('blur')); window.addEventListener('focus', retourEcran);
 function une(d, src) {
   const t = performance.now(), x = der[d]; if (x && x.s !== src && t - x.t < 250) return; der[d] = { t, s: src }; activite = t; if (reveiller()) return; manette = src === 'm';
-  if (feuille) { const n = feuille.choix.length; if (d === 'h' || d === 'b') { feuille.i = (feuille.i + (d === 'h' ? n - 1 : 1)) % n; marquer(); toc(); } else if (d === 'ok') valider(feuille.i); else if (d === 'retour') feuille.retour(); return; }
+  if (feuille) { const n = feuille.choix.length; if (d === 'h' || d === 'b') { feuille.i = (feuille.i + (d === 'h' ? n - 1 : 1)) % n; marquer(); toc(); } else if (d === 'ok') valider(feuille.i); else if (d === 'retour') feuille.retour(); else if (d === 'g' || d === 'd') { const c = feuille.choix[feuille.i]; if (c && c[6]) c[6](d === 'd' ? 1 : -1); else if (n > 10) { feuille.i = Math.max(0, Math.min(n - 1, feuille.i + (d === 'd' ? 8 : -8))); marquer(); toc(); } } return; }
+  if (rech) { toucheRech(d); return; }
   if (visible('lien')) { if (d === 'retour') fermerLien(); return; }
   if (G.enJeu() || visible('jeu')) return;
   if (lan) { if (d === 'retour' && lan.t < 1.7) { if (voix) voix.forEach(g => g.gain.setTargetAtTime(0, ac.currentTime, .03)); finLancer(true); } return; }
-  if (d === 'retour') { quitterAppli(); return; } if (d === 'options') { options(); return; }
+  if (d === 'retour') { quitterAppli(); return; } if (d === 'options') { options(); return; } if (d === 'favori') { if (rangs.length) basculerFavori(); return; } if (d === 'gg' || d === 'dd') { if (rangs.length) { const r = rangs[y]; r.i = Math.max(0, Math.min(r.b.length - 1, r.i + (d === 'dd' ? 5 : -5))); toc(); viser(); habiller(); } return; }
   if (!rangs.length) { if (d === 'ok' && !N.relie()) relier(); else accueilVide(); return; }
   if (d === 'ok') { lancer(); return; } aller(d); texte();
 }
 async function quitterAppli() { if (await questionner('Quitter Koalarcade ?', '', [['Rester'], ['Quitter']]) === 1) { noter('fermeture'); if (window.webOS && window.webOS.platformBack) window.webOS.platformBack(); else window.close(); } }
 function manettes() {
   const l = pads(); if (manettes.n !== l.length) { manettes.n = l.length; $('iPad').classList.toggle('ok', l.length > 0); l.forEach(p => noter('manette ' + p.id + ', ' + p.buttons.length + ' boutons, ' + (p.mapping || 'sans plan'))); }
-  const app = TC.enfonce(l); if (app >= 0) { if (app !== manettes.app) compte[app] = (compte[app] || 0) + 1; dernier = { i: app, t: performance.now() }; } manettes.app = app;
+  const app = TC.enfonce(l); if (app >= 0) for (const p of l) if (TC.enfonce([p]) >= 0) { manettes.qui = p.index; break; } if (app >= 0) { if (app !== manettes.app) { compte[app] = (compte[app] || 0) + 1; if (compte[app] > 5) TC.innocenter(app); } dernier = { i: app, t: performance.now() }; } manettes.app = app;
   if (ecoute) { if (app < 0) ecoute.libre = true; else if (ecoute.libre) { pav = null; ecoute.fini(app); } return; }
-  if (G.enJeu() && !feuille) { pav = 'jeu'; return; } let d = ''; for (const p of l) { for (const k in DIR) if (p.buttons[k] && p.buttons[k].pressed) d = DIR[k]; const [a, b] = p.axes; if (a < -.6) d = 'g'; if (a > .6) d = 'd'; if (b < -.6) d = 'h'; if (b > .6) d = 'b'; if (p.buttons[2] && p.buttons[2].pressed) d = 'options'; if (p.buttons[1] && p.buttons[1].pressed) d = 'retour'; if (p.buttons[0] && p.buttons[0].pressed) d = 'ok'; }
+  if (G.enJeu() && !feuille) { pav = 'jeu'; return; } let d = ''; for (const p of l) { for (const k in DIR) if (p.buttons[k] && p.buttons[k].pressed) d = DIR[k]; const [a, b] = p.axes; if (a < -.6) d = 'g'; if (a > .6) d = 'd'; if (b < -.6) d = 'h'; if (b > .6) d = 'b'; if (p.buttons[2] && p.buttons[2].pressed) d = 'options'; if (p.buttons[3] && p.buttons[3].pressed) d = 'favori'; if (p.buttons[4] && p.buttons[4].pressed) d = 'gg'; if (p.buttons[5] && p.buttons[5].pressed) d = 'dd'; if (p.buttons[1] && p.buttons[1].pressed) d = 'retour'; if (p.buttons[0] && p.buttons[0].pressed) d = 'ok'; }
   const t = performance.now(); if (pav === null || pav === 'jeu') { if (!d) pav = ''; else if (pav === null) pav = d; } else if (d !== pav) { pav = d; rep = t + 380; if (d) une(d, 'm'); } else if (d && DIR_.has(d) && t > rep) { rep = t + 130; une(d, 'm'); }
 }
 const DIR_ = new Set(['h', 'b', 'g', 'd']);
 document.addEventListener('keydown', e => {
-  const k = e.keyCode, retour = k === 461 || k === 27 || k === 8; if (retour || CLAV[k] !== undefined) e.preventDefault(); activite = performance.now();
+  const k = e.keyCode, retour = k === 461 || k === 27 || k === 8; if (retour || CLAV[k] !== undefined) e.preventDefault(); if (!visible('nuit')) activite = performance.now();
   if (TC.enfonce(pads()) >= 0 || performance.now() - dernier.t < 250) { if (manettes.k !== k) { manettes.k = k; noter('touche ' + k + ' avec le bouton ' + dernier.i); } e.preventDefault(); return; } // la TV double certains boutons de la manette en touches de télécommande
   if (G.enJeu() && !feuille) { if (retour) { if (performance.now() - pad.vu > 300) menuJeu(); } else if (CLAV[k] !== undefined) pad.touches |= 1 << CLAV[k]; return; } // rond de la manette peut aussi arriver comme « Retour »
-  const d = { 37: 'g', 38: 'h', 39: 'd', 40: 'b' }[k]; if (d) une(d, 'c'); else if (k === 13) { if (!e.repeat) une('ok', 'c'); } else if (k === 403) { if (!e.repeat) une('options', 'c'); } else if (retour) une('retour', 'c');
+  const d = { 37: 'g', 38: 'h', 39: 'd', 40: 'b' }[k]; if (d) une(d, 'c'); else if (k === 13) { if (!e.repeat) une('ok', 'c'); } else if (k === 403) { if (!e.repeat) une('options', 'c'); } else if (k === 405) { if (!e.repeat) une('favori', 'c'); } else if (retour) une('retour', 'c');
 });
 document.addEventListener('keyup', e => { if (CLAV[e.keyCode] !== undefined) pad.touches &= ~(1 << CLAV[e.keyCode]); });
 /* pointeur de la télécommande : il choisit la boîte survolée, un clic la lance */
 const cible = e => { if (!rangs.length || lan) return null; for (let n = y; n < Math.min(rangs.length, y + 2); n++) { const r = rangs[n], Y = Y0 + (n - y) * PLAQUE; if (e.clientY < Y + 60 || e.clientY > Y + 440) continue; let m = null, d = .75; r.b.forEach((b, i) => { const x = Math.abs((b.x + r.x) * 250 + 960 - e.clientX) / 250; if (x < d) { d = x; m = { n, i }; } }); return m; } return null; };
-document.addEventListener('mousemove', e => { activite = performance.now(); if (feuille || G.enJeu() || visible('lien') || !rangs.length || lan) return; const c = cible(e); if (!c || c.n !== y || c.i === rangs[y].i) return; rangs[y].i = c.i; toc(); besoin = 3; texte(); });
-document.addEventListener('click', e => { if (reveiller() || e.target.closest('button')) return; if (feuille) { feuille.retour(); return; } if (G.enJeu() || lan || visible('lien')) return; if (!rangs.length) return une('ok', 'c'); if (e.target.closest('#aide')) return options(); const c = cible(e); if (!c) return; if (c.n === y && c.i === rangs[y].i) lancer(); else { y = c.n; rangs[y].i = c.i; jouerSon('etage', .7); viser(); habiller(); } });
-document.addEventListener('wheel', e => { if (!feuille && !G.enJeu() && !lan && performance.now() - dernierClav > 220) { dernierClav = performance.now(); aller(e.deltaY > 0 ? 'b' : 'h'); } });
+document.addEventListener('mousemove', e => { activite = performance.now(); if (feuille || rech || G.enJeu() || visible('lien') || !rangs.length || lan) return; const c = cible(e); if (!c || c.n !== y || c.i === rangs[y].i) return; rangs[y].i = c.i; toc(); besoin = 3; texte(); });
+document.addEventListener('click', e => { if (reveiller() || e.target.closest('button')) return; if (feuille) { feuille.retour(); return; } if (rech) return; if (G.enJeu() || lan || visible('lien')) return; if (!rangs.length) return une('ok', 'c'); if (e.target.closest('#aide')) return options(); const c = cible(e); if (!c) return; if (c.n === y && c.i === rangs[y].i) lancer(); else { y = c.n; rangs[y].i = c.i; jouerSon('etage', .7); viser(); habiller(); } });
+document.addEventListener('wheel', e => { if (!feuille && !rech && !G.enJeu() && !lan && performance.now() - dernierClav > 220) { dernierClav = performance.now(); aller(e.deltaY > 0 ? 'b' : 'h'); } });
 
+/* ---- recherche ---- */
+let rech = null; const TOUCHES = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', ' ', '<'], NC = 7, plat = t => t.normalize('NFD').replace(/\p{M}+/gu, '').toLowerCase();
+function rechercher() {
+  rech = { q: '', z: 'c', i: 0, r: 0, l: [] }; $('rK').replaceChildren(...TOUCHES.map((t, i) => { const b = el('button', t === ' ' || t === '<' ? 'large' : '', t === ' ' ? 'Espace' : t === '<' ? 'Effacer' : t); b.onmousemove = () => { if (rech && (rech.z !== 'c' || rech.i !== i)) { rech.z = 'c'; rech.i = i; marquerRech(); } }; b.onclick = () => { rech.z = 'c'; rech.i = i; toucheRech('ok'); }; return b; })); montre('rech'); chercher();
+}
+function chercher() {
+  const m = plat(rech.q).split(' ').filter(x => x), n = j => { const t = plat(j.t + ' ' + SYS[j.s]); return m.every(x => t.includes(x)) ? (t.split(/[^a-z0-9]+/).some(w => w.startsWith(m[0])) ? 0 : 1) : 9; }; rech.l = m.length ? jeux.map(j => [n(j), j]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 8) : []; rech.r = 0;
+  $('rQ').textContent = rech.q || 'Nom du jeu ou de la console'; $('rQ').className = rech.q ? '' : 'creux'; $('rL').replaceChildren(...rech.l.map((j, i) => { const b = el('button'); b.append(el('b', '', j.t), el('small', '', SYS[j.s])); b.onmousemove = () => { if (rech && (rech.z !== 'r' || rech.r !== i)) { rech.z = 'r'; rech.r = i; marquerRech(); } }; b.onclick = () => { rech.z = 'r'; rech.r = i; toucheRech('ok'); }; return b; })); if (rech.q && !rech.l.length) $('rL').append(el('p', '', 'Aucun jeu trouvé')); marquerRech();
+}
+const marquerRech = () => { [...$('rK').children].forEach((b, i) => b.classList.toggle('ici', rech.z === 'c' && i === rech.i)); [...$('rL').children].forEach((b, i) => b.classList.toggle('ici', rech.z === 'r' && i === rech.r)); };
+function fermerRech() { rech = null; cache('rech'); besoin = 3; }
+function toucheRech(d) {
+  const e = rech; if (d === 'retour') return fermerRech(); if (d === 'options') { e.q = e.q.slice(0, -1); return chercher(); }
+  if (e.z === 'c') {
+    if (d === 'ok') { const t = TOUCHES[e.i]; if (t === '<') e.q = e.q.slice(0, -1); else if (t !== ' ' || e.q && !e.q.endsWith(' ')) e.q = (e.q + t).slice(0, 24); toc(); return chercher(); }
+    const c = e.i % NC; if (d === 'g' && c) e.i--; else if (d === 'd') { if (c === NC - 1 || e.i === TOUCHES.length - 1) { if (e.l.length) e.z = 'r'; } else e.i++; } else if (d === 'h' && e.i >= NC) e.i -= NC; else if (d === 'b' && e.i + NC < TOUCHES.length + NC - 1 && Math.floor(e.i / NC) < Math.floor((TOUCHES.length - 1) / NC)) e.i = Math.min(TOUCHES.length - 1, e.i + NC);
+  } else if (d === 'ok') { const j = e.l[e.r]; fermerRech(); let n = rangs.findIndex(r => !r.seul && r.b.some(b => b.j.k === j.k)); if (n < 0) return; y = n; rangs[n].i = rangs[n].b.findIndex(b => b.j.k === j.k); jouerSon('etage', .7); viser(); habiller(); return; }
+  else if (d === 'g') e.z = 'c'; else if (d === 'h' && e.r) e.r--; else if (d === 'b' && e.r < e.l.length - 1) e.r++; toc(); marquerRech();
+}
 /* ---- protection de la dalle : après trois minutes sans rien toucher, la pièce s'éteint ---- */
 function reveiller() { activite = performance.now(); if (!visible('nuit')) return false; cache('nuit'); besoin = 3; return true; }
-setInterval(() => { if (!G.enJeu() && !RX.actif() && !visible('lien') && performance.now() - activite > 180000) montre('nuit'); }, 4000);
-const heure = () => { const d = new Date(); $('heure').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }; setInterval(heure, 5000); heure();
+setInterval(() => { if ((!G.enJeu() || feuille && feuille.o.jeu) && !RX.actif() && !visible('lien') && performance.now() - activite > (G.enJeu() ? 120000 : 180000)) montre('nuit'); }, 4000);
+const heure = () => { const d = new Date(); if (!window.essaiHeure) eclairer(d.getHours() + d.getMinutes() / 60); $('heure').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }; setInterval(heure, 5000); heure();
 
 function tour(t) {
   requestAnimationFrame(tour); manettes(); const b = t - av, dt = Math.min(.05, b / 1000 || .016); av = t; if (G.enJeu() || visible('jeu') || !rangs.length || visible('nuit')) { suite = false; return; }
@@ -406,13 +509,13 @@ function tour(t) {
   if (besoin > 0) { besoin--; if (suite && b < 200) mesurer(b); suite = true; const c = performance.now(); dessiner(); const d = performance.now() - c; calc += d; if (d > calcP) calcP = d; } else suite = false;
 }
 async function depart() {
-  noter('ouverture'); await Promise.all([700, 800, 900].map(p => document.fonts.load(p + ' 40px Raleway', 'é'))); await S.ouvrir(); await TC.charger(); S.place(); muet = await S.reglage('muet', false); options.exclus = (await S.reglage('exclus', [])).length; preparerSons();
+  noter('ouverture'); await Promise.all([700, 800, 900].map(p => document.fonts.load(p + ' 40px Raleway', 'é'))); await S.ouvrir(); await TC.charger(); S.place(); muet = await S.reglage('muet', false); temps = await S.reglage('temps', {}); favoris = new Set(await S.reglage('favoris', [])); await G.lireReglages(); adoucir(!!G.reglages().doux); options.exclus = (await S.reglage('exclus', [])).length; preparerSons();
   try { N.brancher(window.ESSAI_BASE); if (await N.charger()) { $('iNua').classList.add('ok'); suivreOffres(); } } catch (e) { noter('liaison ' + e.message); }
   await DEPOT.ouvrir((n, t) => { montre('recu'); $('recuT').textContent = 'Déplacement de tes jeux dans la mémoire de la TV : ' + n + ' sur ' + t; $('recuB').style.width = n / t * 100 + '%'; }); cache('recu');
   await charger(false); if (rangs.length) { for (let i = 0; i < 40; i++) avancer(.05); lancer(true); lan.t = 1.9; dessiner(); lan.t = .3; dessiner(); finLancer(); revenir(); } else accueilVide();
   const g = R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); noter('puce ' + (x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : '?') + ', ' + jeux.length + ' jeux'); requestAnimationFrame(tour);
   if (N.relie()) { try { for (const d of await N.distantes()) { const j = jeux.find(x => x.k === d.k); if (j && d.t > (j.p || 0)) { j.p = d.t; await S.ecrire('jeux', j.k, j); } } } catch (e) { noter('parties en ligne : ' + e.message); } N.envoyerTout(); }
 }
-window.essai = { etat: () => ({ jeux: jeux.map(j => j.t), rangs: rangs.length, choisi: rangs.length ? choisi().j.t : null, jeu: G.enJeu(), lan: !!lan, feuille: feuille ? $('fT').textContent : null, relie: N.relie() }), S, N, fige: () => { for (let i = 0; i < 90; i++) avancer(.05); dessiner(); } };
+window.essai = { etat: () => ({ jeux: jeux.map(j => j.t), rangs: rangs.length, choisi: rangs.length ? choisi().j.t : null, jeu: G.enJeu(), lan: !!lan, feuille: feuille ? $('fT').textContent : null, relie: N.relie(), rech: rech ? [rech.q, rech.l.map(j => j.t)] : null, nom: $('nom').textContent, det: $('det').textContent, noms: rangs.map(r => r.b.length + (r.seul ? '*' : '')), verrou, msg: $('msg').textContent, badge: badge.t }), S, N, G, eclairer: h => { window.essaiHeure = 1; eclairer(h); besoin = 3; }, fige: () => { for (let i = 0; i < 90; i++) avancer(.05); dessiner(); } };
 depart().catch(e => { noter('DÉPART ' + (e.stack || e)); montre('vide'); $('videT').textContent = 'Koalarcade n’a pas pu démarrer'; $('videP').textContent = e.message; });
 document.addEventListener('visibilitychange', () => { activite = performance.now(); if (document.hidden) sortie('caché'); else { if (G.enJeu()) menuJeu(); retourEcran(); } });

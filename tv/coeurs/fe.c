@@ -6,7 +6,7 @@
 #include <emscripten.h>
 #include "libretro.h"
 static enum retro_pixel_format fmt = RETRO_PIXEL_FORMAT_0RGB1555;
-static uint32_t *img; static unsigned W, H; static int16_t son[2 * 32768]; static int nson; static unsigned pad; static int muet;
+static uint32_t *img; static unsigned W, H; static int16_t son[2 * 32768]; static int nson; static unsigned pad, pad2; static int muet;
 static struct retro_system_av_info av;
 static void journal(enum retro_log_level l, const char *f, ...) { (void)l; (void)f; }
 static bool env(unsigned c, void *d) {
@@ -38,7 +38,7 @@ static void video(const void *d, unsigned w, unsigned h, size_t p) {
 static size_t lot(const int16_t *d, size_t n) { if (nson + (int)n <= 32768) { memcpy(son + 2 * nson, d, n * 4); nson += n; } return n; }
 static void un(int16_t l, int16_t r) { int16_t v[2] = { l, r }; lot(v, 1); }
 static void lire(void) {}
-static int16_t etat(unsigned p, unsigned t, unsigned i, unsigned id) { (void)i; if (p || (t & 0xFF) != RETRO_DEVICE_JOYPAD) return 0; return id == RETRO_DEVICE_ID_JOYPAD_MASK ? (int16_t)pad : (pad >> id) & 1; }
+static int16_t etat(unsigned p, unsigned t, unsigned i, unsigned id) { (void)i; unsigned b = p == 0 ? pad : p == 1 ? pad2 : 0; if ((t & 0xFF) != RETRO_DEVICE_JOYPAD) return 0; return id == RETRO_DEVICE_ID_JOYPAD_MASK ? (int16_t)b : (b >> id) & 1; }
 EMSCRIPTEN_KEEPALIVE int fe_charger(uint8_t *d, int n, const char *nom) {
   struct retro_game_info g = { nom, d, n, NULL }; struct retro_system_info s = { 0 };
   if (!img) img = malloc(1024 * 1024 * 4);
@@ -46,7 +46,7 @@ EMSCRIPTEN_KEEPALIVE int fe_charger(uint8_t *d, int n, const char *nom) {
   retro_init(); retro_get_system_info(&s);
   if (s.need_fullpath) { FILE *f = fopen(nom, "wb"); fwrite(d, 1, n, f); fclose(f); }
   if (!retro_load_game(&g)) return 0;
-  retro_get_system_av_info(&av); retro_set_controller_port_device(0, RETRO_DEVICE_JOYPAD);
+  retro_get_system_av_info(&av); retro_set_controller_port_device(0, RETRO_DEVICE_JOYPAD); retro_set_controller_port_device(1, RETRO_DEVICE_JOYPAD);
   return 1;
 }
 EMSCRIPTEN_KEEPALIVE void fe_image(unsigned boutons, int cache) { pad = boutons; muet = cache; nson = 0; retro_run(); }
@@ -67,3 +67,7 @@ EMSCRIPTEN_KEEPALIVE int fe_pile_n(void) { return (int)retro_get_memory_size(RET
 EMSCRIPTEN_KEEPALIVE int fe_sauver(uint8_t *d, int n) { return retro_serialize(d, n); }
 EMSCRIPTEN_KEEPALIVE int fe_reprendre(const uint8_t *d, int n) { return retro_unserialize(d, n); }
 EMSCRIPTEN_KEEPALIVE void fe_reset(void) { retro_reset(); }
+/* deuxième manette, codes de triche */
+EMSCRIPTEN_KEEPALIVE void fe_manette2(unsigned b) { pad2 = b; }
+EMSCRIPTEN_KEEPALIVE void fe_codes_raz(void) { retro_cheat_reset(); }
+EMSCRIPTEN_KEEPALIVE void fe_code(int i, const char *c) { retro_cheat_set(i, true, c); }
