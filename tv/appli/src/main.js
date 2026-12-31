@@ -15,6 +15,7 @@ import { $, attendre, delai, noter, VERSION } from './outils.js';
 import * as S from './stock.js';
 import * as N from './nuage.js';
 import * as DEPOT from './roms.js';
+import * as TC from './touches.js';
 import * as RX from './recevoir.js';
 import * as G from './jeu.js';
 const SYS = { gba: 'Game Boy Advance', gbc: 'Game Boy Color', gb: 'Game Boy', nes: 'NES', snes: 'Super Nintendo', md: 'Mega Drive', sms: 'Master System' };
@@ -270,8 +271,8 @@ function dire(t, ms) { $('msg').textContent = t; montre('msg'); clearTimeout(fil
 /* ---- feuilles : un menu à la fois, la plus récente reçoit les touches ---- */
 let feuille = null;
 function ouvrirFeuille(titre, texteF, choix, o = {}) {
-  feuille = { choix, i: 0, retour: o.retour || fermerFeuille, o }; $('fT').textContent = titre; $('fP').textContent = texteF || ''; $('fP').hidden = !texteF; montre('feuille');
-  $('fC').replaceChildren(...choix.map((c, i) => { const b = el('button', '', ''); b.append(el('b', '', c[0])); if (c[2]) b.append(el('small', '', c[2])); b.onmousemove = () => { if (feuille && feuille.i !== i) { feuille.i = i; marquer(); } }; b.onclick = () => valider(i); return b; })); marquer();
+  feuille = { choix, i: 0, retour: o.retour || fermerFeuille, o }; $('fT').textContent = titre; $('fP').textContent = texteF || ''; $('fP').hidden = !texteF; $('boiteF').classList.toggle('serre', !!o.serre); montre('feuille');
+  $('fC').replaceChildren(...choix.map((c, i) => { const b = el('button', '', ''); b.append(el('b', '', c[0])); if (c[2]) b.append(el('small', '', c[2])); if (c[3]) b.append(el('em', c[4] ? 'pris' : '', c[3])); b.onmousemove = () => { if (feuille && feuille.i !== i) { feuille.i = i; marquer(); } }; b.onclick = () => valider(i); return b; })); marquer();
 }
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
 const marquer = () => [...$('fC').children].forEach((b, i) => b.classList.toggle('ici', i === feuille.i));
@@ -304,11 +305,11 @@ async function prendre(o) {
 }
 
 /* ---- jouer ---- */
-let sync = null;
+let sync = null, enCours = 'gb';
 function suivre(j) { noter('lancement ' + j.s); sync = N.relie() ? delai(N.recevoir(j.k), 7000, 'sans réponse').catch(e => { noter('synchro ' + e.message); return 'hors ligne'; }) : null; }
 const jour = t => { const d = new Date(t); return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ' à ' + d.getHours() + ' h ' + String(d.getMinutes()).padStart(2, '0'); };
 async function partir(j) {
-  montre('jeu'); let r = null; const attente = setTimeout(() => { $('jeuE').textContent = 'Chargement…'; }, 900);
+  enCours = j.s; montre('jeu'); let r = null; const attente = setTimeout(() => { $('jeuE').textContent = 'Chargement…'; }, 900);
   try {
     r = sync ? await sync : null;
     if (r && r.conflit) { clearTimeout(attente); $('jeuE').textContent = ''; const c = await questionner('Quelle partie garder ?', 'Tu as joué à « ' + j.t + ' » ici et ailleurs sans que les deux se synchronisent.', [['Celle de la TV', 'Jouée le ' + jour(r.ici)], ['Celle de ' + (r.conflit.d || 'l’autre appareil'), 'Jouée le ' + jour(r.conflit.t)]], { jeu: 1 }); if (c < 0) throw new Error(''); await delai(N.trancher(j.k, c === 0), 15000, 'Partie impossible à récupérer'); }
@@ -321,7 +322,7 @@ async function partir(j) {
 }
 function menuJeu() {
   if (feuille) return; G.pause(true); const reprendre = () => { fermerFeuille(); pad.neuf = true; G.pause(false); };
-  ouvrirFeuille('Pause', '', [['Reprendre', reprendre], ['Quitter le jeu', () => { fermerFeuille(); G.quitter(); }, 'Ta partie est gardée, tu reprendras au même endroit'], ['Recommencer le jeu', () => ouvrirFeuille('Recommencer ?', 'Ce que tu as joué depuis ta dernière sauvegarde dans le jeu sera perdu.', [['Annuler', reprendre], ['Recommencer', () => { G.recommencer(); reprendre(); }]], { jeu: 1, retour: reprendre })]], { jeu: 1, retour: reprendre });
+  ouvrirFeuille('Pause', '', [['Reprendre', reprendre], ['Quitter le jeu', () => { fermerFeuille(); G.quitter(); }, 'Ta partie est gardée, tu reprendras au même endroit'], ['Boutons de la manette', () => boutonsManette(enCours, () => { fermerFeuille(); menuJeu(); })], ['Recommencer le jeu', () => ouvrirFeuille('Recommencer ?', 'Ce que tu as joué depuis ta dernière sauvegarde dans le jeu sera perdu.', [['Annuler', reprendre], ['Recommencer', () => { G.recommencer(); reprendre(); }]], { jeu: 1, retour: reprendre })]], { jeu: 1, retour: reprendre });
 }
 /* ---- options ---- */
 function options() {
@@ -330,21 +331,38 @@ function options() {
   if (j) l.push(['Retirer « ' + j.t + ' » de la TV', async () => { const c = await questionner('Retirer ce jeu ?', '« ' + j.t + ' » ne sera plus sur la TV. Il reste sur ton téléphone, et ta partie est gardée.', [['Annuler'], ['Retirer']]); if (c === 1) { await RX.retirer(j.k); options.exclus = 1; y = Math.min(y, 99); await charger(true); if (!rangs.length) accueilVide(); dire('Jeu retiré'); } }]);
   if (exclus) l.push(['Remettre les jeux retirés', async () => { await S.regler('exclus', []); options.exclus = 0; fermerFeuille(); dire('Ils reviendront au prochain envoi depuis ton téléphone', 6000); }]);
   l.push([muet ? 'Sons de l’accueil : non' : 'Sons de l’accueil : oui', () => { muet = !muet; S.regler('muet', muet); const i = feuille.i; options(); feuille.i = i; marquer(); }]);
+  l.push(['Boutons de la manette', () => boutonsManette(j ? j.s : 'gb', options), j ? 'Pour la console de « ' + j.t + ' »' : '']);
   if (N.relie()) l.push(['Délier le téléphone', async () => { const c = await questionner('Délier le téléphone ?', 'Tes jeux et tes parties restent sur la TV, mais elles ne se partageront plus.', [['Annuler'], ['Délier']]); if (c === 1) { await N.oublier(); $('iNua').classList.remove('ok'); if (!rangs.length) accueilVide(); dire('Téléphone délié'); } }]);
   l.push(['À propos', () => ouvrirFeuille('Koalarcade Rétro ' + VERSION, 'Moteurs libretro : Gambatte et FCEUmm (GPL-2), mGBA (MPL-2), Genesis Plus GX et Snes9x (usage non commercial). Affichage : three.js (MIT). Bruits de la boîte et de la cartouche : Kenney (CC0). Sources : github.com/thomasdar-lgtm/koalarcade', [['Fermer', fermerFeuille]])]);
   ouvrirFeuille('Options', '', l);
 }
 
 /* ---- commandes : manette, télécommande, pointeur ---- */
-const B = 0, Y_ = 1, SEL = 2, START = 3, HAUT = 4, BAS = 5, GAU = 6, DRO = 7, A = 8, X = 9, L1 = 10, R1 = 11, L2 = 12, STD = [B, A, Y_, X, L1, R1, L2, -1, SEL, START, -1, -1, HAUT, BAS, GAU, DRO], CLAV = { 37: GAU, 38: HAUT, 39: DRO, 40: BAS, 13: A, 403: B, 404: START, 405: SEL, 406: Y_ };
+const CLAV = { 37: 6, 38: 4, 39: 7, 40: 5, 13: 8, 403: 0, 404: 3, 405: 2, 406: 1 };
 const pad = { neuf: true, touches: 0, vu: 0, menu: 0 }; let pav = null, rep = 0, der = {}, activite = performance.now(), dernierClav = 0; const DIR = { 12: 'h', 13: 'b', 14: 'g', 15: 'd' };
 const pads = () => { try { return [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(p => p && p.connected); } catch (e) { return []; } };
-let acc = false; // R2 est une gâchette progressive : un doigt posé dessus n'accélère pas
 function boutons() {
-  let b = 0, vite = false, menu = false; for (const p of pads()) { p.buttons.forEach((x, i) => { if (x.pressed && STD[i] >= 0) b |= 1 << STD[i]; }); const [ax, ay] = p.axes; if (ax < -.5) b |= 1 << GAU; if (ax > .5) b |= 1 << DRO; if (ay < -.5) b |= 1 << HAUT; if (ay > .5) b |= 1 << BAS; if (p.buttons[7] && (p.buttons[7].value > (acc ? .3 : .55))) vite = true; if (p.buttons[16] && p.buttons[16].pressed || p.buttons[8] && p.buttons[8].pressed && p.buttons[9] && p.buttons[9].pressed) menu = true; }
-  acc = vite; if (b || vite) pad.vu = performance.now(); if (pad.neuf) { if (b || menu) return { b: 0, vite: false }; pad.neuf = false; } // les boutons du menu ne passent pas dans le jeu
+  const { b, vite, menu } = TC.lire(pads(), enCours);
+  if (b || vite) pad.vu = performance.now(); if (pad.neuf) { if (b || menu) return { b: 0, vite: false }; pad.neuf = false; } // les boutons du menu ne passent pas dans le jeu
   if (menu) { pad.neuf = true; menuJeu(); return { b: 0, vite: false }; } return { b: b | pad.touches, vite };
 }
+/* Choix d'un bouton : on attend que tout soit relâché, puis le premier appui compte. */
+let ecoute = null, dernier = { i: -1, t: 0 }; const compte = {};
+function boutonsManette(s, retour, ici = 0) {
+  const l = TC.lignes(s), id = (pads()[0] || {}).id, revoir = i => boutonsManette(s, retour, i);
+  ouvrirFeuille('Boutons de la manette', 'Choisis une ligne, puis appuie sur le bouton voulu.', [...l.map((x, n) => [x.t, () => {
+    if (!pads().length) { dire('Appuie d’abord sur un bouton de ta manette'); return; }
+    ouvrirFeuille(x.t, 'Appuie sur le bouton de la manette à utiliser. Pour annuler : touche Retour de la télécommande.', [['Annuler']], { ...feuille.o, serre: false, retour: () => { ecoute = null; revoir(n); } }); feuille.choix[0][1] = feuille.retour;
+    ecoute = { libre: false, t: performance.now(), fini: i => { ecoute = null; const autre = TC.donner(s, x, i); noter('bouton ' + x.t + ' = ' + i); revoir(n); dire(TC.estPris(i) ? 'Attention, la TV utilise aussi ce bouton : il te fera sortir du jeu' : autre ? autre + ' passe sur ' + TC.nom(x.i, id) : x.t + ' est sur ' + TC.nom(i, id), 5000); } };
+  }, '', TC.nom(x.i, id), TC.estPris(x.i)]), ['Remettre les boutons d’origine', () => { TC.origine(); TC.rendre(); revoir(0); dire('Boutons d’origine remis'); }], ['Retour', retour]], { jeu: G.enJeu() ? 1 : 0, retour, serre: true }); feuille.i = ici; marquer();
+}
+/* Un bouton qui fait quitter l'écran appartient à la TV : on le retient pour le signaler. */
+function sortie(cause) {
+  const d = performance.now() - dernier.t; noter('écran quitté (' + cause + ') : bouton ' + (dernier.i < 0 ? 'inconnu' : dernier.i + ' il y a ' + Math.round(d) + ' ms')); if (dernier.i < 0 || d > 900 || compte[dernier.i] > 3) return; // déjà pressé plusieurs fois sans dommage : simple coïncidence
+  const i = dernier.i; dernier.i = -1; TC.prendre(i); sortie.dit = i;
+}
+function retourEcran() { if (sortie.dit === undefined) return; const i = sortie.dit; sortie.dit = undefined; dire(TC.nom(i, (pads()[0] || {}).id) + ' est pris par la TV. Pour en choisir un autre : menu « Boutons de la manette »', 9000); }
+window.addEventListener('blur', () => sortie('blur')); window.addEventListener('focus', retourEcran);
 function une(d, src) {
   const t = performance.now(), x = der[d]; if (x && x.s !== src && t - x.t < 250) return; der[d] = { t, s: src }; activite = t; if (reveiller()) return; manette = src === 'm';
   if (feuille) { const n = feuille.choix.length; if (d === 'h' || d === 'b') { feuille.i = (feuille.i + (d === 'h' ? n - 1 : 1)) % n; marquer(); toc(); } else if (d === 'ok') valider(feuille.i); else if (d === 'retour') feuille.retour(); return; }
@@ -357,13 +375,16 @@ function une(d, src) {
 }
 async function quitterAppli() { if (await questionner('Quitter Koalarcade ?', '', [['Rester'], ['Quitter']]) === 1) { noter('fermeture'); if (window.webOS && window.webOS.platformBack) window.webOS.platformBack(); else window.close(); } }
 function manettes() {
-  const l = pads(); if (manettes.n !== l.length) { manettes.n = l.length; $('iPad').classList.toggle('ok', l.length > 0); }
+  const l = pads(); if (manettes.n !== l.length) { manettes.n = l.length; $('iPad').classList.toggle('ok', l.length > 0); l.forEach(p => noter('manette ' + p.id + ', ' + p.buttons.length + ' boutons, ' + (p.mapping || 'sans plan'))); }
+  const app = TC.enfonce(l); if (app >= 0) { if (app !== manettes.app) compte[app] = (compte[app] || 0) + 1; dernier = { i: app, t: performance.now() }; } manettes.app = app;
+  if (ecoute) { if (app < 0) ecoute.libre = true; else if (ecoute.libre) { pav = null; ecoute.fini(app); } return; }
   if (G.enJeu() && !feuille) { pav = 'jeu'; return; } let d = ''; for (const p of l) { for (const k in DIR) if (p.buttons[k] && p.buttons[k].pressed) d = DIR[k]; const [a, b] = p.axes; if (a < -.6) d = 'g'; if (a > .6) d = 'd'; if (b < -.6) d = 'h'; if (b > .6) d = 'b'; if (p.buttons[2] && p.buttons[2].pressed) d = 'options'; if (p.buttons[1] && p.buttons[1].pressed) d = 'retour'; if (p.buttons[0] && p.buttons[0].pressed) d = 'ok'; }
   const t = performance.now(); if (pav === null || pav === 'jeu') { if (!d) pav = ''; else if (pav === null) pav = d; } else if (d !== pav) { pav = d; rep = t + 380; if (d) une(d, 'm'); } else if (d && DIR_.has(d) && t > rep) { rep = t + 130; une(d, 'm'); }
 }
 const DIR_ = new Set(['h', 'b', 'g', 'd']);
 document.addEventListener('keydown', e => {
   const k = e.keyCode, retour = k === 461 || k === 27 || k === 8; if (retour || CLAV[k] !== undefined) e.preventDefault(); activite = performance.now();
+  if (TC.enfonce(pads()) >= 0 || performance.now() - dernier.t < 250) { if (manettes.k !== k) { manettes.k = k; noter('touche ' + k + ' avec le bouton ' + dernier.i); } e.preventDefault(); return; } // la TV double certains boutons de la manette en touches de télécommande
   if (G.enJeu() && !feuille) { if (retour) { if (performance.now() - pad.vu > 300) menuJeu(); } else if (CLAV[k] !== undefined) pad.touches |= 1 << CLAV[k]; return; } // rond de la manette peut aussi arriver comme « Retour »
   const d = { 37: 'g', 38: 'h', 39: 'd', 40: 'b' }[k]; if (d) une(d, 'c'); else if (k === 13) { if (!e.repeat) une('ok', 'c'); } else if (k === 403) { if (!e.repeat) une('options', 'c'); } else if (retour) une('retour', 'c');
 });
@@ -385,7 +406,7 @@ function tour(t) {
   if (besoin > 0) { besoin--; if (suite && b < 200) mesurer(b); suite = true; const c = performance.now(); dessiner(); const d = performance.now() - c; calc += d; if (d > calcP) calcP = d; } else suite = false;
 }
 async function depart() {
-  noter('ouverture'); await Promise.all([700, 800, 900].map(p => document.fonts.load(p + ' 40px Raleway', 'é'))); await S.ouvrir(); S.place(); muet = await S.reglage('muet', false); options.exclus = (await S.reglage('exclus', [])).length; preparerSons();
+  noter('ouverture'); await Promise.all([700, 800, 900].map(p => document.fonts.load(p + ' 40px Raleway', 'é'))); await S.ouvrir(); await TC.charger(); S.place(); muet = await S.reglage('muet', false); options.exclus = (await S.reglage('exclus', [])).length; preparerSons();
   try { N.brancher(window.ESSAI_BASE); if (await N.charger()) { $('iNua').classList.add('ok'); suivreOffres(); } } catch (e) { noter('liaison ' + e.message); }
   await DEPOT.ouvrir((n, t) => { montre('recu'); $('recuT').textContent = 'Déplacement de tes jeux dans la mémoire de la TV : ' + n + ' sur ' + t; $('recuB').style.width = n / t * 100 + '%'; }); cache('recu');
   await charger(false); if (rangs.length) { for (let i = 0; i < 40; i++) avancer(.05); lancer(true); lan.t = 1.9; dessiner(); lan.t = .3; dessiner(); finLancer(); revenir(); } else accueilVide();
@@ -394,4 +415,4 @@ async function depart() {
 }
 window.essai = { etat: () => ({ jeux: jeux.map(j => j.t), rangs: rangs.length, choisi: rangs.length ? choisi().j.t : null, jeu: G.enJeu(), lan: !!lan, feuille: feuille ? $('fT').textContent : null, relie: N.relie() }), S, N, fige: () => { for (let i = 0; i < 90; i++) avancer(.05); dessiner(); } };
 depart().catch(e => { noter('DÉPART ' + (e.stack || e)); montre('vide'); $('videT').textContent = 'Koalarcade n’a pas pu démarrer'; $('videP').textContent = e.message; });
-document.addEventListener('visibilitychange', () => { activite = performance.now(); if (!document.hidden && G.enJeu()) menuJeu(); });
+document.addEventListener('visibilitychange', () => { activite = performance.now(); if (document.hidden) sortie('caché'); else { if (G.enJeu()) menuJeu(); retourEcran(); } });
