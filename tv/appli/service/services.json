@@ -1,0 +1,5 @@
+{
+  "id": "com.koala.arcade.service",
+  "description": "Stockage des jeux de Koalarcade Rétro",
+  "services": [{ "name": "com.koala.arcade.service", "description": "Garde les jeux dans la mémoire de la TV" }]
+}

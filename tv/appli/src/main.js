@@ -14,6 +14,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { $, attendre, delai, noter, VERSION } from './outils.js';
 import * as S from './stock.js';
 import * as N from './nuage.js';
+import * as DEPOT from './roms.js';
 import * as RX from './recevoir.js';
 import * as G from './jeu.js';
 const SYS = { gba: 'Game Boy Advance', gbc: 'Game Boy Color', gb: 'Game Boy', nes: 'NES', snes: 'Super Nintendo', md: 'Mega Drive', sms: 'Master System' };
@@ -256,7 +257,7 @@ function aller(d) { if (!rangs.length) return; const r = rangs[y]; if (d === 'g'
 /* ---- bibliothèque ---- */
 let jeux = [], reprises = new Set();
 async function charger(garder) {
-  const roms = new Set(await S.cles('roms')); jeux = (await S.tout('jeux')).filter(j => roms.has(j.k) && SYS[j.s] && G.COEUR[j.s]).sort((a, b) => a.t.localeCompare(b.t, 'fr', { numeric: true })); reprises = new Set(await S.cles('reprises'));
+  const roms = new Set(await DEPOT.cles()); jeux = (await S.tout('jeux')).filter(j => roms.has(j.k) && SYS[j.s] && G.COEUR[j.s]).sort((a, b) => a.t.localeCompare(b.t, 'fr', { numeric: true })); reprises = new Set(await S.cles('reprises'));
   const ici = garder && rangs.length ? choisi().j.k : null; if (!jeux.length) { rangs.forEach(r => r.b.forEach(b => b.jeter())); rangs = []; y = 0; return; }
   ranger(jeux); y = Math.min(y, rangs.length - 1); if (ici) rangs.some((r, n) => { const i = r.b.findIndex(b => b.j.k === ici); if (i < 0) return false; y = n; r.i = i; return true; }); defile = y; rangs.forEach((r, n) => { r.k = n === y ? 1 : 0; }); viser(); besoin = 3; habiller();
 }
@@ -338,9 +339,10 @@ function options() {
 const B = 0, Y_ = 1, SEL = 2, START = 3, HAUT = 4, BAS = 5, GAU = 6, DRO = 7, A = 8, X = 9, L1 = 10, R1 = 11, L2 = 12, STD = [B, A, Y_, X, L1, R1, L2, -1, SEL, START, -1, -1, HAUT, BAS, GAU, DRO], CLAV = { 37: GAU, 38: HAUT, 39: DRO, 40: BAS, 13: A, 403: B, 404: START, 405: SEL, 406: Y_ };
 const pad = { neuf: true, touches: 0, vu: 0, menu: 0 }; let pav = null, rep = 0, der = {}, activite = performance.now(), dernierClav = 0; const DIR = { 12: 'h', 13: 'b', 14: 'g', 15: 'd' };
 const pads = () => { try { return [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(p => p && p.connected); } catch (e) { return []; } };
+let acc = false; // R2 est une gâchette progressive : un doigt posé dessus n'accélère pas
 function boutons() {
-  let b = 0, vite = false, menu = false; for (const p of pads()) { p.buttons.forEach((x, i) => { if (x.pressed && STD[i] >= 0) b |= 1 << STD[i]; }); const [ax, ay] = p.axes; if (ax < -.5) b |= 1 << GAU; if (ax > .5) b |= 1 << DRO; if (ay < -.5) b |= 1 << HAUT; if (ay > .5) b |= 1 << BAS; if (p.buttons[7] && p.buttons[7].pressed) vite = true; if (p.buttons[16] && p.buttons[16].pressed || p.buttons[8] && p.buttons[8].pressed && p.buttons[9] && p.buttons[9].pressed) menu = true; }
-  if (b || vite) pad.vu = performance.now(); if (pad.neuf) { if (b || menu) return { b: 0, vite: false }; pad.neuf = false; } // les boutons du menu ne passent pas dans le jeu
+  let b = 0, vite = false, menu = false; for (const p of pads()) { p.buttons.forEach((x, i) => { if (x.pressed && STD[i] >= 0) b |= 1 << STD[i]; }); const [ax, ay] = p.axes; if (ax < -.5) b |= 1 << GAU; if (ax > .5) b |= 1 << DRO; if (ay < -.5) b |= 1 << HAUT; if (ay > .5) b |= 1 << BAS; if (p.buttons[7] && (p.buttons[7].value > (acc ? .3 : .55))) vite = true; if (p.buttons[16] && p.buttons[16].pressed || p.buttons[8] && p.buttons[8].pressed && p.buttons[9] && p.buttons[9].pressed) menu = true; }
+  acc = vite; if (b || vite) pad.vu = performance.now(); if (pad.neuf) { if (b || menu) return { b: 0, vite: false }; pad.neuf = false; } // les boutons du menu ne passent pas dans le jeu
   if (menu) { pad.neuf = true; menuJeu(); return { b: 0, vite: false }; } return { b: b | pad.touches, vite };
 }
 function une(d, src) {
@@ -385,6 +387,7 @@ function tour(t) {
 async function depart() {
   noter('ouverture'); await Promise.all([700, 800, 900].map(p => document.fonts.load(p + ' 40px Raleway', 'é'))); await S.ouvrir(); S.place(); muet = await S.reglage('muet', false); options.exclus = (await S.reglage('exclus', [])).length; preparerSons();
   try { N.brancher(window.ESSAI_BASE); if (await N.charger()) { $('iNua').classList.add('ok'); suivreOffres(); } } catch (e) { noter('liaison ' + e.message); }
+  await DEPOT.ouvrir((n, t) => { montre('recu'); $('recuT').textContent = 'Déplacement de tes jeux dans la mémoire de la TV : ' + n + ' sur ' + t; $('recuB').style.width = n / t * 100 + '%'; }); cache('recu');
   await charger(false); if (rangs.length) { for (let i = 0; i < 40; i++) avancer(.05); lancer(true); lan.t = 1.9; dessiner(); lan.t = .3; dessiner(); finLancer(); revenir(); } else accueilVide();
   const g = R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); noter('puce ' + (x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : '?') + ', ' + jeux.length + ' jeux'); requestAnimationFrame(tour);
   if (N.relie()) { try { for (const d of await N.distantes()) { const j = jeux.find(x => x.k === d.k); if (j && d.t > (j.p || 0)) { j.p = d.t; await S.ecrire('jeux', j.k, j); } } } catch (e) { noter('parties en ligne : ' + e.message); } N.envoyerTout(); }
