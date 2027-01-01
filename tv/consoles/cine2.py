@@ -183,16 +183,17 @@ if mode=='film':
         for o in VC: o.hide_render=t<.43; o.keyframe_insert('hide_render',frame=f)
     L_=[int(x) for x in sys.argv[7].split(',')] if len(sys.argv)>7 else range(int(sys.argv[5]),int(sys.argv[6]))
     import json
+    DEMI=.5 if os.environ.get('DEMI') else 0 # images intermédiaires, pour 60 par seconde
     from bpy_extras.object_utils import world_to_camera_view as vue
     if PASSE=='coins':
         R_=[]
         def coins(o,ids): return [[round(q.x*1920,2),round((1-q.y)*1080,2)] for q in (vue(S,K,o.matrix_world@o.data.vertices[i].co) for i in ids)]
         for f in L_:
             d={'e':[],'l':[]}
-            for g in (f-.225,f+.225):
+            for g in (f+DEMI-.225,f+DEMI+.225):
                 S.frame_set(math.floor(g),subframe=g-math.floor(g)); bpy.context.view_layer.update(); d['e'].append(coins(ecr,(0,1,2,3)))
             vus=[]
-            for g in (f-.225,f+.225):
+            for g in (f+DEMI-.225,f+DEMI+.225):
                 S.frame_set(math.floor(g),subframe=g-math.floor(g)); bpy.context.view_layer.update(); M=lb.matrix_world; n=(M.to_3x3()@Vector((0,1,0))); vers=K.location-M.translation; vus.append(n.dot(vers)>0)
                 d['l'].append(coins(lb,(4,5,6,7) if vus[0] else (0,1,2,3)))
             R_.append(d)
@@ -201,7 +202,7 @@ if mode=='film':
     for f in L_:
         n=out%f
         if os.path.exists(n): continue
-        S.frame_set(f); S.render.filepath=n+'.tmp.png'; bpy.ops.render.render(write_still=True); os.rename(n+'.tmp.png',n)
+        S.frame_set(f,subframe=DEMI); S.render.filepath=n+'.tmp.png'; bpy.ops.render.render(write_still=True); os.rename(n+'.tmp.png',n)
 
     sys.exit()
 if mode=='etagere':
