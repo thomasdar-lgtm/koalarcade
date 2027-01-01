@@ -23,6 +23,7 @@ import * as G from './jeu.js';
 import { rendus, portable } from './image.js';
 import { adoucir } from './son.js';
 import * as C from './codes.js';
+import { CONSOLES, Posee, Film, toileEcran, dessin } from './cine.js';
 const EPAIS = .24, ECART = .3;
 // lampe de la pièce : fraîche le matin, claire à midi, dorée le soir, tamisée la nuit
 const JOUR = { value: new T.Color(1, .74, .5) }, DOUCE = { value: new T.Color(1, .965, .91) }, HEURES = [[0, .78, .47, .28], [6, .8, .52, .36], [8.5, .98, .82, .66], [13, 1.06, .93, .8], [17, 1.05, .82, .58], [19.5, 1, .7, .43], [22, .86, .55, .33], [24, .78, .47, .28]];
@@ -161,15 +162,33 @@ function texCart(j, face) { // face, dos et couleur du plastique dans la même i
     const X = T0 * .5 + W * .06; for (let i = 0; i < 4; i++) for (const [vx, vy] of [[.02, .2], [.8, .2], [.02, .86], [.8, .86]]) if (i === 0) { g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(X + W * vx + 20, H * vy, 13, 0, 7); g.fill(); } fonce(T0 * .5 + W * .2, H * .3, W * .5, H * .42, .1); clair(T0 * .5 + W * .2, H * .72, W * .5, 2, .15);
   });
 }
-let lan = null; const lisse = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); }, sorti = x => 1 - Math.pow(1 - x, 3), pct = (a, b, t) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+let lan = null; const ss = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * x * (x * (6 * x - 15) + 10); }, lisse = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); }, sorti = x => 1 - Math.pow(1 - x, 3), pct = (a, b, t) => Math.max(0, Math.min(1, (t - a) / (b - a)));
 function lancer(vide) {
-  if (lan || !rangs.length) return; const b = choisi(), j = b.j, img = face(j), tc = texCart(j, img), cart = new T.Mesh(geoCart(j.s), matBoite(tc, false, LL)), bo = new T.Mesh(geo(j.s), matBoite(b.m.material.uniforms.map.value, false, { ...LL, bas: { value: -1 }, k: { value: 1 } }));
+  if (lan || !rangs.length) return; const b = choisi(), j = b.j; if (!vide && lancerFilm(j)) return; const img = face(j), tc = texCart(j, img), cart = new T.Mesh(geoCart(j.s), matBoite(tc, false, LL)), bo = new T.Mesh(geo(j.s), matBoite(b.m.material.uniforms.map.value, false, { ...LL, bas: { value: -1 }, k: { value: 1 } }));
   cart.frustumCulled = bo.frustumCulled = false; const z = .32, e = F / (D - z), px = (b.x + (rangs[y].cx || 0)) * e, py = 344 * 0 + (Y0 - 344) + (CY - .055 - b.h * .55) * e; // place de la boîte à l'écran au départ
   LL.ton.value.set(TON[j.s][0]); uC.ton.value.set(TON[j.s][0]); uC.corps.value.set(TON[j.s][1]).lerp(tmp.set(TON[j.s][2]), .25); LL.sx.value = 0; GL.clear(); GL.add(cart, bo);
   lan = { t: 0, b, j, cart, bo, tc, x0: px / 250, y0: (482 - py) / 250, vide, hc: FC[j.s][1], sc: Math.min(1, b.w * 1.62 * .92 / (FC[j.s][0] + .04)) }; if (!vide) { $('haut').style.opacity = 0; jouerSon('lancement', .65); jouerSon('clac', 1, POSE - .06); suivre(j); } besoin = 3;
 }
 const FIN = 3.12, IMPACT = 1.96, POSE = 1.74;
-function finLancer(annule) { const l = lan; if (!l) return; lan = null; l.tc.dispose(); GL.clear(); l.cart.material.dispose(); l.bo.material.dispose(); if (l.vide) return; if (annule) { revenir(); } else partir(l.j); besoin = 3; }
+/* ---- consoles posées et leur cinématique ---- */
+const posees = {}, films = {}, ecrans = new Map(); let filEcran = 0;
+const poser = s => posees[s] || (posees[s] = new Posee(s, tex, dem));
+async function vueDe(j) { if (!ecrans.has(j.k)) { let v = null; try { const b = await S.reglage('derniere:' + j.k, null); if (b) v = await createImageBitmap(b); } catch (e) { /* pas encore de partie */ } ecrans.set(j.k, v); if (ecrans.size > 24) { const [k, x] = ecrans.entries().next().value; if (k !== j.k) { ecrans.delete(k); if (x) x.close(); } } } return ecrans.get(j.k); }
+/** L'écran de la console suit le jeu choisi ; ailleurs, il garde le dernier jeu de cette machine. */
+function suivreEcran(tout) {
+  clearTimeout(filEcran); const faire = async () => { for (const s of Object.keys(CONSOLES)) {
+    if (!rangs.some(r => r.c.some(c => c.s === s))) continue; const c = choisi().j, p = poser(s); let j = c.s === s ? c : null; if (!j && p.cle && jeux.some(x => x.k === p.cle)) continue; if (!j) j = jeux.filter(x => x.s === s).sort((a, b) => (b.p || 0) - (a.p || 0))[0]; if (!j) continue;
+    const v = await vueDe(j); if (lan || !rangs.length || c !== choisi().j) return; if (p.cle !== j.k) { const t = dessin(toileEcran(v, face(j)), true); R.initTexture(t); p.montrer(j.k, t); } const f = films[s]; if (f && c.s === s) { const neuf = f.cle !== j.k; f.preparer(j.k, v, face(j)); if (neuf) { R.initTexture(f.eE); R.initTexture(f.eT); } f.prechauffer(); }
+  } }; if (tout) return faire().catch(e => noter('écran ' + e.message)); filEcran = setTimeout(() => faire().catch(e => noter('écran ' + e.message)), 260);
+}
+let montage = false;
+async function chargerFilms() { if (montage) return; montage = true; for (const s of Object.keys(CONSOLES)) { if (films[s] || !jeux.some(j => j.s === s)) continue; try { const f = await Film.charger(s); f.prechauffer(); for (let i = 0; i < 100 && !f.pret(); i++) await attendre(40); films[s] = f; const c = new T.WebGLRenderTarget(8, 8); R.setRenderTarget(c); f.dessiner(R, 0, 0, 0, DOUCE.value); f.arreter(); R.setRenderTarget(null); c.dispose(); noter('cinématique ' + s + ' prête'); dem(); } catch (e) { noter('cinématique ' + s + ' : ' + e.message); } } montage = false; suivreEcran(); }
+function lancerFilm(j) {
+  const f = films[j.s]; if (!f || !f.pret() || niveau > 1) return false; f.preparer(j.k, ecrans.get(j.k), face(j)); f.demarrer(); const q = y + 1, n = !rangs[y].c.some(c => c.s === j.s) && rangs[q] && rangs[q].c.some(c => c.s === j.s) ? q : y, r = rangs[n], c = r.c.find(c => c.s === j.s), ici = c ? (c.x - CONSOLES[j.s].centre - GAUCHE + r.x) * 250 : -760, Y = c ? (n - defile) * PLAQUE : 0;
+  lan = { film: f, j, t: 0, t0: performance.now(), r: n, lampe: DOUCE.value.clone().multiplyScalar(c ? .1 + .9 * r.k : 1), posee: c && ici > -700 ? poser(j.s) : null, dx: Math.max(-900, ici), dy: Y }; $('haut').style.opacity = 0; const k = CONSOLES[j.s].choc;
+  voix = []; bout('lancement', .65, 0, 0, .46); bout('lancement', .65, k - 1, 1, .5); bout('lancement', .75, k + .12, 2.06, 3); bout('clac', 1, k - .275, 0, 2); suivre(j); besoin = 3; return true;
+}
+function finLancer(annule) { const l = lan; if (!l) return; lan = null; if (l.film) { if (!annule) noter('cinématique : ' + l.film.vus + ' images, ' + l.film.rates + ' en retard'); l.film.arreter(); if (annule) revenir(); else partir(l.j); besoin = 3; return; } l.tc.dispose(); GL.clear(); l.cart.material.dispose(); l.bo.material.dispose(); if (l.vide) return; if (annule) { revenir(); } else partir(l.j); besoin = 3; }
 let retourLum = 1;
 function scene(l) {
   const t = l.t, h = l.b.h, a = sorti(pct(0, .5, t)), S0_ = 1.1 * (F / (D - .32)) / 250, S = S0_ + (1.62 - S0_) * a, chute = Math.pow(pct(.98, 1.42, t), 2.2), noir = 1 - lisse(2.68, 3.07, t), sc0 = l.sc, cy = 1.72 - l.hc * sc0 - h * .81;
@@ -195,6 +214,8 @@ let ac = null; const sons = {}; let dernierToc = 0;
 function preparerSons() { try { ac = new AudioContext(); } catch (e) { return; } Object.entries({ toc0: S0, toc1: S1, toc2: S2, etage: SE, lancement: SL, clac: KA }).forEach(([n, d]) => ac.decodeAudioData(d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength)).then(b => { sons[n] = b; }).catch(e => noter('son ' + n + ' ' + e.message))); }
 let voix = null, muet = false;
 function jouerSon(n, vol, dans) { if (muet || !ac || !sons[n]) return; if (ac.state !== 'running') ac.resume(); const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = sons[n]; if (n.startsWith('toc')) s.playbackRate.value = .97 + Math.random() * .06; g.gain.value = vol; s.connect(g).connect(ac.destination); g.gain.value = vol; s.start(ac.currentTime + (dans || 0)); if (n === 'lancement') voix = [g]; else if (dans) voix.push(g); }
+/** un morceau d'un son, avec de courts fondus */
+function bout(n, vol, dans, de, duree) { if (muet || !ac || !sons[n]) return; if (ac.state !== 'running') ac.resume(); const s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime + Math.max(0, dans), d = Math.min(duree, sons[n].duration - de); s.buffer = sons[n]; g.gain.setValueAtTime(de ? 0 : vol, t); if (de) g.gain.linearRampToValueAtTime(vol, t + .05); g.gain.setValueAtTime(vol, t + Math.max(.06, d - .12)); g.gain.linearRampToValueAtTime(0, t + d); s.connect(g).connect(ac.destination); s.start(t, de, d); voix.push(g); }
 function toc() { const t = performance.now(); if (t - dernierToc < 60) return; dernierToc = t; jouerSon('toc' + Math.floor(Math.random() * 3), .55); }
 /* ---- étagères ---- */
 let rangs = [], y = 0, defile = 0, manette = false;
@@ -203,8 +224,8 @@ function ranger(jeux) {
   rangs.forEach(r => { r.b.forEach(b => b.jeter()); r.p.forEach(p => { p.m.material.map.dispose(); p.m.material.dispose(); p.m.geometry.dispose(); }); });
   const la = new Set(jeux.map(j => j.k)); for (const [k, h] of habits) if (!la.has(k)) { if (h.t) h.t.dispose(); habits.delete(k); }
   const lots = [], der = jeux.filter(j => j.p).sort((a, b) => b.p - a.p).slice(0, 6); if (der.length) lots.push([{ nom: 'Reprendre', l: der, seul: 1 }]); const fav = jeux.filter(j => favoris.has(j.k)); if (fav.length) lots.push([{ nom: 'Favoris', l: fav, seul: 1 }]); let place = 0;
-  Object.keys(SYS).forEach(s => { const l = jeux.filter(j => j.s === s); if (!l.length) return; const w = l.length * pas((FORME[s] || [1])[0]) + .3, d = lots[lots.length - 1]; if (d && !d[0].seul && place + w < 7.6) { d.push({ nom: SYS[s], l }); place += w; } else { lots.push([{ nom: SYS[s], l }]); place = w; } });
-  rangs = lots.map((g, n) => { const r = { n, b: [], p: [], seul: !!g[0].seul, x: 0, vx: 0, k: n ? 0 : 1, i: 0, ton: new T.Color(TON[g[0].l[0].s][0]) }; let x = GAUCHE; g.forEach(o => { const x0 = x; o.l.forEach(j => { const w = pas((FORME[j.s] || [1])[0]); r.b.push(new Boite(j, r, x + (w - ECART) / 2)); x += w; }); const p = plaque(o.nom, o.seul ? '' : o.l.length + (o.l.length > 1 ? ' jeux' : ' jeu')); r.p.push({ m: p, a: x0, z: x - ECART }); x += .3; }); r.fin = x - .3 - ECART; return r; });
+  Object.keys(SYS).forEach(s => { const l = jeux.filter(j => j.s === s); if (!l.length) return; const w = l.length * pas((FORME[s] || [1])[0]) + .3 + (CONSOLES[s] ? CONSOLES[s].place : 0), d = lots[lots.length - 1]; if (d && !d[0].seul && place + w < 7.6) { d.push({ nom: SYS[s], l, s }); place += w; } else { lots.push([{ nom: SYS[s], l, s }]); place = w; } });
+  rangs = lots.map((g, n) => { const r = { n, b: [], p: [], c: [], seul: !!g[0].seul, x: 0, vx: 0, k: n ? 0 : 1, i: 0, ton: new T.Color(TON[g[0].l[0].s][0]) }; let x = GAUCHE; g.forEach(o => { const x0 = x, K = CONSOLES[o.s]; if (K) { r.c.push({ s: o.s, x: x + K.centre }); x += K.place; } o.l.forEach(j => { const w = pas((FORME[j.s] || [1])[0]); r.b.push(new Boite(j, r, x + (w - ECART) / 2)); x += w; }); const p = plaque(o.nom, o.seul ? '' : o.l.length + (o.l.length > 1 ? ' jeux' : ' jeu')); r.p.push({ m: p, a: x0, z: x - ECART }); x += .3; }); r.fin = x - .3 - ECART; return r; });
 }
 const choisi = () => rangs[y].b[rangs[y].i];
 function viser() { const r = rangs[y], b = choisi(); let x = r.cx || 0; if (b.x + x < -2.55) x = -2.55 - b.x; if (b.x + x > 2.55) x = 2.55 - b.x; r.cx = Math.max(Math.min(0, 3.42 - r.fin), Math.min(0, x)); besoin = 3; texte(); }
@@ -216,19 +237,23 @@ function avancer(dt) {
 }
 let spotX = GAUCHE;
 function dessiner() {
-  R.setRenderTarget(null); R.clear(); const nuit = lan ? scene(lan) : retourLum;
+  R.setRenderTarget(null); R.clear(); const nuit = lan ? lan.film ? 1 - lisse(0, .62, lan.t) : scene(lan) : retourLum;
   if (nuit > .004 && rangs.length) rangs.forEach((r, n) => {
     const Y = Y0 + (n - defile) * PLAQUE; if (Y > HAUTE || Y < -PLAQUE * .9) return;
     const ton = r.k > .5 || r.p.length > 1 && r.k > 0 ? vif : r.ton, sort = Math.max(0, Math.min(1, 1 - (defile - n) * 1.4)) * nuit, f = (.3 + .7 * r.k) * sort;
     uni.ton.value.copy(ton).lerp(tmp.set('#fff'), .03); uni.a.value = 2.1 * f; uni.b.value = .5 * r.k * sort; uni.px.value = 960 + spotX * 252; pan.position.y = Y + PLAQUE / 2; R.render(fond, orth);
     cadrer(Y); corps.children.length = 0; miroir.children.length = 1; const x2 = LARG / 2 / 250 + .8;
-    r.b.forEach(b => { if (Math.abs(b.x + r.x) > x2 || lan && lan.b === b) return; b.poser(r.x); corps.children.push(b.p, b.o, b.m); miroir.children.push(b.q); });
+    r.b.forEach(b => { if (Math.abs(b.x + r.x) > x2 || lan && !lan.film && lan.b === b) return; b.poser(r.x); corps.children.push(b.p, b.o, b.m); miroir.children.push(b.q); });
     r.p.forEach(p => { const w = p.m.userData.w; p.m.position.x = Math.max(p.a + r.x, Math.min(GAUCHE - .02, p.z + r.x - w)) + w / 2; corps.children.push(p.m); });
     r.p.forEach(p => p.m.material.color.setScalar((.13 + .75 * r.k) * sort + .02 * nuit));
     LUM.ton.value.copy(ton); LUM.k.value = r.k * sort; LUM.f.value = f; LUM.sx.value = spotX;
+    r.c.forEach(c => { const p = poser(c.s), dx = (c.x - CONSOLES[c.s].centre - GAUCHE + r.x) * 250, dy = Y - Y0; if (dx < -700 || dx > LARG) return; const parti = lan && lan.film && lan.j.s === c.s && r.n === lan.r; p.dessiner(R, dx, dy, DOUCE.value, r.k, sort, parti ? 'socle' : 'tout'); });
     R.clearDepth(); if (niveau < 1) { R.clearStencil(); corps.visible = false; miroir.visible = true; R.render(M, cam); R.clearDepth(); } miroir.visible = false; corps.visible = true; R.render(M, cam);
   });
-  if (lan) { R.clearDepth(); R.render(GC, orth); R.render(GL, camL); R.render(GH, orth); }
+  if (lan && lan.film) {
+    const l = lan, d = l.film.depart(l.t), e = l.film.dessiner(R, l.t, l.dx * d, l.dy * d, l.lampe); if (l.posee && l.t < .12) l.posee.dessiner(R, l.dx, l.dy, DOUCE.value, rangs[l.r].k, 1 - l.t / .12, 'pose');
+    if (e > .01 && l.film.ton) { const o = ss(2.42, 3.25, l.t); hFente.visible = hLigne.visible = braises.visible = false; hLarge.position.set(960, 540, 0); hLarge.scale.set(1500 + o * 1600, 1000 + o * 1100, 1); hLarge.material.color.copy(l.film.ton).multiplyScalar(.16 * e * (1 - o)); R.render(GH, orth); hFente.visible = hLigne.visible = true; }
+  } else if (lan) { R.clearDepth(); R.render(GC, orth); R.render(GL, camL); R.render(GH, orth); }
 }
 let lent = 0, av = 0, mes = [], suite = false, niveau = 0;
 let calc = 0, calcP = 0, chauffe = 40, pire = 0;
@@ -250,10 +275,10 @@ function apercu(j) {
   clearTimeout(filVue); const im = $('vueG'); if (apercu.k !== j.k) im.classList.remove('vu'); apercu.k = j.k;
   filVue = setTimeout(async () => { if (!vues.has(j.k)) { const b = await S.reglage('derniere:' + j.k, null).catch(() => null); vues.set(j.k, b ? URL.createObjectURL(b) : null); if (vues.size > 30) { const [k, u] = vues.entries().next().value; if (k !== j.k) { vues.delete(k); if (u) URL.revokeObjectURL(u); } } } const u = vues.get(j.k); if (!u || apercu.k !== j.k) return; if (im.src !== u) { im.src = u; try { await im.decode(); } catch (e) { return; } } if (apercu.k === j.k) im.classList.add('vu'); }, 320);
 }
-const oublierVue = k => { const u = vues.get(k); if (u) URL.revokeObjectURL(u); vues.delete(k); apercu.k = null; $('vueG').classList.remove('vu'); };
+const oublierVue = k => { const v = ecrans.get(k); if (v) v.close(); ecrans.delete(k); for (const s in posees) if (posees[s].cle === k) posees[s].cle = null; for (const s in films) if (films[s].cle === k) films[s].cle = null; const u = vues.get(k); if (u) URL.revokeObjectURL(u); vues.delete(k); apercu.k = null; $('vueG').classList.remove('vu'); };
 function basculerFavori() { const j = choisi().j; if (favoris.has(j.k)) favoris.delete(j.k); else favoris.add(j.k); S.regler('favoris', [...favoris]).catch(() => {}); dire(favoris.has(j.k) ? '« ' + j.t + ' » est dans tes favoris' : '« ' + j.t + ' » n’est plus dans tes favoris', 3000); toc(); const s = y, seul = rangs[y].seul; charger(true).then(() => { if (seul) { y = Math.min(s, rangs.length - 1); rangs[y].i = Math.min(rangs[y].i, rangs[y].b.length - 1); viser(); } }); }
 function texte() {
-  if (!rangs.length) return; const j = choisi().j, n = $('nom'); n.textContent = j.t; apercu(j); n.className = j.t.length > 30 ? 'long' : ''; $('det').textContent = SYS[j.s] + '  ·  ' + (j.p ? quand(j.p) : 'Jamais joué') + (temps[j.k] && duree(temps[j.k]) ? '  ·  ' + duree(temps[j.k]) : ''); $('etoile').hidden = !favoris.has(j.k); $('haut').style.setProperty('--ton', TON[j.s][0]);
+  if (!rangs.length) return; const j = choisi().j, n = $('nom'); n.textContent = j.t; apercu(j); suivreEcran(); n.className = j.t.length > 30 ? 'long' : ''; $('det').textContent = SYS[j.s] + '  ·  ' + (j.p ? quand(j.p) : 'Jamais joué') + (temps[j.k] && duree(temps[j.k]) ? '  ·  ' + duree(temps[j.k]) : ''); $('etoile').hidden = !favoris.has(j.k); $('haut').style.setProperty('--ton', TON[j.s][0]);
   const h = touche(manette ? 'croix' : 'OK', reprises.has(j.k) ? 'Reprendre' : 'Jouer') + touche(manette ? 'triangle' : 'c-#e8c21c', 'Favori') + touche(manette ? 'carre' : 'c-#d8283a', 'Options'); if (h !== texte.h) { texte.h = h; $('aide').innerHTML = h; }
 }
 function aller(d) { if (!rangs.length) return; const r = rangs[y]; if (d === 'g' && r.i > 0) r.i--; else if (d === 'd' && r.i < r.b.length - 1) r.i++; else if (d === 'h' && y > 0 || d === 'b' && y < rangs.length - 1) { const m = choisi().x + (r.cx || 0); y += d === 'h' ? -1 : 1; const q = rangs[y]; let e = 9; q.b.forEach((b, i) => { const k = Math.abs(b.x + (q.cx || 0) - m); if (k < e) { e = k; q.i = i; } }); } else return; if (d === 'h' || d === 'b') jouerSon('etage', .7); else toc(); viser(); }
@@ -264,7 +289,7 @@ async function charger(garder, avance) {
   const roms = new Set(await DEPOT.cles()); jeux = (await S.tout('jeux')).filter(j => roms.has(j.k) && SYS[j.s] && G.COEUR[j.s]).sort((a, b) => a.t.localeCompare(b.t, 'fr', { numeric: true })); reprises = new Set(await S.cles('reprises'));
   await toutHabiller(jeux, avance);
   const ici = garder && rangs.length ? choisi().j.k : null; if (!jeux.length) { rangs.forEach(r => { r.b.forEach(b => b.jeter()); }); rangs = []; y = 0; return; }
-  ranger(jeux); y = Math.min(y, rangs.length - 1); if (ici) rangs.some((r, n) => { const i = r.b.findIndex(b => b.j.k === ici); if (i < 0) return false; y = n; r.i = i; return true; }); defile = y; rangs.forEach((r, n) => { r.k = n === y ? 1 : 0; }); viser(); besoin = 3;
+  ranger(jeux); y = Math.min(y, rangs.length - 1); if (ici) rangs.some((r, n) => { const i = r.b.findIndex(b => b.j.k === ici); if (i < 0) return false; y = n; r.i = i; return true; }); defile = y; rangs.forEach((r, n) => { r.k = n === y ? 1 : 0; }); viser(); besoin = 3; if (!visible('ouv')) chargerFilms();
 }
 const revenir = () => { retourLum = 0; $('haut').style.opacity = 1; besoin = 3; };
 
@@ -418,7 +443,7 @@ function une(d, src) {
   if (rech) { toucheRech(d); return; }
   if (visible('lien')) { if (d === 'retour') fermerLien(); return; }
   if (G.enJeu() || visible('jeu')) return;
-  if (lan) { if (d === 'retour' && lan.t < 1.7) { if (voix) voix.forEach(g => g.gain.setTargetAtTime(0, ac.currentTime, .03)); finLancer(true); } return; }
+  if (lan) { if (d === 'retour' && lan.t < 1.7) { if (voix) voix.forEach(g => { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, .03); }); finLancer(true); } return; }
   if (d === 'retour') { quitterAppli(); return; } if (d === 'options') { options(); return; } if (d === 'favori') { if (rangs.length) basculerFavori(); return; } if (d === 'gg' || d === 'dd') { if (rangs.length) { const r = rangs[y]; r.i = Math.max(0, Math.min(r.b.length - 1, r.i + (d === 'dd' ? 5 : -5))); toc(); viser(); } return; }
   if (!rangs.length) { if (d === 'ok' && !N.relie()) relier(); else accueilVide(); return; }
   if (d === 'ok') { lancer(); return; } aller(d); texte();
@@ -471,18 +496,18 @@ const heure = () => { const d = new Date(); if (!window.essaiHeure) eclairer(d.g
 
 function tour(t) {
   requestAnimationFrame(tour); manettes(); const b = t - av, dt = Math.min(.05, b / 1000 || .016); av = t; if (G.enJeu() || visible('jeu') || !rangs.length || visible('nuit')) { suite = false; return; }
-  if (lan) { lan.t += dt; besoin = 2; if (lan.t > FIN) finLancer(); } else if (retourLum < 1) { retourLum = Math.min(1, retourLum + dt * 2.2); besoin = 2; } if (!rangs.length) return; if (avancer(dt)) besoin = 2;
+  if (lan) { lan.t = lan.fige ? lan.t : lan.film ? (performance.now() - lan.t0) / 1000 : lan.t + dt; besoin = 2; if (lan.t > (lan.film ? lan.film.C.fin : FIN)) finLancer(); } else if (retourLum < 1) { retourLum = Math.min(1, retourLum + dt * 2.2); besoin = 2; } if (!rangs.length) return; for (const s in posees) if (posees[s].avancer(dt)) besoin = 2; if (avancer(dt)) besoin = 2;
   if (besoin > 0) { besoin--; if (suite && b < 200) mesurer(b); suite = true; const c = performance.now(); dessiner(); const d = performance.now() - c; calc += d; if (d > calcP) calcP = d; } else suite = false;
 }
 async function depart() {
   noter('ouverture'); await Promise.all([700, 800, 900].map(p => document.fonts.load(p + ' 40px Raleway', 'é'))); await S.ouvrir(); const boites = S.tout('jeux').then(l => toutHabiller(l, (n, t) => { $('ouvT').textContent = 'Je prépare tes boîtes de jeux, une seule fois'; $('ouvI').style.visibility = 'visible'; $('ouvB').style.width = n / t * 100 + '%'; })).catch(e => noter('boîtes : ' + e.message)); await TC.charger(); S.place(); muet = await S.reglage('muet', false); temps = await S.reglage('temps', {}); favoris = new Set(await S.reglage('favoris', [])); await G.lireReglages(); adoucir(!!G.reglages().doux); options.exclus = (await S.reglage('exclus', [])).length; preparerSons();
   try { N.brancher(window.ESSAI_BASE); if (await N.charger()) { $('iNua').classList.add('ok'); suivreOffres(); } } catch (e) { noter('liaison ' + e.message); }
   await DEPOT.ouvrir((n, t) => { montre('recu'); $('recuT').textContent = 'Déplacement de tes jeux dans la mémoire de la TV : ' + n + ' sur ' + t; $('recuB').style.width = n / t * 100 + '%'; }); cache('recu'); await boites;
-  await charger(false); if (rangs.length) { for (let i = 0; i < 40; i++) avancer(.05); lancer(true); lan.t = 1.9; dessiner(); lan.t = .3; dessiner(); finLancer(); revenir(); } else accueilVide(); cache('ouv');
+  await charger(false); if (rangs.length) { for (let i = 0; i < 40; i++) avancer(.05); lancer(true); lan.t = 1.9; dessiner(); lan.t = .3; dessiner(); finLancer(); await suivreEcran(true); for (const s in posees) posees[s].avancer(1); revenir(); } else accueilVide(); cache('ouv'); chargerFilms();
   const g = R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); noter('puce ' + (x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : '?') + ', ' + jeux.length + ' jeux'); requestAnimationFrame(tour);
   while (couture) await attendre(300); // la synchronisation attend que l'accueil soit prêt
   if (N.relie()) { try { for (const d of await N.distantes()) { const j = jeux.find(x => x.k === d.k); if (j && d.t > (j.p || 0)) { j.p = d.t; await S.ecrire('jeux', j.k, j); } } } catch (e) { noter('parties en ligne : ' + e.message); } N.envoyerTout(); }
 }
-window.essai = { etat: () => ({ jeux: jeux.map(j => j.t), rangs: rangs.length, choisi: rangs.length ? choisi().j.t : null, jeu: G.enJeu(), lan: !!lan, feuille: feuille ? $('fT').textContent : null, relie: N.relie(), rech: rech ? [rech.q, rech.l.map(j => j.t)] : null, nom: $('nom').textContent, det: $('det').textContent, noms: rangs.map(r => r.b.length + (r.seul ? '*' : '')), verrou, msg: $('msg').textContent, badge: badge.t }), S, N, G, eclairer: h => { window.essaiHeure = 1; eclairer(h); besoin = 3; }, fige: () => { for (let i = 0; i < 90; i++) avancer(.05); dessiner(); } };
+window.essai = { etat: () => ({ jeux: jeux.map(j => j.t), rangs: rangs.length, choisi: rangs.length ? choisi().j.t : null, jeu: G.enJeu(), lan: !!lan, film: lan && lan.film ? lan.t : 0, films: Object.keys(films), feuille: feuille ? $('fT').textContent : null, relie: N.relie(), rech: rech ? [rech.q, rech.l.map(j => j.t)] : null, nom: $('nom').textContent, det: $('det').textContent, noms: rangs.map(r => r.b.length + (r.seul ? '*' : '')), verrou, msg: $('msg').textContent, badge: badge.t }), S, N, G, eclairer: h => { window.essaiHeure = 1; eclairer(h); besoin = 3; }, filmer: async t => { const l = lan; if (l && l.film) { const n = Math.min(l.film.im.length - 1, Math.floor(t * 30 + .001)); l.film.ici = Math.max(0, n - 2); for (let i = 0; i < 400 && !l.film.pr.get(n); i++) { l.film.suite(); await attendre(20); } l.t0 = performance.now() - t * 1000; l.t = t; l.film.n = -1; l.fige = true; dessiner(); } }, fige: () => { for (let i = 0; i < 90; i++) avancer(.05); dessiner(); } };
 depart().catch(e => { cache('ouv'); noter('DÉPART ' + (e.stack || e)); montre('vide'); $('videT').textContent = 'Koalarcade n’a pas pu démarrer'; $('videP').textContent = e.message; });
 document.addEventListener('visibilitychange', () => { activite = performance.now(); if (document.hidden) sortie('caché'); else { if (G.enJeu()) menuJeu(); retourEcran(); } });
