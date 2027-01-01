@@ -1234,6 +1234,24 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 #vFg .ov{z-index:5;background:linear-gradient(180deg,#05060c55,#05060cd9 34%,#05060cd9 72%,#05060c77);backdrop-filter:none;-webkit-backdrop-filter:none}#vFg .ov p{color:#dfe6ff}
 #vFg .ov p{font-size:14px;line-height:1.4;max-width:330px}#vFg .ov p b{font-size:26px;color:#fff}
 #fgTop{list-style:none;margin:6px 0 0;padding:0;width:min(270px,80vw);font-weight:800;font-size:14px}#fgTop li{display:flex;justify-content:space-between;padding:4px 10px;border-radius:9px}#fgTop li.new{background:#ffffff1f}#fgTop i{font-style:normal;color:var(--mut)}
+/* ---- flippers ---- */
+#vVp{--g:var(--sun);background:#05050b}
+#vVp .main{position:relative;padding:0;gap:0;touch-action:none;overflow:hidden}
+#vVp canvas{display:block}
+#vVp>.main>.back{position:absolute;left:5px;top:8px;width:44px;height:44px;z-index:8}
+#vpPause{position:absolute;right:0;bottom:0;width:44px;height:44px;z-index:3;border:0;background:none;color:#ffffff90;font:900 15px Roboto,Arial,sans-serif;letter-spacing:2px}
+#vpListe{position:absolute;inset:0;z-index:5;overflow-y:auto;touch-action:pan-y;padding:16px 12px 24px;background:#0a0a16;text-align:center}
+#vpListe[hidden],#vpOv[hidden]{display:none}
+#vpListe h3{margin:4px 50px 16px;font-size:22px;color:#fff}
+#vpListe p{font-size:11.5px;line-height:1.45;color:#9aa3c4;margin:18px 8px}
+#vpCartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.vpc{border:0;border-radius:16px;background:#171a30;color:#fff;padding:8px 8px 11px;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 4px 0 #0006}
+.vpc:active{transform:translateY(2px)}
+.vpc canvas{width:100%;height:auto;border-radius:10px;background:#0c0f22}
+.vpc b{font-size:16px;margin-top:4px}.vpc small{font-size:12px;color:#b6bede;line-height:1.3}
+#vVp .ov{z-index:5;background:#05060cdd;backdrop-filter:none;-webkit-backdrop-filter:none}
+#vpP{color:#e4e9ff;font-size:15px;line-height:1.45;max-width:330px;text-align:center}
+#vpP ul{text-align:left;padding-left:18px;margin:0 0 14px}#vpP li{margin-bottom:8px}#vpP b{font-size:20px;color:#fff}
 /* ---- en ligne ---- */
 .netst{width:min(94vw,430px);text-align:center;font-weight:700;font-size:13px;color:var(--mut);margin-top:-6px}
 .netst.on{color:var(--mint)}
@@ -1499,7 +1517,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
           <img class="art" src="img/minigolf.webp" alt="" width="160" height="160">
           <b>Mini-golf</b><span class="rec" id="hvMg"></span>
         </button>
-        <button class="tile" data-go="vFj" style="--g:var(--cyan)">
+        <button class="tile" data-go="vVp" style="--g:var(--cyan)">
           <img class="art" src="img/flipper.webp" alt="" width="160" height="160">
           <b>Flipper</b><span class="rec" id="hvFp"></span>
         </button>
@@ -2316,6 +2334,17 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
   </div>
 </section>
 
+<!-- FLIPPERS (code dans flipper-pro/, licence GPL v3) -->
+<section class="view" id="vVp">
+  <div class="main" id="vpZone">
+    <canvas id="vpCv"></canvas>
+    <button class="back" aria-label="Retour"><svg style="transform:rotate(180deg)"><use href="#arrow"/></svg></button>
+    <button id="vpPause" aria-label="Pause">II</button>
+    <div id="vpListe" hidden><h3>Choisis ta table</h3><div id="vpCartes"></div><p>Tables et règles : Vector Pinball, © Brian Nenninger, licence GPL v3. Code source sur GitHub : dozingcat/Vector-Pinball et thomasdar-lgtm/koalarcade.</p><button class="btn ghost" data-go="vFj">Les premiers essais</button></div>
+    <div class="ov" id="vpOv" hidden><h3 id="vpT"></h3><div id="vpP"></div><button class="btn" id="vpGo">Jouer</button><button class="btn ghost" id="vpAutre">Autre table</button><button class="btn ghost" id="vpMu">Musique : oui</button></div>
+  </div>
+</section>
+
 <!-- FLIPPER GRAND PLATEAU (code dans flipper2.js) -->
 <section class="view" id="vFg">
   <div class="main" id="fgZone">
@@ -2555,7 +2584,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 <script src="croises.js"></script>
 <script>
 'use strict';
-const APP_VERSION='2.25.0';
+const APP_VERSION='2.26.0';
 document.getElementById('ver').textContent='Koalarcade v'+APP_VERSION;
 document.getElementById('mVer').textContent='Version installée : v'+APP_VERSION;
 
@@ -2872,7 +2901,7 @@ function refreshHome(){
   const krb=store.get('krBest',0);$('hvKr').textContent=krb?'Record '+krb+' m':'Cours et saute les obstacles';
   const skb=store.get('skBest',0);$('hvSk').textContent=skb?'Record '+skb+' étages':'Empile au bon moment';
   const mgb=store.get('mgBest',0);$('hvMg').textContent=mgb?'Record '+mgb+' coups':'9 trous, le moins de coups';
-  const fpb=store.get('fj3Best',0);$('hvFp').textContent=fpb?'Record '+fpb.toLocaleString('fr-FR'):'Missions, grades et multibilles';
+  const fpb=Math.max(...[1,2,3,4,5,6,7,8,9].map(i=>store.get('vpBest'+i,0)));$('hvFp').textContent=fpb?'Record '+fpb.toLocaleString('fr-FR'):'9 tables';
   const bpb=store.get('bpBest',0);$('hvBp').textContent=bpb?'Record '+bpb:'Remplis lignes et carrés';
   const wsl=store.get('wsLevel',1);$('hvWs').textContent=wsl>1?'Niveau '+wsl:'Range chaque couleur';
   const sbl=store.get('sbLevel',1);$('hvSb').textContent=sbl>1?'Niveau '+sbl:'Pousse les caisses';
@@ -9339,5 +9368,8 @@ if('serviceWorker' in navigator){
 </script>
 <script src="flipper.js"></script>
 <script src="flipper2.js"></script>
+<script src="flipper-pro/planck.min.js"></script>
+<script src="flipper-pro/moteur.js"></script>
+<script src="flipper-pro/affichage.js"></script>
 </body>
 </html>

@@ -1,0 +1,1 @@
+package com.badlogic.gdx.physics.box2d; public class Fixture{public native Body getBody();public native Shape getShape();public native void setDensity(float d);public native void setSensor(boolean d);public native void setRestitution(float d);}

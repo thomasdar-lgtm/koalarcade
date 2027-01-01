@@ -1,0 +1,1 @@
+package com.badlogic.gdx.physics.box2d; import com.badlogic.gdx.math.*;import com.badlogic.gdx.utils.Array; public class BodyDef{public enum BodyType{StaticBody,KinematicBody,DynamicBody} public BodyType type;public Vector2 position;public boolean allowSleep;public float angle;}

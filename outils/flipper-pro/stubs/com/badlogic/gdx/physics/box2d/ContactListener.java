@@ -1,0 +1,1 @@
+package com.badlogic.gdx.physics.box2d; public interface ContactListener{void beginContact(Contact c);void endContact(Contact c);void preSolve(Contact c,Manifold m);void postSolve(Contact c,ContactImpulse i);}

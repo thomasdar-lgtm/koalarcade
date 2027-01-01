@@ -1,0 +1,1 @@
+package com.badlogic.gdx.physics.box2d; import com.badlogic.gdx.math.*;import com.badlogic.gdx.utils.Array; public class PolygonShape extends Shape{public native void setAsBox(float a,float b,Vector2 c,float d);}

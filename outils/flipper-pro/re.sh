@@ -1,0 +1,1 @@
+cd /home/claude/vpx; (cd tool && javac J2JS.java 2>&1 | grep -v Picked); java -cp tool J2JS out.js 2>&1 | grep -iv "picked\|^\["; python3 mk.py && sed "1i const planck=require('./package/dist/planck.js');" moteur.js > m_node.js && node --check m_node.js && echo SYNTAX-OK

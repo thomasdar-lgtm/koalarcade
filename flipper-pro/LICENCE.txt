@@ -1,0 +1,13 @@
+FLIPPERS DE KOALARCADE
+
+Les tables, leurs règles et le modèle de jeu viennent de Vector Pinball,
+(c) 2010-2026 Brian Nenninger - https://github.com/dozingcat/Vector-Pinball
+Licence : GNU General Public License, version 3 (voir GPL-3.0.txt).
+
+Modifications (janvier 2027) : code Java traduit automatiquement en JavaScript,
+physique confiée à planck.js, affichage, sons et textes français refaits pour
+Koalarcade. Les fichiers moteur.js et affichage.js sont distribués sous la même
+licence GPL v3. Les outils de traduction sont dans outils/flipper-pro.
+
+planck.js : licence MIT, (c) Erin Catto, Ali Shakiba - https://github.com/piqnt/planck.js
+Ce programme est distribué sans aucune garantie.

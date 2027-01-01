@@ -1,0 +1,1 @@
+package com.badlogic.gdx.physics.box2d.joints; import com.badlogic.gdx.physics.box2d.*;public class RevoluteJoint extends Joint{public native float getMotorSpeed();public native void setMotorSpeed(float s);public native float getJointAngle();}

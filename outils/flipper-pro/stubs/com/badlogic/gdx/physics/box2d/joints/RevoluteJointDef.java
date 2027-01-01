@@ -1,0 +1,1 @@
+package com.badlogic.gdx.physics.box2d.joints; import com.badlogic.gdx.physics.box2d.*;import com.badlogic.gdx.math.*;public class RevoluteJointDef extends JointDef{public boolean enableLimit,enableMotor;public float lowerAngle,upperAngle,maxMotorTorque,motorSpeed;public native void initialize(Body a,Body b,Vector2 c);}
