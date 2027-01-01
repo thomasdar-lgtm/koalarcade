@@ -1,9 +1,9 @@
 /* Rétro : consoles posées sur les étagères et leur cinématique de lancement.
    Les images sont calculées à l'avance (scripts : branche tv, tv/consoles) ; l'étiquette et l'écran reçoivent ici le vrai jeu. Même film que sur la TV. */
 (function(){
-  const IPS=30,GARDE=14,AVANCE=14;
+  const IPS=60,GARDE=28,AVANCE=26;
   // pixels du film (1920 de large) : image posée, place de la console dedans, coins de l'écran posé
-  const C={gba:{film:'img/r3d/gba_film1.bin',pose:'img/r3d/gba_pose.webp',socle:'img/r3d/gba_socle.webp',y0:270,w:692,h:380,g:98,d:506,sol:612,choc:1.62,fin:3.45,ecran:[[215.52,533.22],[395.35,524.95],[394.23,406.49],[215.48,413.26]]}};
+  const C={gba:{film:'img/r3d/gba_film2.bin',pose:'img/r3d/gba_pose.webp',socle:'img/r3d/gba_socle.webp',y0:270,w:692,h:380,g:98,d:506,sol:612,choc:1.62,fin:3.45,ecran:[[215.52,533.22],[395.35,524.95],[394.23,406.49],[215.48,413.26]]}};
   const borne=x=>Math.max(0,Math.min(1,x)),ss=(a,b,t)=>{const x=borne((t-a)/(b-a));return x*x*x*(x*(6*x-15)+10)};
   // matrice 3x3 (rangée par rangée) du carré unité, origine en haut à gauche, vers un quadrilatère [bas g, bas d, haut d, haut g]
   function vers(q){const[x0,y0]=q[3],[x1,y1]=q[2],[x2,y2]=q[1],[x3,y3]=q[0],a=x1-x2,b=x3-x2,s=x0-x1+x2-x3,c=y1-y2,d=y3-y2,e=y0-y1+y2-y3,z=a*d-b*c,g=(s*d-b*e)/z,h=(a*e-s*c)/z;return[x1-x0+g*x1,x3-x0+h*x3,x0,y1-y0+g*y1,y3-y0+h*y3,y0,g,h,1]}
@@ -47,21 +47,21 @@
     const ims=new Map();let cours=0,ici=0,joue=false,n=-1,boot=null,face=null,phase=-1;
     function lire(i){ims.set(i,null);cours++;const f=meta[i];createImageBitmap(new Blob([oct.subarray(f.p,f.p+f.n)],{type:'image/webp'}),{premultiplyAlpha:'none',colorSpaceConversion:'none'}).then(im=>{if(ims.has(i))ims.set(i,im);else im.close()},()=>{}).then(()=>{cours--;suite()})}
     function suite(){const max=joue?Math.min(meta.length,ici+AVANCE):GARDE;for(let i=joue?ici:0;i<max&&cours<3;i++)if(!ims.has(i))lire(i)}
-    this.s=s;this.C=c;this.cv=cv;this.chauffer=suite;this.pret=()=>{if(gl.isContextLost())return false;for(let i=0;i<6;i++)if(!ims.get(i))return false;return true};
+    this.s=s;this.C=c;this.cv=cv;this.chauffer=suite;this.pret=()=>{if(gl.isContextLost())return false;for(let i=0;i<12;i++)if(!ims.get(i))return false;return true};
     this.demarrer=im=>{face=ecran(im);if(!boot)boot=demarrage();mettre(1,etiquette(im));mettre(2,face);mettre(3,face);phase=0;joue=true;ici=0;n=-1;suite()};
     this.arreter=()=>{joue=false;n=-1;ims.forEach((im,i)=>{if(i>=GARDE){if(im)im.close();ims.delete(i)}});suite()};
     /** vue : décalage et échelle, en pixels de la toile */
-    this.dessiner=(t,vue)=>{
+    this.dessiner=(t,placer)=>{
       const v=Math.min(meta.length-1,Math.floor(t*IPS+.001));ici=v;let k=v;while(k>n&&!ims.get(k))k--;
       if(k!==n&&ims.get(k)){const f=meta[k];mettre(0,ims.get(k));n=k;gl.uniform4f(u.r,...f.r);gl.uniform2f(u.hh,...f.h);gl.uniform1f(u.avec,f.a);['Ea','Eb','La','Lb'].forEach((x,i)=>gl.uniformMatrix3fv(u[x],false,f.H[i]))}
       ims.forEach((im,i)=>{if(i<n&&i>=GARDE){if(im)im.close();ims.delete(i)}});suite();gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);if(n<0)return;
-      const av=t<1.5;if(!av&&phase===0){mettre(2,boot);phase=1}gl.uniform1f(u.eM,av?0:ss(2.28,2.52,t));gl.uniform1f(u.lum,av?.95*(1-ss(.3,.95,t)):ss(1.86,2.1,t));gl.uniform1f(u.op,1-ss(3.26,c.fin-.03,t));gl.uniform3f(u.vue,...vue);gl.uniform2f(u.t,cv.width,cv.height);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+      const av=t<1.5;if(!av&&phase===0){mettre(2,boot);phase=1}gl.uniform1f(u.eM,av?0:ss(2.28,2.52,t));gl.uniform1f(u.lum,av?.95*(1-ss(.3,.95,t)):ss(1.86,2.1,t));gl.uniform1f(u.op,1-ss(3.26,c.fin-.03,t));gl.uniform3f(u.vue,...placer(n/IPS));gl.uniform2f(u.t,cv.width,cv.height);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
     };
   }
   const films={},enCours={};
   async function charger(s){
     if(films[s]||enCours[s])return;enCours[s]=true;
-    try{const r=await fetch(C[s].film);if(!r.ok)throw new Error(r.status);const b=await r.arrayBuffer(),n=new DataView(b).getUint32(0,true),f=new Film(s,JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),new Uint8Array(b,4+n));f.chauffer();films[s]=f;preparerSon()}catch(e){console.warn('cinématique',e);enCours[s]=false}
+    try{const r=await fetch(C[s].film);if(!r.ok)throw new Error(r.status);const b=await r.arrayBuffer(),n=new DataView(b).getUint32(0,true),f=new Film(s,JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),new Uint8Array(b,4+n));f.chauffer();films[s]=f;preparerSon();if(window.caches)caches.open('koalarcade-films').then(async c=>{const garde=Object.values(C).map(x=>x.film);for(const r of await c.keys())if(!garde.some(g=>r.url.endsWith(g)))await c.delete(r)}).catch(()=>{})}catch(e){console.warn('cinématique',e);enCours[s]=false}
   }
   /* ---- son : souffle, clac calé sur l'enfoncement, démarrage ---- */
   let ac=null,piste=null,voix=null;
@@ -77,8 +77,9 @@
     if(cons){const b=cons.getBoundingClientRect();if(b.right>20&&b.left<W-20&&b.bottom>R.top+60&&b.top<R.bottom-20)d={k:cons.k,x:b.left-R.left-c.g*cons.k,y:b.top-R.top-375*cons.k}}
     if(!d)d={k:k1,x:xy1[0]-W*.7,y:xy1[1]};else cons.classList.add('parti');
     const l=en={f,cv,cons,raf:0},t0=performance.now();let clac=false;
-    const pas=()=>{if(en!==l)return;const t=window.rtFige!==undefined?window.rtFige:(performance.now()-t0)/1000,a=ss(0,1,t),z=ss(2.42,3.25,t),k=(d.k+(k1-d.k)*a)*(1+z*.25),x=d.x+(xy1[0]-d.x)*a-(k-(d.k+(k1-d.k)*a))*960,y=d.y+(xy1[1]-d.y)*a-(k-(d.k+(k1-d.k)*a))*540;
-      scene.style.backgroundColor='rgba(0,0,0,'+ss(0,.62,t)+')';f.dessiner(t,[x*dpr,y*dpr,k*dpr]);if(!clac&&t>=c.choc){clac=true;auClac()}if(t>=c.fin){scene.style.backgroundColor='#000';f.arreter();fin();return}l.raf=requestAnimationFrame(pas)};
+    const placer=t=>{const a=ss(0,1,t),z=ss(2.42,3.25,t),k0=d.k+(k1-d.k)*a,k=k0*(1+z*.25),x=d.x+(xy1[0]-d.x)*a-(k-k0)*960,y=d.y+(xy1[1]-d.y)*a-(k-k0)*540;return[x*dpr,y*dpr,k*dpr]}; // calculé à l'instant de l'image montrée : les deux mouvements restent d'accord
+    const pas=()=>{if(en!==l)return;const t=window.rtFige!==undefined?window.rtFige:(performance.now()-t0)/1000;
+      scene.style.backgroundColor='rgba(0,0,0,'+ss(0,.62,t)+')';f.dessiner(t,placer);if(!clac&&t>=c.choc){clac=true;auClac()}if(t>=c.fin){scene.style.backgroundColor='#000';f.arreter();fin();return}l.raf=requestAnimationFrame(pas)};
     l.raf=requestAnimationFrame(pas);l.fin=()=>{f.arreter();scene.style.backgroundColor='#000';cv.remove();fin()};return true;
   }
   const passer=()=>{if(en&&en.fin&&!en.passe){en.passe=true;cancelAnimationFrame(en.raf);const l=en;taire();l.fin()}};
