@@ -142,9 +142,9 @@ def masquer(): # rouge : lumière reçue par l'étiquette ; vert : écran ; tout
         I['Base Color'].default_value=(.5,0,0,1) if m is lm else (0,0,0,1)
         if m is em: I['Emission Color'].default_value=(0,1,0,1); I['Emission Strength'].default_value=1
     for l in bpy.data.lights: l.color=(1,1,1)
-S.render.resolution_x=LX; S.render.resolution_y=LX*9//16; S.render.image_settings.file_format='PNG'; S.render.image_settings.color_mode='RGBA'
+S.render.resolution_x=LX; HAUT=os.environ.get('HAUT'); S.render.resolution_y=LX*9//(8 if HAUT else 16); S.render.image_settings.file_format='PNG'; S.render.image_settings.color_mode='RGBA'
 if mode=='film':
-    cam=bpy.data.cameras.new('c'); cam.sensor_width=36; cam.lens=3250/1920*36; cam.shift_y=-688/1920; cam.clip_start=.05; K=bpy.data.objects.new('c',cam); K.location=(0,-13,3); K.rotation_euler=(math.pi/2,0,0); S.collection.objects.link(K); S.camera=K
+    cam=bpy.data.cameras.new('c'); cam.sensor_width=36; cam.lens=3250/1920*36; cam.shift_y=-688/1920; cam.clip_start=.05; cam.sensor_fit='HORIZONTAL'; K=bpy.data.objects.new('c',cam); K.location=(0,-13,3); K.rotation_euler=(math.pi/2,0,0); S.collection.objects.link(K); S.camera=K
 
     def aire(loc,vers,sx,sy,w,co,gl=True):
         d=bpy.data.lights.new('l','AREA'); d.shape='RECTANGLE'; d.size=sx; d.size_y=sy; d.energy=w; d.color=co; o=bpy.data.objects.new('l',d); o.location=loc; o.rotation_euler=(Vector(vers)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); S.collection.objects.link(o); o.visible_glossy=gl and co!=(1,.95,.90); return d
