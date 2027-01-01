@@ -89,8 +89,9 @@
     function seq(t,i,md){const b=i%64,s=b%16,c4=CH[b>>4];if(s%4===0)drum(t,150,45,.2,md?.8:.55);if(s===6||s===14||md&&s===10)drum(t,330,190,.14,.3);if(s===3||s===11)drum(t,240,130,.16,.28);sh(t,s%2?.03:.05,s%4===2?.16:.08,6500);if(md===2&&s%8===4)sh(t,.16,.35,1800);
       if([0,3,6,8,11,14].includes(s))note(t,c4[0]-12+(s===14?7:0),.26,'triangle',md?.5:.4);if(md||s%2===0)note(t,c4[1][PA[s]],.24,'sine',.2,24);if(md&&LE[b])note(t,LE[b]+(md===2?12:0),.32,'square',.055);if(!md&&b%32===0)c4[1].forEach(n=>note(t,n-12,2.6,'sine',.07))}
     return{get on(){return on},toggle(){on=!on;store.set('fjMus',on);return on},wake(){if(init()&&ac.state==='suspended')ac.resume().catch(()=>{})},sleep(){if(ac)ac.suspend().catch(()=>{})},
-      tick(md,play){if(!ac||ac.state!=='running')return;const s=sfx.on;m.gain.value=s?.5:0;if(nx<ac.currentTime)nx=ac.currentTime+.05;const bp=md===2?142:md?122:106;while(nx<ac.currentTime+.14){if(on&&s&&play)seq(nx,st,md);st++;nx+=60/bp/4}
-        let v=0,rp=false;if(play)for(const b of T.balls)if(!b.lane&&!(b.held>0)){v=Math.max(v,Math.hypot(b.vx,b.vy));if(b.ramp)rp=true}rg.gain.setTargetAtTime(Math.min(.09,v/16000)*(rp?1.7:1),ac.currentTime,.04);rf.frequency.setTargetAtTime(rp?1100:200+v*.35,ac.currentTime,.05)}}})();
+      tick(md,play,bs){if(!ac||ac.state!=='running')return;const s=sfx.on;m.gain.value=s?.5:0;if(nx<ac.currentTime)nx=ac.currentTime+.05;const bp=md===2?142:md?122:106;while(nx<ac.currentTime+.14){if(on&&s&&play)seq(nx,st,md);st++;nx+=60/bp/4}
+        let v=0,rp=false;if(play)for(const b of bs||T.balls)if(!b.lane&&!(b.held>0)){v=Math.max(v,Math.hypot(b.vx,b.vy));if(b.ramp)rp=true}rg.gain.setTargetAtTime(Math.min(.09,v/16000)*(rp?1.7:1),ac.currentTime,.04);rf.frequency.setTargetAtTime(rp?1100:200+v*.35,ac.currentTime,.05)}}})();
+  window.FJ_MUS=mus;
   // ---------- boucle ----------
   const VIT=.9; // la bille est un peu plus lourde que dans la première version
   function loop(t){const dt=Math.min(.034,Math.max(0,(t-last)/1000));last=t;time+=dt;if(state==='play'){if(charging&&T.balls.some(b=>b.lane))charge=Math.min(1,charge+dt*.95);T.tick(dt*VIT);R.tick(dt*VIT);spinV+=T.S.spin;T.S.spin=0;const o=Math.floor(spinA/Math.PI);spinA+=Math.min(60,spinV)*dt;spinV*=Math.pow(.3,dt);if(spinV<.4)spinV=0;if(Math.floor(spinA/Math.PI)>o&&R.P&&R.P.state==='play'){R.P.score+=1500;sfx.play('pbSpin')}

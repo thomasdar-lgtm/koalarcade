@@ -1227,6 +1227,13 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 #vFj .ov{z-index:5;background:linear-gradient(180deg,#05060c55,#05060cd9 34%,#05060cd9 72%,#05060c77);backdrop-filter:none;-webkit-backdrop-filter:none}#vFj .ov p{color:#dfe6ff}
 #vFj .ov p{font-size:14px;line-height:1.4;max-width:330px}#vFj .ov p b{font-size:26px;color:#fff}
 #fjTop{list-style:none;margin:6px 0 0;padding:0;width:min(270px,80vw);font-weight:800;font-size:14px}#fjTop li{display:flex;justify-content:space-between;padding:4px 10px;border-radius:9px}#fjTop li.new{background:#ffffff1f}#fjTop i{font-style:normal;color:var(--mut)}
+#vFg{--g:var(--sun);background:#05060c}
+#vFg .main{position:relative;padding:0;gap:0;justify-content:center;touch-action:none;overflow:hidden;background:radial-gradient(80% 50% at 50% 40%,#0d3b3a,#05060c)}
+#vFg canvas{display:block}
+#vFg .back{position:absolute;left:3px;top:7px;width:42px;height:42px;z-index:6}
+#vFg .ov{z-index:5;background:linear-gradient(180deg,#05060c55,#05060cd9 34%,#05060cd9 72%,#05060c77);backdrop-filter:none;-webkit-backdrop-filter:none}#vFg .ov p{color:#dfe6ff}
+#vFg .ov p{font-size:14px;line-height:1.4;max-width:330px}#vFg .ov p b{font-size:26px;color:#fff}
+#fgTop{list-style:none;margin:6px 0 0;padding:0;width:min(270px,80vw);font-weight:800;font-size:14px}#fgTop li{display:flex;justify-content:space-between;padding:4px 10px;border-radius:9px}#fgTop li.new{background:#ffffff1f}#fgTop i{font-style:normal;color:var(--mut)}
 /* ---- en ligne ---- */
 .netst{width:min(94vw,430px);text-align:center;font-weight:700;font-size:13px;color:var(--mut);margin-top:-6px}
 .netst.on{color:var(--mint)}
@@ -2305,7 +2312,16 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
   <div class="main" id="fjZone">
     <canvas id="fjCv"></canvas>
     <button class="back" aria-label="Retour"><svg style="transform:rotate(180deg)"><use href="#arrow"/></svg></button>
-    <div class="ov" id="fjOv"><h3 id="fjT">Koala Jungle</h3><p id="fjP">Touche à gauche ou à droite pour les batteurs. Garde le doigt à droite puis lâche pour lancer la bille.<br><br>Prends une mission à l’arbre creux, suis les flèches qui clignotent, gagne 12 lumières pour monter en grade… jusqu’à Roi de la Jungle.</p><button class="btn" id="fjGo">Jouer</button><button class="btn ghost" id="fjMu">Musique : oui</button><ol id="fjTop"></ol></div>
+    <div class="ov" id="fjOv"><h3 id="fjT">Koala Jungle</h3><p id="fjP">Touche à gauche ou à droite pour les batteurs. Garde le doigt à droite puis lâche pour lancer la bille.<br><br>Prends une mission à l’arbre creux, suis les flèches qui clignotent, gagne 12 lumières pour monter en grade… jusqu’à Roi de la Jungle.</p><button class="btn" id="fjGo">Jouer</button><button class="btn ghost" id="fjMu">Musique : oui</button><button class="btn" data-go="vFg" style="--g:var(--lime)">Essayer le grand plateau</button><ol id="fjTop"></ol></div>
+  </div>
+</section>
+
+<!-- FLIPPER GRAND PLATEAU (code dans flipper2.js) -->
+<section class="view" id="vFg">
+  <div class="main" id="fgZone">
+    <canvas id="fgCv"></canvas>
+    <button class="back" aria-label="Retour"><svg style="transform:rotate(180deg)"><use href="#arrow"/></svg></button>
+    <div class="ov" id="fgOv"><h3 id="fgT">Grand plateau</h3><p id="fgP">Deux paires de batteurs : touche à gauche ou à droite, les deux du même côté bougent ensemble. Garde le doigt à droite puis lâche pour lancer.<br><br>Monte en haut par les couloirs bleus ou les rampes. En haut : le nid de l’aigle, le temple, le volcan et la roue.</p><button class="btn" id="fgGo">Jouer</button><ol id="fgTop" class="fjTop"></ol></div>
   </div>
 </section>
 
@@ -2539,7 +2555,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 <script src="croises.js"></script>
 <script>
 'use strict';
-const APP_VERSION='2.24.1';
+const APP_VERSION='2.25.0';
 document.getElementById('ver').textContent='Koalarcade v'+APP_VERSION;
 document.getElementById('mVer').textContent='Version installée : v'+APP_VERSION;
 
@@ -9322,5 +9338,6 @@ if('serviceWorker' in navigator){
 }
 </script>
 <script src="flipper.js"></script>
+<script src="flipper2.js"></script>
 </body>
 </html>
