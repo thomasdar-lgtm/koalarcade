@@ -2,7 +2,7 @@
 export const SYS = { gba: 'Game Boy Advance', gbc: 'Game Boy Color', gb: 'Game Boy', nes: 'NES', snes: 'Super Nintendo', md: 'Mega Drive', sms: 'Master System' };
 // néon de l'étagère, couleurs de la boîte sans pochette
 export const TON = { gba: ['#7a4dff', '#8a63ff', '#2c1470', '#fff'], gbc: ['#12d6c4', '#1fbfb2', '#033b38', '#eafffc'], gb: ['#ffab1f', '#ffc23d', '#8a4a00', '#2b1800'], nes: ['#ff2f42', '#e5384b', '#5c0612', '#fff3e6'], snes: ['#8f9dff', '#c9c6de', '#5d5988', '#1d1936'], md: ['#2f7dff', '#3a3d4c', '#08090d', '#fff'], sms: ['#ff5a3c', '#e8e6e2', '#a7a29b', '#1c1a18'] };
-export const FORME = { nes: [.86, 1.22], md: [.86, 1.22], sms: [.86, 1.22], snes: [1.28, .92], d_p: [.76, 1.12], d_l: [1.26, .78], d_s: [1.72, .5] };
+export const FORME = { nes: [.86, 1.22], md: [.86, 1.22], sms: [.86, 1.22], snes: [1.28, .92] };
 export const TR = 96, PA = 32; // atlas : [tranche][face][pastilles dessus / côté]
 const feuille = (w, h) => { if (typeof document === 'undefined') return new OffscreenCanvas(w, h); const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const toile = (w, h, f) => { const c = feuille(w, h); f(c.getContext('2d'), w, h); return c; };

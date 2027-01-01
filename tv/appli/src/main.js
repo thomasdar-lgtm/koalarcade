@@ -128,25 +128,6 @@ class Boite {
     this.p.position.set(x + .16 + .16 * e, this.h * s * .46, -.415); this.p.scale.set(W * s * 1.6, this.h * s * 1.42, 1); this.p.material.opacity = .8 * l;
   }
 }
-/* ---- une console de notre invention au bout de chaque collection ---- */
-const texDeco = {};
-function dessinDeco(s) {
-  if (texDeco[s]) return texDeco[s]; const f = s === 'gba' ? 'd_l' : portable(s) ? 'd_p' : 'd_s', [w, h] = FORME[f], c = TON[s], W = Math.round(w * 512), H = Math.round(h * 512), n = document.createElement('canvas'); n.width = TR + W + PA; n.height = H; const g = n.getContext('2d');
-  g.fillStyle = c[2]; g.fillRect(0, 0, n.width, H); g.fillStyle = c[1]; g.fillRect(TR + W, 0, PA, H / 2); g.save(); g.translate(TR, 0);
-  const d = g.createLinearGradient(0, 0, W * .5, H); d.addColorStop(0, c[1]); d.addColorStop(1, c[2]); g.fillStyle = d; g.fillRect(0, 0, W, H);
-  const rr = (x, y, a, b, q, k) => { g.fillStyle = k; g.beginPath(); g.roundRect(x, y, a, b, q); g.fill(); }, rond = (x, y, q, k) => { g.fillStyle = k; g.beginPath(); g.arc(x, y, q, 0, 7); g.fill(); }, creux = (x, y, a, b, q) => { rr(x, y + 3, a, b, q, 'rgba(255,255,255,.22)'); rr(x, y, a, b, q, '#08070d'); };
-  const ecran = (x, y, a, b) => { creux(x - 18, y - 18, a + 36, b + 36, 26); const k = g.createLinearGradient(x, y, x + a * .4, y + b); k.addColorStop(0, '#fff'); k.addColorStop(.12, c[0]); k.addColorStop(1, '#0a0818'); g.save(); g.beginPath(); g.roundRect(x, y, a, b, 12); g.clip(); g.fillStyle = k; g.fillRect(x, y, a, b); g.globalAlpha = .5; g.fillStyle = '#0a0818'; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(x + a * (i * .22 - .05), y + b * 1.12, b * (.34 + (i * 7 % 5) * .05), 0, 7); g.fill(); } g.globalAlpha = 1; rond(x + a * .72, y + b * .32, b * .13, '#fff'); g.restore(); };
-  const croix = (x, y, t) => { g.save(); g.translate(x, y); g.rotate(Math.PI / 4); for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) rr(i * t * .56 - t * .46, j * t * .56 - t * .46, t * .92, t * .92, t * .3, '#15131d'); g.restore(); };
-  if (f === 'd_p') { ecran(W * .15, H * .1, W * .7, W * .62); croix(W * .28, H * .7, 34); rond(W * .66, H * .75, 27, '#15131d'); rond(W * .82, H * .67, 27, '#15131d'); rond(W * .66, H * .745, 21, c[0]); rond(W * .82, H * .665, 21, c[0]); for (let i = 0; i < 3; i++) rr(W * (.42 + i * .07), H * .9, 14, 14, 7, '#15131d'); }
-  else if (f === 'd_l') { ecran(W * .25, H * .16, W * .5, H * .62); croix(W * .11, H * .4, 30); rond(W * .86, H * .5, 24, '#15131d'); rond(W * .925, H * .34, 24, '#15131d'); rond(W * .86, H * .495, 18, c[0]); rond(W * .925, H * .335, 18, c[0]); rr(W * .07, H * .74, 60, 12, 6, '#15131d'); rr(W * .87, H * .74, 60, 12, 6, '#15131d'); }
-  else { creux(W * .28, H * .1, W * .44, H * .13, 12); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, H * .42, W, 7); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(0, H * .42 + 7, W, 3); for (const x of [.1, .29]) { creux(W * x, H * .6, W * .15, H * .2, 14); rr(W * (x + .035), H * .67, W * .08, H * .06, 7, '#3b3948'); } rr(W * .52, H * .66, W * .3, 12, 6, c[0]); rr(W * .52, H * .66 + 3, W * .3, 4, 2, '#fff'); rond(W * .9, H * .68, 26, '#0d0b13'); rond(W * .9, H * .68, 17, c[0]); }
-  g.restore(); const t = new T.CanvasTexture(n); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return texDeco[s] = { t, f };
-}
-class Deco {
-  constructor(s, r, x) { const { t, f } = dessinDeco(s); this.r = r; [this.w, this.h] = FORME[f]; this.x = x + pas(this.w) / 2; this.v = { t: 0 }; this.m = new T.Mesh(geo(f), matBoite(t)); this.q = new T.Mesh(geo(f), matBoite(t, true)); this.o = new T.Mesh(carre, ombreM(tContact)); this.o.rotation.x = -Math.PI / 2; this.p = new T.Mesh(carre, ombreM(tMur)); this.p.renderOrder = -2; this.o.renderOrder = -1; for (const m of [this.m, this.q, this.o, this.p]) m.frustumCulled = false; }
-  jeter() { for (const m of [this.m, this.q, this.o, this.p]) m.material.dispose(); }
-}
-Deco.prototype.poser = Boite.prototype.poser;
 /* ---- plaques de laiton ---- */
 function plaque(nom, nb) {
   const c = document.createElement('canvas').getContext('2d'); c.font = '900 52px Raleway'; const a = c.measureText(nom).width; c.font = '800 44px Raleway'; const b = nb ? c.measureText(nb).width + 26 : 0, W = Math.ceil(a + b + 68), H = 92;
@@ -219,13 +200,12 @@ function toc() { const t = performance.now(); if (t - dernierToc < 60) return; d
 let rangs = [], y = 0, defile = 0, manette = false;
 const pas = w => w * Math.cos(TOURNE) + EPAIS * Math.sin(TOURNE) + ECART, GAUCHE = -3.38;
 function ranger(jeux) {
-  rangs.forEach(r => { r.b.forEach(b => b.jeter()); r.d.forEach(b => b.jeter()); r.p.forEach(p => { p.m.material.map.dispose(); p.m.material.dispose(); p.m.geometry.dispose(); }); });
+  rangs.forEach(r => { r.b.forEach(b => b.jeter()); r.p.forEach(p => { p.m.material.map.dispose(); p.m.material.dispose(); p.m.geometry.dispose(); }); });
   const la = new Set(jeux.map(j => j.k)); for (const [k, h] of habits) if (!la.has(k)) { if (h.t) h.t.dispose(); habits.delete(k); }
   const lots = [], der = jeux.filter(j => j.p).sort((a, b) => b.p - a.p).slice(0, 6); if (der.length) lots.push([{ nom: 'Reprendre', l: der, seul: 1 }]); const fav = jeux.filter(j => favoris.has(j.k)); if (fav.length) lots.push([{ nom: 'Favoris', l: fav, seul: 1 }]); let place = 0;
-  Object.keys(SYS).forEach(s => { const l = jeux.filter(j => j.s === s); if (!l.length) return; const w = l.length * pas((FORME[s] || [1])[0]) + .3 + LD(s), d = lots[lots.length - 1]; if (d && !d[0].seul && place + w < 7.6) { d.push({ nom: SYS[s], l }); place += w; } else { lots.push([{ nom: SYS[s], l }]); place = w; } });
-  rangs = lots.map((g, n) => { const r = { n, b: [], p: [], d: [], seul: !!g[0].seul, x: 0, vx: 0, k: n ? 0 : 1, i: 0, ton: new T.Color(TON[g[0].l[0].s][0]) }; let x = GAUCHE; g.forEach(o => { const x0 = x; o.l.forEach(j => { const w = pas((FORME[j.s] || [1])[0]); r.b.push(new Boite(j, r, x + (w - ECART) / 2)); x += w; }); const p = plaque(o.nom, o.seul ? '' : o.l.length + (o.l.length > 1 ? ' jeux' : ' jeu')); r.p.push({ m: p, a: x0, z: x - ECART }); if (!o.seul) { const c = o.l[0].s; r.d.push(new Deco(c, r, x)); x += LD(c); } x += .3; }); r.fin = x - .3 - ECART; return r; });
+  Object.keys(SYS).forEach(s => { const l = jeux.filter(j => j.s === s); if (!l.length) return; const w = l.length * pas((FORME[s] || [1])[0]) + .3, d = lots[lots.length - 1]; if (d && !d[0].seul && place + w < 7.6) { d.push({ nom: SYS[s], l }); place += w; } else { lots.push([{ nom: SYS[s], l }]); place = w; } });
+  rangs = lots.map((g, n) => { const r = { n, b: [], p: [], seul: !!g[0].seul, x: 0, vx: 0, k: n ? 0 : 1, i: 0, ton: new T.Color(TON[g[0].l[0].s][0]) }; let x = GAUCHE; g.forEach(o => { const x0 = x; o.l.forEach(j => { const w = pas((FORME[j.s] || [1])[0]); r.b.push(new Boite(j, r, x + (w - ECART) / 2)); x += w; }); const p = plaque(o.nom, o.seul ? '' : o.l.length + (o.l.length > 1 ? ' jeux' : ' jeu')); r.p.push({ m: p, a: x0, z: x - ECART }); x += .3; }); r.fin = x - .3 - ECART; return r; });
 }
-const LD = s => pas(FORME[s === 'gba' ? 'd_l' : portable(s) ? 'd_p' : 'd_s'][0]);
 const choisi = () => rangs[y].b[rangs[y].i];
 function viser() { const r = rangs[y], b = choisi(); let x = r.cx || 0; if (b.x + x < -2.55) x = -2.55 - b.x; if (b.x + x > 2.55) x = 2.55 - b.x; r.cx = Math.max(Math.min(0, 3.42 - r.fin), Math.min(0, x)); besoin = 3; texte(); }
 const vif = new T.Color(), tmp = new T.Color(); vif.set('#fff');
@@ -243,7 +223,6 @@ function dessiner() {
     uni.ton.value.copy(ton).lerp(tmp.set('#fff'), .03); uni.a.value = 2.1 * f; uni.b.value = .5 * r.k * sort; uni.px.value = 960 + spotX * 252; pan.position.y = Y + PLAQUE / 2; R.render(fond, orth);
     cadrer(Y); corps.children.length = 0; miroir.children.length = 1; const x2 = LARG / 2 / 250 + .8;
     r.b.forEach(b => { if (Math.abs(b.x + r.x) > x2 || lan && lan.b === b) return; b.poser(r.x); corps.children.push(b.p, b.o, b.m); miroir.children.push(b.q); });
-    r.d.forEach(b => { if (Math.abs(b.x + r.x) > x2) return; b.poser(r.x); corps.children.push(b.p, b.o, b.m); miroir.children.push(b.q); });
     r.p.forEach(p => { const w = p.m.userData.w; p.m.position.x = Math.max(p.a + r.x, Math.min(GAUCHE - .02, p.z + r.x - w)) + w / 2; corps.children.push(p.m); });
     r.p.forEach(p => p.m.material.color.setScalar((.13 + .75 * r.k) * sort + .02 * nuit));
     LUM.ton.value.copy(ton); LUM.k.value = r.k * sort; LUM.f.value = f; LUM.sx.value = spotX;
@@ -284,7 +263,7 @@ let jeux = [], reprises = new Set();
 async function charger(garder, avance) {
   const roms = new Set(await DEPOT.cles()); jeux = (await S.tout('jeux')).filter(j => roms.has(j.k) && SYS[j.s] && G.COEUR[j.s]).sort((a, b) => a.t.localeCompare(b.t, 'fr', { numeric: true })); reprises = new Set(await S.cles('reprises'));
   await toutHabiller(jeux, avance);
-  const ici = garder && rangs.length ? choisi().j.k : null; if (!jeux.length) { rangs.forEach(r => { r.b.forEach(b => b.jeter()); r.d.forEach(b => b.jeter()); }); rangs = []; y = 0; return; }
+  const ici = garder && rangs.length ? choisi().j.k : null; if (!jeux.length) { rangs.forEach(r => { r.b.forEach(b => b.jeter()); }); rangs = []; y = 0; return; }
   ranger(jeux); y = Math.min(y, rangs.length - 1); if (ici) rangs.some((r, n) => { const i = r.b.findIndex(b => b.j.k === ici); if (i < 0) return false; y = n; r.i = i; return true; }); defile = y; rangs.forEach((r, n) => { r.k = n === y ? 1 : 0; }); viser(); besoin = 3;
 }
 const revenir = () => { retourLum = 0; $('haut').style.opacity = 1; besoin = 3; };
