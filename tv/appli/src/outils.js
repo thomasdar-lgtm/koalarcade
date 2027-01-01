@@ -1,7 +1,7 @@
 import { sha256 } from '@noble/hashes/sha2.js';
 import { pbkdf2 } from '@noble/hashes/pbkdf2.js';
 import { gcm } from '@noble/ciphers/aes.js';
-export const VERSION = '1.1.0';
+export const VERSION = '1.1.1';
 export const $ = i => document.getElementById(i);
 const T = new TextEncoder(), D = new TextDecoder();
 export const octets = s => T.encode(s);
@@ -15,6 +15,12 @@ const deB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 // Même format que le téléphone : base64(vecteur de 12 octets + texte chiffré + sceau), lié à « lien »
 export const chiffrer = (cle, d, lien) => { const iv = hasard(12); return versB64(joindre(iv, gcm(cle, iv, octets(lien)).encrypt(d))); };
 export const dechiffrer = (cle, t, lien) => { const d = deB64(t); return gcm(cle, d.subarray(0, 12), octets(lien)).decrypt(d.subarray(12)); };
+// Les mêmes, confiés au navigateur pour les grosses données : ils ne bloquent pas l'affichage
+const fin = globalThis.crypto && crypto.subtle;
+export async function condenseGros(...l) { const d = joindre(...l); return fin ? new Uint8Array(await fin.digest('SHA-256', d)) : sha256(d); }
+const clef = (c, u) => fin.importKey('raw', c, 'AES-GCM', false, [u]);
+export async function chiffrerGros(cle, d, lien) { if (!fin) return chiffrer(cle, d, lien); const iv = hasard(12); return versB64(joindre(iv, new Uint8Array(await fin.encrypt({ name: 'AES-GCM', iv, additionalData: octets(lien) }, await clef(cle, 'encrypt'), d)))); }
+export async function dechiffrerGros(cle, t, lien) { if (!fin) return dechiffrer(cle, t, lien); const d = deB64(t); return new Uint8Array(await fin.decrypt({ name: 'AES-GCM', iv: d.subarray(0, 12), additionalData: octets(lien) }, await clef(cle, 'decrypt'), d.subarray(12))); }
 export const texte = b => D.decode(b);
 const LETTRES = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 /** Code de liaison affiché sur la TV : huit caractères, valable tant que l'écran est ouvert. */

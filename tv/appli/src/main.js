@@ -11,6 +11,8 @@ import SL from './sons/lancement.mp3';
 import LED from './img/led.webp';
 import CLE from './img/cle.webp';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { FORME, PA, SYS, TON, TR, atlas } from './atlas.js';
+import * as AT from './fil.js';
 import { $, attendre, delai, noter, VERSION } from './outils.js';
 import * as S from './stock.js';
 import * as N from './nuage.js';
@@ -21,10 +23,7 @@ import * as G from './jeu.js';
 import { rendus, portable } from './image.js';
 import { adoucir } from './son.js';
 import * as C from './codes.js';
-const SYS = { gba: 'Game Boy Advance', gbc: 'Game Boy Color', gb: 'Game Boy', nes: 'NES', snes: 'Super Nintendo', md: 'Mega Drive', sms: 'Master System' };
-// néon de l'étagère, couleurs de la boîte sans pochette
-const TON = { gba: ['#7a4dff', '#8a63ff', '#2c1470', '#fff'], gbc: ['#12d6c4', '#1fbfb2', '#033b38', '#eafffc'], gb: ['#ffab1f', '#ffc23d', '#8a4a00', '#2b1800'], nes: ['#ff2f42', '#e5384b', '#5c0612', '#fff3e6'], snes: ['#8f9dff', '#c9c6de', '#5d5988', '#1d1936'], md: ['#2f7dff', '#3a3d4c', '#08090d', '#fff'], sms: ['#ff5a3c', '#e8e6e2', '#a7a29b', '#1c1a18'] };
-const FORME = { nes: [.86, 1.22], md: [.86, 1.22], sms: [.86, 1.22], snes: [1.28, .92], d_p: [.76, 1.12], d_l: [1.26, .78], d_s: [1.72, .5] }, EPAIS = .24, ECART = .3;
+const EPAIS = .24, ECART = .3;
 // lampe de la pièce : fraîche le matin, claire à midi, dorée le soir, tamisée la nuit
 const JOUR = { value: new T.Color(1, .74, .5) }, DOUCE = { value: new T.Color(1, .965, .91) }, HEURES = [[0, .78, .47, .28], [6, .8, .52, .36], [8.5, .98, .82, .66], [13, 1.06, .93, .8], [17, 1.05, .82, .58], [19.5, 1, .7, .43], [22, .86, .55, .33], [24, .78, .47, .28]];
 const AMB = { value: new T.Color(0, 0, 0) };
@@ -81,44 +80,23 @@ const ombreM = t => new T.MeshBasicMaterial({ map: t, transparent: true, depthWr
 function dem() { besoin = 3; }
 let besoin = 3;
 const toile = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
-function lignes(g, t, w) { const l = []; let c = ''; for (const m of t.split(' ')) { if (c && g.measureText(c + ' ' + m).width > w) { l.push(c); c = m; } else c = c ? c + ' ' + m : m; } l.push(c); return l; }
-const TR = 96, PA = 32; // atlas : [tranche][face][pastilles dessus / côté]
-function bandeau(g, j, x, W, H) {
-  const t = j.t.replace(/^Pok[ée]mon\s+(-\s+)?(?=\S)/i, ''); let v = 0, z = 60, l; for (const c of t) v = (v * 47 + c.charCodeAt(0)) % 360;
-  do { g.font = '900 ' + z + 'px Raleway'; l = lignes(g, t, W - 40); z -= 3; } while ((l.length > 2 || l.some(m => g.measureText(m).width > W - 40)) && z > 26);
-  const hh = l.length * z * 1.12 + z * .75, yy = H * .91 - hh, d = g.createLinearGradient(0, yy, 0, yy + hh); d.addColorStop(0, `hsl(${v} 62% 42%)`); d.addColorStop(1, `hsl(${v} 68% 27%)`); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, yy + 4, W, hh + 3); g.fillStyle = d; g.fillRect(x, yy, W, hh); g.fillStyle = `hsl(${v} 80% 70%)`; g.fillRect(x, yy, W, 3); g.fillRect(x, yy + hh - 2, W, 2);
-  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; l.forEach((m, i) => g.fillText(m, x + W / 2, yy + z * .42 + (i + .5) * z * 1.12)); g.textAlign = 'left';
-}
 // Images des boîtes : fabriquées une par une, les plus proches d'abord, et gardées d'une étagère à l'autre
 const vide = (() => { const t = new T.DataTexture(new Uint8Array([10, 10, 16, 255]), 1, 1); t.needsUpdate = true; return t; })(), habits = new Map(); let couture = false;
-const habit = j => { let h = habits.get(j.k); if (!h) habits.set(j.k, h = { t: null, im: null, boites: new Set() }); return h; };
+const habit = j => { let h = habits.get(j.k); if (!h) habits.set(j.k, h = { t: null, boites: new Set() }); return h; };
+const texture = im => { const t = new T.Texture(im); t.flipY = !(im instanceof ImageBitmap); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; return t; };
 async function coudre(j) {
-  const h = habit(j); if (h.t || h.fait) return; h.fait = true; let im = null;
-  try { const b = await S.lire('pochettes', j.k); if (b && b.size) im = await createImageBitmap(b); } catch (e) { noter('pochette illisible ' + j.t); }
-  if (!habits.has(j.k)) return; h.im = im; h.t = atlas(j, im); R.initTexture(h.t); h.boites.forEach(b => b.habiller(h)); dem();
+  const h = habit(j); if (h.t || h.fait) return; h.fait = true; let b = null, im = null; try { b = await S.lire('pochettes', j.k); } catch (e) { noter('pochette illisible ' + j.t); }
+  const d = { t: j.t, s: j.s, v: j.v }; im = await AT.demander('boite', { j: d, b: b && b.size ? b : null }).catch(e => { noter('boîte « ' + j.t + ' » : ' + e.message); return null; });
+  if (!im) { let p = null; try { if (b && b.size) p = await createImageBitmap(b); } catch (e) { /* sans image */ } im = atlas(d, p); }
+  if (!habits.has(j.k)) return; h.t = texture(im); R.initTexture(h.t); h.boites.forEach(x => x.habiller(h)); dem();
 }
-async function habiller() { // une boîte par image, pour ne jamais faire sauter le défilement
-  if (couture) return; couture = true;
-  try { for (;;) { let m = null, d = 1e9; rangs.forEach((r, n) => r.b.forEach((b, i) => { if (habit(b.j).fait) return; const e = Math.abs(n - y) * 6 + Math.abs(i - r.i); if (e < d) { d = e; m = b.j; } })); if (!m) break; await coudre(m); await new Promise(requestAnimationFrame); } } finally { couture = false; }
+/** Face de la boîte, pour l'étiquette de la cartouche. */
+function face(j) { const h = habit(j), im = h.t ? h.t.image : atlas(j, null), c = document.createElement('canvas'); c.width = im.width - TR - PA; c.height = im.height; const g = c.getContext('2d'); if (im instanceof ImageBitmap) { g.translate(0, c.height); g.scale(1, -1); } g.drawImage(im, -TR, 0); return c; }
+const image = () => new Promise(requestAnimationFrame);
+async function habiller() { // les boîtes sont dessinées sur un autre fil ; ici on ne fait que les poser, une toutes les trois images
+  if (couture) return; couture = true; const t0 = performance.now(); let n = 0; pire = 0;
+  try { for (;;) { let m = null, d = 1e9; rangs.forEach((r, n) => r.b.forEach((b, i) => { if (habit(b.j).fait) return; const e = Math.abs(n - y) * 6 + Math.abs(i - r.i); if (e < d) { d = e; m = b.j; } })); if (!m) break; await coudre(m); n++; await image(); await image(); await image(); } } finally { couture = false; chauffe = Math.max(chauffe, 20); if (n > 3) noter(n + ' boîtes habillées en ' + Math.round(performance.now() - t0) + ' ms, fil séparé ' + AT.actif() + ', pire image ' + Math.round(pire) + ' ms'); }
 }
-function atlas(j, im) {
-  const [w, h] = FORME[j.s] || [1, 1], W = Math.round(w * 512), H = Math.round(h * 512), c = document.createElement('canvas'); c.width = TR + W + PA; c.height = H; const g = c.getContext('2d', { willReadFrequently: true });
-  let cote = TON[j.s][2], haut = TON[j.s][1];
-  if (im) { g.imageSmoothingQuality = 'high'; g.drawImage(im, TR, 0, W, H); if (j.v) bandeau(g, j, TR, W, H); const d = g.getImageData(TR + 2, 0, 24, H).data; let a = [0, 0, 0], n = 0; for (let i = 0; i < d.length; i += 16) { a[0] += d[i]; a[1] += d[i + 1]; a[2] += d[i + 2]; n++; } a = a.map(x => x / n); cote = 'rgb(' + a.map(x => Math.round(x * .6)).join() + ')'; haut = 'rgb(' + a.map(x => Math.round(x * .6 + 60)).join() + ')'; }
-  else g.drawImage(couverture(j).image, TR, 0);
-  g.drawImage(dos(j, cote).image, 0, 0, TR, H); g.fillStyle = haut; g.fillRect(TR + W, 0, PA, H / 2); g.fillStyle = cote; g.fillRect(TR + W, H / 2, PA, H / 2);
-  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
-}
-function couverture(j) {
-  const [w, h] = FORME[j.s] || [1, 1], c = TON[j.s];
-  return toile(Math.round(w * 512), Math.round(h * 512), (g, W, H) => {
-    const d = g.createLinearGradient(0, 0, W * .7, H); d.addColorStop(0, c[1]); d.addColorStop(1, c[2]); g.fillStyle = d; g.fillRect(0, 0, W, H);
-    g.globalAlpha = .16; g.strokeStyle = c[3]; g.lineWidth = 3; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(W * .86, H * .8, 40 + i * 46, 0, 7); g.stroke(); } g.globalAlpha = 1;
-    let z = 74, l; do { g.font = '900 ' + z + 'px Raleway'; l = lignes(g, j.t, W - 72); z -= 4; } while ((l.length > 4 || l.some(x => g.measureText(x).width > W - 72)) && z > 34);
-    g.fillStyle = c[3]; g.textBaseline = 'top'; l.forEach((x, i) => g.fillText(x, 36, 36 + i * (z + 4) * 1.06)); g.font = '800 34px Raleway'; g.globalAlpha = .85; g.textBaseline = 'bottom'; g.fillText(SYS[j.s], 36, H - 32);
-  });
-}
-function dos(j, coul) { const h = (FORME[j.s] || [1, 1])[1]; return toile(128, Math.round(h * 512), (g, W, H) => { g.fillStyle = coul; g.fillRect(0, 0, W, H); g.save(); g.translate(W / 2, H - 26); g.rotate(-Math.PI / 2); let z = 50; do { g.font = '900 ' + z + 'px Raleway'; z -= 2; } while (g.measureText(j.t).width > H - 52 && z > 20); g.fillStyle = '#ffffffe8'; g.textBaseline = 'middle'; g.fillText(j.t, 0, 2); g.restore(); }); }
 const geos = {};
 function geo(s) {
   if (geos[s]) return geos[s]; const [w, h] = FORME[s] || [1, 1], g = new RoundedBoxGeometry(w, h, EPAIS, 2, .014), p = g.attributes.position, u = g.attributes.uv, W = Math.round(w * 512), A = TR + W + PA;
@@ -129,11 +107,11 @@ function geo(s) {
 class Boite {
   constructor(j, r, x) {
     this.j = j; this.r = r; this.x = x; [this.w, this.h] = FORME[j.s] || [1, 1]; this.v = { t: 0 };
-    const h = habit(j), t = h.t || vide; h.boites.add(this); this.im = h.im; this.m = new T.Mesh(geo(j.s), matBoite(t)); this.q = new T.Mesh(geo(j.s), matBoite(t, true));
+    const h = habit(j), t = h.t || vide; h.boites.add(this); this.m = new T.Mesh(geo(j.s), matBoite(t)); this.q = new T.Mesh(geo(j.s), matBoite(t, true));
     this.o = new T.Mesh(carre, ombreM(tContact)); this.o.rotation.x = -Math.PI / 2; this.p = new T.Mesh(carre, ombreM(tMur)); this.p.renderOrder = -2; this.o.renderOrder = -1;
     for (const m of [this.m, this.q, this.o, this.p]) m.frustumCulled = false;
   }
-  habiller(h) { this.im = h.im; this.m.material.uniforms.map.value = this.q.material.uniforms.map.value = h.t; }
+  habiller(h) { this.m.material.uniforms.map.value = this.q.material.uniforms.map.value = h.t; }
   jeter() { const h = habits.get(this.j.k); if (h) h.boites.delete(this); for (const m of [this.m, this.q, this.o, this.p]) m.material.dispose(); }
   poser(dx) {
     const t = this.v.t, e = t * t * (3 - 2 * t), s = 1 + .1 * e, x = this.x + dx, ry = TOURNE * (1 - e) - e * x * .035, z = .02 + .3 * e, y = .055 * e, k = this.r.k, d = (x - spotX) / 2.6, l = Math.exp(-d * d) * k;
@@ -197,7 +175,7 @@ function texCart(j, face) { // face, dos et couleur du plastique dans la même i
 }
 let lan = null; const lisse = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); }, sorti = x => 1 - Math.pow(1 - x, 3), pct = (a, b, t) => Math.max(0, Math.min(1, (t - a) / (b - a)));
 function lancer(vide) {
-  if (lan || !rangs.length) return; const b = choisi(), j = b.j, img = b.im || couverture(j).image, tc = texCart(j, img), cart = new T.Mesh(geoCart(j.s), matBoite(tc, false, LL)), bo = new T.Mesh(geo(j.s), matBoite(b.m.material.uniforms.map.value, false, { ...LL, bas: { value: -1 }, k: { value: 1 } }));
+  if (lan || !rangs.length) return; const b = choisi(), j = b.j, img = face(j), tc = texCart(j, img), cart = new T.Mesh(geoCart(j.s), matBoite(tc, false, LL)), bo = new T.Mesh(geo(j.s), matBoite(b.m.material.uniforms.map.value, false, { ...LL, bas: { value: -1 }, k: { value: 1 } }));
   cart.frustumCulled = bo.frustumCulled = false; const z = .32, e = F / (D - z), px = (b.x + (rangs[y].cx || 0)) * e, py = 344 * 0 + (Y0 - 344) + (CY - .055 - b.h * .55) * e; // place de la boîte à l'écran au départ
   LL.ton.value.set(TON[j.s][0]); uC.ton.value.set(TON[j.s][0]); uC.corps.value.set(TON[j.s][1]).lerp(tmp.set(TON[j.s][2]), .25); LL.sx.value = 0; GL.clear(); GL.add(cart, bo);
   lan = { t: 0, b, j, cart, bo, tc, x0: px / 250, y0: (482 - py) / 250, vide, hc: FC[j.s][1], sc: Math.min(1, b.w * 1.62 * .92 / (FC[j.s][0] + .04)) }; if (!vide) { $('haut').style.opacity = 0; jouerSon('lancement', .65); jouerSon('clac', 1, POSE - .06); suivre(j); } besoin = 3;
@@ -267,9 +245,10 @@ function dessiner() {
   if (lan) { R.clearDepth(); R.render(GC, orth); R.render(GL, camL); R.render(GH, orth); }
 }
 let lent = 0, av = 0, mes = [], suite = false, niveau = 0;
-let calc = 0, calcP = 0, chauffe = 40;
+let calc = 0, calcP = 0, chauffe = 40, pire = 0;
 function mesurer(ms) { // images trop lentes : on allège, d'abord les reflets, puis la finesse
-  if (chauffe > 0) { chauffe--; return; } mes.push(ms); if (mes.length < 90) return; mes.sort((a, b) => a - b); const med = mes[45], p95 = mes[85]; noter('niveau ' + niveau + ' : ' + med.toFixed(1) + ' ms par image, 95 % sous ' + p95.toFixed(1) + ', pire ' + mes[89].toFixed(0) + ', ratées ' + mes.filter(x => x > 25).length + ' ; calcul ' + (calc / 90).toFixed(1) + ' ms, pire ' + calcP.toFixed(0)); mes = []; calc = calcP = 0; if (med > 21 || p95 > 30) lent++; else lent = 0; if (lent > 1 && niveau < 2) { lent = 0; niveau++; if (niveau === 2) R.setPixelRatio(.75); }
+  if (couture) { if (ms > pire) pire = ms; mes = []; calc = calcP = 0; return; } // pendant la mise en place, on ne juge pas la TV
+  if (chauffe > 0) { chauffe--; calc = calcP = 0; return; } mes.push(ms); if (mes.length < 90) return; mes.sort((a, b) => a - b); const med = mes[45], p95 = mes[85]; noter('niveau ' + niveau + ' : ' + med.toFixed(1) + ' ms par image, 95 % sous ' + p95.toFixed(1) + ', pire ' + mes[89].toFixed(0) + ', ratées ' + mes.filter(x => x > 25).length + ' ; calcul ' + (calc / 90).toFixed(1) + ' ms, pire ' + calcP.toFixed(0)); mes = []; calc = calcP = 0; if (med > 21 || p95 > 30) lent++; else lent = 0; if (lent > 1 && niveau < 2) { lent = 0; niveau++; if (niveau === 2) R.setPixelRatio(.75); }
 }
 
 const montre = i => $(i).classList.add('vu'), cache = i => $(i).classList.remove('vu'), visible = i => $(i).classList.contains('vu');
@@ -514,6 +493,7 @@ async function depart() {
   await DEPOT.ouvrir((n, t) => { montre('recu'); $('recuT').textContent = 'Déplacement de tes jeux dans la mémoire de la TV : ' + n + ' sur ' + t; $('recuB').style.width = n / t * 100 + '%'; }); cache('recu');
   await charger(false); if (rangs.length) { for (let i = 0; i < 40; i++) avancer(.05); lancer(true); lan.t = 1.9; dessiner(); lan.t = .3; dessiner(); finLancer(); revenir(); } else accueilVide();
   const g = R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); noter('puce ' + (x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : '?') + ', ' + jeux.length + ' jeux'); requestAnimationFrame(tour);
+  while (couture) await attendre(300); // la synchronisation attend que l'accueil soit prêt
   if (N.relie()) { try { for (const d of await N.distantes()) { const j = jeux.find(x => x.k === d.k); if (j && d.t > (j.p || 0)) { j.p = d.t; await S.ecrire('jeux', j.k, j); } } } catch (e) { noter('parties en ligne : ' + e.message); } N.envoyerTout(); }
 }
 window.essai = { etat: () => ({ jeux: jeux.map(j => j.t), rangs: rangs.length, choisi: rangs.length ? choisi().j.t : null, jeu: G.enJeu(), lan: !!lan, feuille: feuille ? $('fT').textContent : null, relie: N.relie(), rech: rech ? [rech.q, rech.l.map(j => j.t)] : null, nom: $('nom').textContent, det: $('det').textContent, noms: rangs.map(r => r.b.length + (r.seul ? '*' : '')), verrou, msg: $('msg').textContent, badge: badge.t }), S, N, G, eclairer: h => { window.essaiHeure = 1; eclairer(h); besoin = 3; }, fige: () => { for (let i = 0; i < 90; i++) avancer(.05); dessiner(); } };

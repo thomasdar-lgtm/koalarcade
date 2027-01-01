@@ -1,1 +1,1 @@
-cd "$(dirname "$0")" && npx esbuild src/main.js --bundle --minify --target=chrome120 --loader:.webp=dataurl --loader:.mp3=binary --outfile=app/app.js
+cd "$(dirname "$0")" && npx esbuild src/atelier.js --bundle --minify --target=chrome120 --loader:.woff2=binary --outfile=src/atelier.gen.js && mv src/atelier.gen.js src/atelier.gen.txt && npx esbuild src/main.js --bundle --minify --target=chrome120 --loader:.webp=dataurl --loader:.mp3=binary --loader:.txt=text --outfile=app/app.js

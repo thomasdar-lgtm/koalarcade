@@ -54,11 +54,15 @@ export async function reprendre(n) {
 /* ---- retour en arrière : un état tous les quarts de seconde, tant que la TV en a le temps ---- */
 const TOUTES = 15;
 function Film(p) {
-  let l = [], reserve = [], tic = 0, max = 0, cher = 0, arret = false;
-  return { prendre(cout) { if (arret || ++tic < TOUTES) return; tic = 0; const t = performance.now(), e = etat(p); if (!e) { arret = true; return; } if (!max) max = Math.max(20, Math.min(240, Math.floor(50331648 / e.length))); const d = l.length >= max ? l.shift() : reserve.pop(), c = d && d.length === e.length ? d : new Uint8Array(e.length); c.set(e); l.push(c); cher += (performance.now() - t - cher) * .2; if (l.length > 8 && cout + cher > 13.5) { arret = true; l = []; noter('retour en arrière coupé : ' + cout.toFixed(1) + ' + ' + cher.toFixed(1) + ' ms'); } },
-    reculer(n) { let e = null; for (; n > 0 && l.length; n--) { if (e) reserve.push(e); e = l.pop(); } if (!e) return false; const ok = remettre(p, e); reserve.push(e); tic = 0; return ok; }, vider() { l = []; reserve = []; tic = 0; }, secondes: () => Math.floor(l.length * TOUTES / 60), possible: () => !arret, bilan: () => ({ n: l.length, max, cher: +cher.toFixed(2), arret }) };
+  let l = [], reserve = [], tic = 0, no = 0, max = 0, cher = 0, arret = false, rates = 0;
+  // ms : temps déjà pris par cette image. Sur une console lourde, on attend une image légère plutôt que de faire sauter l'affichage.
+  return { prendre(ms) {
+      no++; if (arret || ++tic < TOUTES) return; if (l.length && ms + cher > 13.5) { if (tic < 90) return; tic = 0; if (++rates > 6) { arret = true; l = []; noter('retour en arrière coupé : ' + ms.toFixed(1) + ' + ' + cher.toFixed(1) + ' ms'); } return; } rates = 0;
+      tic = 0; const t = performance.now(), e = etat(p); if (!e) { arret = true; return; } if (!max) max = Math.max(20, Math.min(240, Math.floor(50331648 / e.length))); const d = l.length >= max ? l.shift().e : reserve.pop(), c = d && d.length === e.length ? d : new Uint8Array(e.length); c.set(e); l.push({ e: c, no }); const x = performance.now() - t; cher = cher ? cher + (x - cher) * .2 : x; },
+    /** Recule d'au moins n images ; 0 : jusqu'à la photo précédente. */
+    reculer(n) { let e = null; const but = no - n; while (l.length && (!e || e.no > but)) { if (e) reserve.push(e.e); e = l.pop(); } if (!e) return false; const ok = remettre(p, e.e); reserve.push(e.e); no = e.no; tic = 0; return ok; }, vider() { l = []; reserve = []; tic = 0; }, secondes: () => l.length ? Math.floor((no - l[0].no) / 60) : 0, possible: () => !arret, bilan: () => ({ n: l.length, max, cher: +cher.toFixed(2), arret, s: l.length ? Math.round((no - l[0].no) / 60) : 0 }) };
 }
-export const reculer = s => { if (!P) return false; const ok = P.film.reculer(Math.max(1, Math.round(s * 60 / TOUTES))); if (ok) P.montrer(); return ok; };
+export const reculer = s => { if (!P) return false; const ok = P.film.reculer(Math.round(s * 60)); if (ok) P.montrer(); return ok; };
 export const recul = () => P && P.film.possible() ? P.film.secondes() : 0;
 /* ---- codes de triche ---- */
 export const codesActifs = () => P ? P.codes : [];
@@ -98,11 +102,11 @@ export async function jouer(prep, boutons) {
       if (fin) return clore(); requestAnimationFrame(tour); if (!der) { der = t; garde = t; return; } const dt = t - der; der = t; if (p.pause) { son.taire(true); return; }
       st.ms += Math.min(dt, 100); if (dts.length < 60) { dts.push(dt); if (dts.length === 60) per = dts.slice().sort((a, b) => a - b)[30]; } else if (dt > per * 1.5) st.retards += Math.round(dt / per) - 1;
       const c = boutons(); if (p.pause) { son.taire(true); return; } M._fe_manette2(c.b2 || 0);
-      if (c.ret) { son.taire(true); st.recul++; if (recule++ % 4 === 0) { if (p.film.reculer(1)) p.montrer(); } return; } recule = 0;
+      if (c.ret) { son.taire(true); st.recul++; if (recule++ % 4 === 0) { if (p.film.reculer(0)) p.montrer(); } return; } recule = 0;
       let nb; if (Math.abs(per * ips / 1000 - 1) < .02) nb = Math.max(1, Math.round(dt / per)); else { acc += dt * ips / 1000; nb = Math.floor(acc); acc -= nb; } nb = combien(nb, cout, c.vite); son.taire(c.vite && !R.sonVite); son.rapide(c.vite); if (c.vite) st.rapide++;
       const parler = () => son.mettre(M.HEAP16, M._fe_son() >> 1, M._fe_nson()), d0 = performance.now(); for (let i = 0; i < nb; i++) { M._fe_image(c.b, i < nb - 1 ? 1 : 0); parler(); st.n++; } if (nb) { const x = performance.now() - d0; st.calc += x; cout += (Math.min(x / nb, 40) - cout) * .05; }
       if (c.vite) for (let i = 0, max = cout > 5 ? 27 : 11; i < 7 && performance.now() - d0 + cout < max; i++) { M._fe_image(c.b, 0); parler(); st.n++; }
-      if (!nb) return; afficher(); p.film.prendre(cout);
+      if (!nb) return; afficher(); p.film.prendre(c.vite ? 0 : performance.now() - d0);
       if (p.attente && t - attendu > 2000) { attendu = t; poserCodes(p); if (!p.attente && p.dire) p.dire('Code allumé'); }
       if (t - garde > 10000) { garde = t; garderPile(p).catch(e => noter('pile ' + e.message)); }
     }
