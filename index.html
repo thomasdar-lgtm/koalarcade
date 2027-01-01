@@ -531,6 +531,9 @@ button.rtLaiton::after{content:"";position:absolute;inset:-12px -14px}button.rtL
 .n3ds .rtFente::before{background-image:url(img/r3d/fente_3ds.webp)}.n3ds .rtFente{--f2:#a5284c;--f3:#4a0420}
 .md .rtFente{--f2:#232324;--f3:#07070a}.sms .rtFente{--f2:#254382;--f3:#04153a}.nes .rtFente{--f2:#902529;--f3:#35060c}.snes .rtFente{--f2:#878494;--f3:#3a3852}.gba .rtFente{--f2:#4d35ab;--f3:#24127a}
 .gb .rtFente::before{background-image:url(img/r3d/fente_gb.webp)}.gbc .rtFente::before{background-image:url(img/r3d/fente_gbc.webp)}.gba .rtFente::before{background-image:url(img/r3d/fente_gba.webp)}
+/* consoles posées et leur film (retro3d.js) */
+.rtCons{position:relative;flex:none;align-self:flex-end;margin:0 calc(var(--b)*.12) calc(var(--b)*.01) 0;pointer-events:none}.rtConsZ{position:absolute;left:0;top:0;width:692px;height:380px;transform-origin:0 0}.rtConsZ>*{position:absolute;left:0;top:0;transform-origin:0 0}.rtConsS{opacity:0}.rtCons.parti .rtConsS{opacity:1}.rtCons.parti .rtConsP,.rtCons.parti .rtConsE{opacity:0;transition:opacity .12s}.rtConsE{opacity:.95}
+#rtIns.film{background:transparent}#rtIns.film>:not(.rtFilm){display:none}.rtFilm{position:absolute;inset:0;width:100%;height:100%}
 @keyframes rtChoc{0%,83%{transform:none}89%{transform:translateY(8px)}100%{transform:none}}
 /* ---- profil et trophées ---- */
 #vProf{--g:var(--sun)}
@@ -2582,9 +2585,10 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 <script src="mots.js"></script>
 <script src="quiz.js"></script>
 <script src="croises.js"></script>
+<script src="retro3d.js"></script>
 <script>
 'use strict';
-const APP_VERSION='2.27.0';
+const APP_VERSION='2.28.0';
 document.getElementById('ver').textContent='Koalarcade v'+APP_VERSION;
 document.getElementById('mVer').textContent='Version installée : v'+APP_VERSION;
 
@@ -9212,7 +9216,7 @@ setTimeout(()=>cloud.sync(false),1500);
   }
   function poser(face,k){
     if(face.querySelector('img'))return;const i=new Image();i.alt='';
-    i.onload=()=>{const t=teinte(k,i);if(t&&face.parentNode.classList.contains('rtBoite'))face.parentNode.style.setProperty('--t',t)};
+    i.onload=()=>{images.set(k,i);const t=teinte(k,i);if(t&&face.parentNode.classList.contains('rtBoite'))face.parentNode.style.setProperty('--t',t)};
     i.src=arts.get(k);face.appendChild(i);const v=face.querySelector('.rtBande');if(v)v.classList.add('on');
   }
   function face(j,cl){const f=document.createElement('span'),b=document.createElement('b'),i=document.createElement('i');f.className=(cl||'rtFace')+' s-'+j.s;b.textContent=j.t;i.textContent=SYS[j.s];f.append(b,i);if(j.v){const v=document.createElement('span');v.className='rtBande';v.textContent=j.t.replace(/^Pok[ée]mon\s+(-\s+)?(?=\S)/i,'');let h=0;for(const c of v.textContent)h=(h*47+c.charCodeAt(0))%360;v.style.setProperty('--v',h);f.append(v)}f.dataset.k=j.k;return f} // jeu de fan : bandeau à son nom par-dessus la pochette de l'original
@@ -9225,11 +9229,27 @@ setTimeout(()=>cloud.sync(false),1500);
   function lancer(j){
     if(lance)return;sfx.play('tick');
     if(calme.matches){K.jouer(j.k);return}
-    const o=$('rtIns');o.className=j.s==='3ds'?'n3ds':j.s;{const f=face(j,'rtFaceP');$('rtEtiq').replaceChildren(f);if(arts.has(j.k))poser(f,j.k)}o.hidden=false;
+    const o=$('rtIns');if(window.Retro3D&&Retro3D.a(j.s)){o.className='film';o.hidden=false;depart=true;lance=1;if(Retro3D.jouer(j.s,o,$('rtRangs').querySelector('.rtCons[data-s="'+j.s+'"]'),carre(j),store.get('sound',true),()=>vibe(25),()=>{depart=false;K.jouer(j.k);lance=setTimeout(fini,1600)}))return;depart=false;lance=0}
+    o.className=j.s==='3ds'?'n3ds':j.s;{const f=face(j,'rtFaceP');$('rtEtiq').replaceChildren(f);if(arts.has(j.k))poser(f,j.k)}o.hidden=false;
     setTimeout(()=>vibe(25),700);depart=true;
     lance=setTimeout(()=>{depart=false;K.jouer(j.k);lance=setTimeout(fini,1600)},880);
   }
-  function fini(){depart=false;clearTimeout(lance);lance=0;$('rtIns').hidden=true}
+  function fini(){depart=false;clearTimeout(lance);lance=0;$('rtIns').hidden=true;if(window.Retro3D)Retro3D.arreter($('rtIns'))}
+  $('rtIns').addEventListener('click',()=>{if(window.Retro3D)Retro3D.passer()}); // toucher l'écran passe la cinématique
+  // pochette à plat, pour l'étiquette et l'écran de la console
+  const images=new Map();
+  function carre(j){
+    const c=document.createElement('canvas'),g=c.getContext('2d'),s=getComputedStyle(document.documentElement);c.width=c.height=512;const im=images.get(j.k);c.vraie=!!im;
+    const lignes=(t,w)=>{const l=[];let x='';for(const m of t.split(' ')){if(x&&g.measureText(x+' '+m).width>w){l.push(x);x=m}else x=x?x+' '+m:m}l.push(x);return l};
+    if(im)g.drawImage(im,0,0,512,512);else{const d=g.createLinearGradient(0,0,360,512);d.addColorStop(0,'#a68aff');d.addColorStop(1,'#6340d6');g.fillStyle=d;g.fillRect(0,0,512,512);g.fillStyle='#fff';g.textBaseline='top';let z=78,l;do{z-=4;g.font='900 '+z+'px Raleway';l=lignes(j.t,440)}while((l.length>4||l.some(x=>g.measureText(x).width>440))&&z>34);l.forEach((x,i)=>g.fillText(x,36,36+i*z*1.1))}
+    if(im&&j.v){const t=j.t.replace(/^Pok[ée]mon\s+(-\s+)?(?=\S)/i,'');let v=0,z=63,l;for(const x of t)v=(v*47+x.charCodeAt(0))%360;do{z-=3;g.font='900 '+z+'px Raleway';l=lignes(t,472)}while((l.length>2||l.some(x=>g.measureText(x).width>472))&&z>26);const h=l.length*z*1.12+z*.75,y=466-h,d=g.createLinearGradient(0,y,0,y+h);d.addColorStop(0,`hsl(${v} 62% 42%)`);d.addColorStop(1,`hsl(${v} 68% 27%)`);g.fillStyle=d;g.fillRect(0,y,512,h);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';l.forEach((x,i)=>g.fillText(x,256,y+z*.42+(i+.5)*z*1.12))}
+    return c;
+  }
+  // chaque console posée montre le dernier jeu lancé de sa machine
+  function consoles(){
+    if(!window.Retro3D||!etat)return;const b=innerWidth>=600?Math.min(176,Math.max(112,innerWidth*.17)):Math.min(112,Math.max(84,(innerWidth-84)/3));
+    document.querySelectorAll('#rtRangs .rtCons').forEach(o=>{o.cadrer(b);const j=etat.jeux.filter(j=>j.s===o.dataset.s).sort((a,b)=>(b.p||0)-(a.p||0))[0];if(!j)return;if(j.c&&!images.has(j.k)&&arts.has(j.k)){const i=new Image();i.onload=()=>{images.set(j.k,i);consoles()};i.src=arts.get(j.k)}else if(j.c&&!arts.has(j.k))demander(j.k);o.montrer(j.k,carre(j))});
+  }
   function rang(js,titre,n,clic){
     const r=document.createElement('div'),f=document.createElement('div'),p=document.createElement('i');r.className='rtRang';f.className='rtFile';p.className='rtPlanche';
     js.forEach(j=>f.appendChild(boite(j)));r.append(p,f);
@@ -9245,20 +9265,21 @@ setTimeout(()=>cloud.sync(false),1500);
     $('rtUne').hidden=!!filtre||!der;
     if(der&&!filtre){const u=der.k+'|'+der.n+'|'+der.t;if($('rtUneB').dataset.u!==u){$('rtUneB').dataset.u=u;$('rtUneB').replaceChildren(boite(der))}$('rtUneN').textContent=der.t;$('rtUneD').textContent=ilYA(der.p);$('rtUneGo').textContent=der.r?'Reprendre':'Jouer';$('rtUneGo').onclick=()=>lancer(der)}
     // Rien de neuf : on ne touche à rien. Sinon chaque étagère garde l'endroit où elle en était.
-    const s=JSON.stringify([rayon,qq,filtre?innerWidth:0,ok.map(j=>[j.k,j.t,j.s,j.n,j.c,j.v])]);if(s===signe&&out.firstChild)return;signe=s;
+    const s=JSON.stringify([rayon,qq,filtre?innerWidth:0,ok.map(j=>[j.k,j.t,j.s,j.n,j.c,j.v])]);if(s===signe&&out.firstChild){consoles();return}signe=s;
     const ou=new Map([...out.children].map(r=>[r.dataset.s,r.querySelector('.rtFile').scrollLeft]));
     if(filtre){ // tout le rayon, rangée par rangée
       const g1=innerWidth>=600,w=($('rtMain').clientWidth||innerWidth)-(g1?60:46),b=g1?Math.min(176,Math.max(112,innerWidth*.17)):Math.min(112,Math.max(84,(innerWidth-84)/3)),g=[];
       let l=[],x=0;for(const j of ok){const t=b*(.8829*(LARG[j.s]||1)+.1033);if(l.length&&x+t>w){g.push(l);l=[];x=0}l.push(j);x+=t+b*.2}if(l.length)g.push(l);
       out.replaceChildren(...g.map(l=>rang(l)));
-    }else out.replaceChildren(...Object.keys(SYS).filter(s=>js.some(j=>j.s===s)).map(s=>{const l=js.filter(j=>j.s===s);return rang(l,SYS[s],l.length,l.length>3?()=>{sfx.play('tick');rayon=s;liste();$('rtMain').scrollTop=0;history.pushState({v:'vRetro',rayon:s},'')}:null)}).map((r,i,l)=>{r.dataset.s=[...new Set(Object.keys(SYS).filter(s=>js.some(j=>j.s===s)))][i];return r}));
+    }else out.replaceChildren(...Object.keys(SYS).filter(s=>js.some(j=>j.s===s)).map(s=>{const l=js.filter(j=>j.s===s);return rang(l,SYS[s],l.length,l.length>3?()=>{sfx.play('tick');rayon=s;liste();$('rtMain').scrollTop=0;history.pushState({v:'vRetro',rayon:s},'')}:null)}).map((r,i,l)=>{r.dataset.s=[...new Set(Object.keys(SYS).filter(s=>js.some(j=>j.s===s)))][i];if(window.Retro3D&&Retro3D.a(r.dataset.s)){r.querySelector('.rtFile').prepend(Retro3D.posee(r.dataset.s));setTimeout(Retro3D.charger,600,r.dataset.s)}return r}));
+    consoles();
     for(const r of out.children){const x=ou.get(r.dataset.s);if(x&&r.dataset.s)r.querySelector('.rtFile').scrollLeft=x}
   }
   function draw(){
     ['rtInfo','rtMaj','rtScan','rtBar','rtUne','rtNone','rtLoupe','rtRef','rtDir','rtNua','rtTele'].forEach(i=>$(i).hidden=true);$('rtTitre').textContent='Rétro';
     if(!K){info('Dans l’appli Android','Les jeux rétro ont besoin de la dernière version de l’appli Android de Koalarcade. Installe-la par-dessus : tes records restent en place.','Télécharger l’appli',apk);return}
     etat=JSON.parse(K.etat());
-    etat.jeux.forEach(j=>{if(pochettes.has(j.k)&&pochettes.get(j.k)!==j.n){arts.delete(j.k);asked.delete(j.k);teintes.delete(j.k)}pochettes.set(j.k,j.n)}); // pochette remplacée : on oublie l'ancienne
+    etat.jeux.forEach(j=>{if(pochettes.has(j.k)&&pochettes.get(j.k)!==j.n){arts.delete(j.k);images.delete(j.k);asked.delete(j.k);teintes.delete(j.k)}pochettes.set(j.k,j.n)}); // pochette remplacée : on oublie l'ancienne
     if(old(K.version(),APK_MIN)){$('rtMaj').hidden=false;$('rtMajB').onclick=apk}
     if(etat.perdu){info('Dossier introuvable','Android ne donne plus accès au dossier de tes jeux. Choisis-le à nouveau, tes sauvegardes sont toujours là.','Choisir le dossier',()=>K.choisir());return}
     if(!etat.dossier){info('Où sont tes jeux ?','Range tes jeux Game Boy, Color, Advance, NES, Super Nintendo, DS, 3DS, PSP, Mega Drive et Master System dans un dossier du téléphone ou de ton Drive, puis choisis-le ici.\n\nSur le téléphone, Android refuse le dossier « Téléchargements » lui-même : crée un sous-dossier, par exemple « Jeux ».','Choisir le dossier',()=>K.choisir());return}
@@ -9318,14 +9339,14 @@ setTimeout(()=>cloud.sync(false),1500);
     feuille('conflit','Quelle partie garder ?','Tu as joué à « '+j.t+' » sur deux appareils sans qu’ils se synchronisent.',[['Celle de cet appareil',()=>{fermerFeu();K.trancher(o.k,true)},0,'Jouée '+quand(o.ici)],['Celle de l’autre appareil',()=>{fermerFeu();K.trancher(o.k,false)},0,(o.d?o.d+', ':'Jouée ')+quand(o.t)],['Plus tard',fermerFeu,1]])};
   window.retroChange=()=>{avance='';if(document.visibilityState==='visible'&&!depart)fini();if(current==='vRetro')draw()};
   window.retroAvance=(i,n)=>{avance=i?'Lecture des jeux : '+i+' sur '+n:'Recherche des jeux… '+n+(n>1?' dossiers lus':' dossier lu');$('rtScan').textContent=avance};
-  window.retroJaquette=(k,url)=>{arts.set(k,url);document.querySelectorAll('#vRetro .rtFace,#vRetro .rtFaceP').forEach(f=>{if(f.dataset.k===k)poser(f,k)})};
+  window.retroJaquette=(k,url)=>{arts.set(k,url);document.querySelectorAll('#vRetro .rtFace,#vRetro .rtFaceP').forEach(f=>{if(f.dataset.k===k)poser(f,k)});consoles()};
   $('rtRef').addEventListener('click',()=>{sfx.play('tick');asked.clear();K.actualiser()});
   $('rtDir').addEventListener('click',()=>{sfx.play('tick');K.choisir()});
   $('rtSearch').addEventListener('input',e=>{q=e.target.value;liste()});
   $('rtLoupe').addEventListener('click',()=>{sfx.play('tick');cherche=!cherche;$('rtLoupe').setAttribute('aria-expanded',cherche);$('rtBar').hidden=!cherche;if(cherche)$('rtSearch').focus();else{q='';$('rtSearch').value='';liste()}});
   window.retroRetour=()=>{if(!feu.hidden){fermerFeu();history.pushState({v:'vRetro',rayon},'');return true}if(current==='vRetro'&&rayon){rayon=null;liste();$('rtMain').scrollTop=0;return true}return false}; // d'un rayon aux étagères
   leaveHooks.vRetro=()=>{rayon=null;fini();fermerFeu()};
-  window.addEventListener('resize',()=>{if(current==='vRetro'&&etat&&(rayon||q))liste()});
+  window.addEventListener('resize',()=>{if(current==='vRetro'&&etat){if(rayon||q)liste();else consoles()}});
   let ouvert=false;
   enterHooks.vRetro=()=>{draw();if(K&&K.synchroMaintenant)K.synchroMaintenant();if(K&&etat&&etat.dossier&&!ouvert){ouvert=true;let vu=null;try{vu=localStorage.getItem('rtVerif')}catch(e){}if(!etat.jeux.length||vu!==K.version()){try{localStorage.setItem('rtVerif',K.version())}catch(e){}K.actualiser()}}}; // vérification à la main, sauf sans aucun jeu connu ou une fois après une mise à jour de l'APK
 })();
