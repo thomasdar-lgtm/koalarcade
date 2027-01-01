@@ -1,7 +1,7 @@
 import { sha256 } from '@noble/hashes/sha2.js';
 import { pbkdf2 } from '@noble/hashes/pbkdf2.js';
 import { gcm } from '@noble/ciphers/aes.js';
-export const VERSION = '1.1.1';
+export const VERSION = '1.1.2';
 export const $ = i => document.getElementById(i);
 const T = new TextEncoder(), D = new TextDecoder();
 export const octets = s => T.encode(s);

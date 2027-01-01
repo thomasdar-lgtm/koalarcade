@@ -8,7 +8,7 @@ export const actif = () => enCours;
 const bonne = async (b, taille) => { const s = b.stream().pipeThrough(new DecompressionStream('gzip')).getReader(); let n = 0; for (;;) { const { done, value } = await s.read(); if (done) break; n += value.length; } return !taille || n === taille; };
 
 export async function recevoir(offre, avance) {
-  if (enCours) return null; enCours = true; const bilan = { neufs: 0, total: 0, echecs: 0, refuses: 0, plein: false };
+  if (enCours) return null; enCours = true; const bilan = { neufs: 0, total: 0, echecs: 0, refuses: 0, plein: false, images: [] };
   try {
     let base = null, erreur = '';
     for (const u of offre.u || []) { if (!/^http:\/\/\d+\.\d+\.\d+\.\d+:\d+$/.test(u)) continue; try { await demander(u + '/' + offre.j + '/bonjour', 5000); base = u + '/' + offre.j; break; } catch (e) { erreur = e.name === 'AbortError' ? 'pas de réponse' : e.message; } }
@@ -29,12 +29,12 @@ export async function recevoir(offre, avance) {
         } catch (e) { if (S.plein(e)) { bilan.plein = true; noter('mémoire pleine à ' + j.t); break; } noter('jeu ' + j.t + ' : ' + e.message); if (essai === 2) bilan.echecs++; else await attendre(1500); }
       }
       if (roms.has(j.k)) {
-        if (f.n && (!images.has(j.k) || la.n !== f.n) && !bilan.plein) try { const b = await (await demander(base + '/pochette/' + j.k, 40000)).blob(); if (b.size) await S.ecrire('pochettes', j.k, b); } catch (e) { if (!S.plein(e)) f.n = la.n || ''; noter('pochette ' + j.t + ' : ' + e.message); }
+        if (f.n && (!images.has(j.k) || la.n !== f.n) && !bilan.plein) try { const b = await (await demander(base + '/pochette/' + j.k, 40000)).blob(); if (b.size) { await S.ecrire('pochettes', j.k, b); await S.effacer('divers', 'boite:' + j.k); bilan.images.push(j.k); } } catch (e) { if (!S.plein(e)) f.n = la.n || ''; noter('pochette ' + j.t + ' : ' + e.message); }
         await S.ecrire('jeux', j.k, f);
       }
       faits++;
     }
-    point('', true); noter('réception finie ' + JSON.stringify(bilan)); return bilan;
+    point('', true); noter('réception finie ' + JSON.stringify({ ...bilan, images: bilan.images.length })); return bilan;
   } finally { enCours = false; }
 }
-export async function retirer(k) { await D.retirer(k); await S.effacer('pochettes', k); await S.effacer('jeux', k); const e = await S.reglage('exclus', []); if (!e.includes(k)) await S.regler('exclus', [...e, k]); }
+export async function retirer(k) { await D.retirer(k); await S.effacer('pochettes', k); await S.effacer('divers', 'boite:' + k); await S.effacer('jeux', k); const e = await S.reglage('exclus', []); if (!e.includes(k)) await S.regler('exclus', [...e, k]); }
