@@ -4,7 +4,8 @@
   const IPS=60,GARDE=18,AVANCE=26;
   // pixels du film (1920 de large) : image posée, place de la console dedans, coins de l'écran posé
   const C={gba:{film:'img/r3d/gba_film2.bin',pose:'img/r3d/gba_pose.webp',socle:'img/r3d/gba_socle.webp',y0:270,w:692,h:380,g:98,d:506,haut:375,sol:612,larg:1215,cx:970,cy:560,ecr:[960,640],eti:[1024,632],choc:1.62,fin:3.45,ecran:[[215.52,533.22],[395.35,524.95],[394.23,406.49],[215.48,413.26]]},
-  gbc:{film:'img/r3d/gbc_film1.bin',pose:'img/r3d/gbc_pose.webp',socle:'img/r3d/gbc_socle.webp',y0:205,w:470,h:445,g:102,d:261,haut:336,sol:612,larg:672,cx:955,cy:544,ecr:[960,864],eti:[1024,854],choc:1.62,fin:3.45,ecran:[[129.28,457.59],[235.07,453.29],[234.95,359.98],[129.66,363.59]]}
+  gbc:{film:'img/r3d/gbc_film1.bin',pose:'img/r3d/gbc_pose.webp',socle:'img/r3d/gbc_socle.webp',y0:205,w:470,h:445,g:102,d:261,haut:336,sol:612,larg:672,cx:955,cy:544,ecr:[960,864],eti:[1024,854],choc:1.62,fin:3.45,ecran:[[129.28,457.59],[235.07,453.29],[234.95,359.98],[129.66,363.59]]},
+  gb:{film:'img/r3d/gb_film1.bin',pose:'img/r3d/gb_pose.webp',socle:'img/r3d/gb_socle.webp',y0:205,w:470,h:445,g:100,d:288,haut:306,sol:613,larg:715,cx:967,cy:520,ecr:[960,864],eti:[1024,854],choc:1.62,fin:3.45,ecran:[[133.78,446.54],[255.54,441.69],[255.29,334.4],[134.2,338.35]]}
   };
   const borne=x=>Math.max(0,Math.min(1,x)),ss=(a,b,t)=>{const x=borne((t-a)/(b-a));return x*x*x*(x*(6*x-15)+10)};
   // matrice 3x3 (rangée par rangée) du carré unité, origine en haut à gauche, vers un quadrilatère [bas g, bas d, haut d, haut g]
