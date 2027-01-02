@@ -1,6 +1,6 @@
 {
   "name": "com.koala.arcade.service",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "description": "Stockage des jeux de Koalarcade Rétro",
   "main": "index.js"
 }
