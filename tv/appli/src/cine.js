@@ -11,10 +11,10 @@ import GBS from './img/gb_socle.webp';
 import GBE from './img/gb_ecran.webp';
 import { noter } from './outils.js';
 /** place prise sur l'étagère, centre de la console, moment du clac et durée, coins de l'écran posé (pixels, étagère du haut) */
-export const CONSOLES = { gba: { fente: -.655, place: 1.84, centre: .76, choc: 1.62, fin: 3.5, x0: 0, y0: 270, w: 692, h: 380, ecran: [[215.52, 533.22], [395.35, 524.95], [394.23, 406.49], [215.48, 413.26]], ecr: [960, 640], eti: [1024, 632], img: [GP, GS, GE] },
-  gbc: { fente: -.492, place: 0.9, centre: 0.27, choc: 1.62, fin: 3.5, x0: 0, y0: 205, w: 470, h: 445, ecran: [[129.28, 457.59], [235.07, 453.29], [234.95, 359.98], [129.66, 363.59]], ecr: [960, 864], eti: [1024, 854], img: [GBCP, GBCS, GBCE] },
-  gb: { fente: -.492, place: 1.0, centre: 0.32, choc: 1.62, fin: 3.5, x0: 0, y0: 205, w: 470, h: 445, ecran: [[133.78, 446.54], [255.54, 441.69], [255.29, 334.4], [134.2, 338.35]], ecr: [960, 864], eti: [1024, 854], img: [GBP, GBS, GBE] } /*suite*/ };
-const IPS = 60, AVANCE = 24, GARDE = 28, VEILLE = 14, LARG = 1920, HAUTE = 1080;
+export const CONSOLES = { gba: { fente: -.655, bas: 1.5, place: 1.84, centre: .76, choc: 1.62, fin: 3.5, x0: 0, y0: 270, w: 692, h: 380, ecran: [[215.52, 533.22], [395.35, 524.95], [394.23, 406.49], [215.48, 413.26]], ecr: [960, 640], eti: [1024, 632], img: [GP, GS, GE] },
+  gbc: { fente: -.492, bas: 1.42, place: 0.9, centre: 0.27, choc: 1.62, fin: 3.5, x0: 0, y0: 205, w: 470, h: 445, ecran: [[129.28, 457.59], [235.07, 453.29], [234.95, 359.98], [129.66, 363.59]], ecr: [960, 864], eti: [1024, 854], img: [GBCP, GBCS, GBCE] },
+  gb: { fente: -.492, bas: 1.42, place: 1.0, centre: 0.32, choc: 1.62, fin: 3.5, x0: 0, y0: 205, w: 470, h: 445, ecran: [[133.78, 446.54], [255.54, 441.69], [255.29, 334.4], [134.2, 338.35]], ecr: [960, 864], eti: [1024, 854], img: [GBP, GBS, GBE] } /*suite*/ };
+const IPS = 60, LARG = 1920, HAUTE = 1080;
 const borne = x => Math.max(0, Math.min(1, x)), ss = (a, b, t) => { const x = borne((t - a) / (b - a)); return x * x * x * (x * (6 * x - 15) + 10); };
 /** Passage des pixels de l'écran vers l'image d'un quadrilatère. Coins : bas gauche, bas droite, haut droite, haut gauche. */
 export function homographie(q) {
@@ -27,11 +27,10 @@ function carre(q) {
   const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = [q[3], q[2], q[1], q[0]], dx1 = x1 - x2, dx2 = x3 - x2, sx = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, sy = y0 - y1 + y2 - y3, d = dx1 * dy2 - dx2 * dy1, g = (sx * dy2 - dx2 * sy) / d, h = (dx1 * sy - sx * dy1) / d;
   return new T.Matrix3().set(x1 - x0 + g * x1, x3 - x0 + h * x3, x0, y1 - y0 + g * y1, y3 - y0 + h * y3, y0, g, h, 1);
 }
-const moyenne = (a, b) => a.map((q, i) => [(q[0] + b[i][0]) / 2, (q[1] + b[i][1]) / 2]);
-/** Place de l'écran et de la cartouche à un instant quelconque, entre deux images calculées. */
-function entre(im, x) {
-  const i = Math.max(0, Math.min(im.length - 2, Math.floor(x))), s = Math.max(0, Math.min(1, x - i)), A = im[i], B = im[i + 1], m = (p, q) => p + (q - p) * s;
-  return { q: A.qe.map((p, j) => [m(p[0], B.qe[j][0]), m(p[1], B.qe[j][1])]), c: [m(A.lc[0], B.lc[0]), m(A.lc[1], B.lc[1])], r: m(A.lr, B.lr), l: A.ql.map((p, j) => [m(p[0], B.ql[j][0]), m(p[1], B.ql[j][1])]) };
+/** Place de l'écran et de la cartouche à un instant quelconque, entre deux pas calculés. */
+function entre(tr, x) {
+  const i = Math.max(0, Math.min(tr.length - 2, Math.floor(x))), s = Math.max(0, Math.min(1, x - i)), A = tr[i], B = tr[i + 1], m = (p, q) => p + (q - p) * s;
+  return { q: A.q.map((p, j) => [m(p[0], B.q[j][0]), m(p[1], B.q[j][1])]), l: A.l.map((p, j) => [m(p[0], B.l[j][0]), m(p[1], B.l[j][1])]), c: [m(A.c[0], B.c[0]), m(A.c[1], B.c[1])], r: m(A.r, B.r) };
 }
 const LIN = 'vec3 li(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c));}vec3 sr(vec3 c){c=clamp(c,0.,1.);return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}float l1(float c){return li(vec3(c)).g;}';
 // l'écran : deux images fondues, des lignes de pixels à peine visibles
@@ -46,7 +45,7 @@ function couvrir(g, im, w, h, haut) { const r = Math.max(w / im.width, h / im.he
 function toileEcran(vue, face, s) {
   const [L, H] = CONSOLES[s].ecr, c = toile(L, H), g = c.getContext('2d'); g.fillRect(0, 0, L, H);
   if (vue) { g.imageSmoothingEnabled = false; const r = Math.min(L / vue.width, H / vue.height), a = vue.width * r, b = vue.height * r; g.drawImage(vue, (L - a) / 2, (H - b) / 2, a, b); }
-  else if (face) { g.filter = 'blur(26px) brightness(.55)'; couvrir(g, face, L, H, .5); g.filter = 'none'; const h = H * .9375, r = h / face.height; g.imageSmoothingQuality = 'high'; g.drawImage(face, (L - face.width * r) / 2, (H - h) / 2, face.width * r, h); }
+  else if (face) { const f = toile(24, Math.round(24 * H / L)); couvrir(f.getContext('2d'), face, f.width, f.height, .5); g.imageSmoothingQuality = 'high'; g.drawImage(f, 0, 0, L, H); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 0, L, H); g.fillStyle = '#000'; const h = H * .9375, r = h / face.height; g.imageSmoothingQuality = 'high'; g.drawImage(face, (L - face.width * r) / 2, (H - h) / 2, face.width * r, h); }
   return c;
 }
 const toileBoot = ([L, H]) => { const c = toile(L, H), g = c.getContext('2d'); g.fillRect(0, 0, L, H); g.fillStyle = '#fff4e4'; g.font = '900 126px Raleway'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('KOALA', L / 2, H / 2 + 2); return c; };
@@ -68,47 +67,55 @@ export class Posee {
     const u = this.uP; u.dec.value.set(dx, dy); u.k.value.copy(lampe).multiplyScalar(.1 + .9 * k); u.lum.value = .95 * (.22 + .78 * k); this.uS.op.value = op; u.op.value = op; this.pose.visible = quoi !== 'socle'; this.socle.visible = quoi === 'socle'; R.render(this.sc, orth);
   }
 }
-/* ---- film ---- */
+/* ---- film : des images clés préparées à l'avance, et le mouvement recalculé entre elles à chaque rafraîchissement ---- */
 const films = {};
 export class Film {
-  static charger(s) { return films[s] || (films[s] = new Promise((ok, ko) => { const e = document.createElement('script'); e.src = 'cine/' + s + '.js'; e.onload = ok; e.onerror = () => ko(new Error('cinématique absente')); document.head.appendChild(e); }).then(() => new Film(s, window.CINE[s]))); }
-  constructor(s, im) {
-    this.s = s; this.im = im; this.C = CONSOLES[s]; this.pr = new Map(); this.cours = 0; this.ici = 0; this.joue = false; this.tex = null; this.n = -1; this.rates = 0; this.saut = 1; this.garde = VEILLE; this.boot = dessin(toileBoot(this.C.ecr)); im.forEach(f => { f.H = [f.e[0], f.e[1], f.l[0], f.l[1]].map(homographie); f.qe = moyenne(...f.e); const l = moyenne(...f.l); f.ql = l; f.lc = [0, 1].map(i => (l[0][i] + l[1][i] + l[2][i] + l[3][i]) / 4); f.lr = 1.5 * Math.max(Math.hypot(l[3][0] - l[0][0], l[3][1] - l[0][1]), Math.hypot(l[2][0] - l[1][0], l[2][1] - l[1][1])); f.M = carre(f.qe); }); this.avance = null;
-    const u = this.u = { r: { value: new T.Vector4(0, 0, LARG, HAUTE) }, rg: { value: new T.Vector4() }, Mc: { value: new T.Matrix3() }, Eh: { value: new T.Matrix3() }, cd: { value: new T.Vector2() }, cc: { value: new T.Vector3() }, Lh: { value: new T.Matrix3() }, fente: { value: 0 }, dec: { value: new T.Vector2() }, m: { value: noire }, hh: { value: new T.Vector2() }, avec: { value: 0 }, op: { value: 1 }, k: { value: new T.Color(1, 1, 1) }, lum: { value: 0 }, eA: { value: noire }, eB: { value: noire }, eM: { value: 0 }, et: { value: noire }, Ea: { value: new T.Matrix3() }, Eb: { value: new T.Matrix3() }, La: { value: new T.Matrix3() }, Lb: { value: new T.Matrix3() } };
-    this.sc = new T.Scene(); const m = new T.Mesh(plan, new T.ShaderMaterial({ uniforms: u, ...melange, vertexShader: VS, fragmentShader: `precision highp float;varying vec2 P;vec2 S;uniform sampler2D m,et;uniform vec4 rg;uniform mat3 Mc,Eh;uniform vec2 cd;uniform vec3 cc;uniform mat3 Lh;uniform float fente;uniform vec2 hh;uniform vec3 k;uniform float avec,op,lum;uniform mat3 Ea,Eb,La,Lb;${LIN}${ECR}
+  static charger(s) { return films[s] || (films[s] = new Promise((ok, ko) => { const e = document.createElement('script'); e.async = true; e.src = 'cine/' + s + '.js'; e.onload = ok; e.onerror = () => ko(new Error('cinématique absente')); document.head.appendChild(e); }).then(() => { const f = new Film(s, window.CINE[s]); window.CINE[s] = null; return f; })); }
+  constructor(s, d) {
+    this.s = s; this.C = CONSOLES[s]; this.im = d.im; this.base = d.base; this.tr = d.tr.map(([e, l]) => { const p = v => [[v[0], v[1]], [v[2], v[3]], [v[4], v[5]], [v[6], v[7]]], q = p(e), k = p(l); return { q, l: k, c: [0, 1].map(i => (k[0][i] + k[1][i] + k[2][i] + k[3][i]) / 4), r: 1.5 * Math.max(Math.hypot(k[3][0] - k[0][0], k[3][1] - k[0][1]), Math.hypot(k[2][0] - k[1][0], k[2][1] - k[1][1])) }; });
+    this.im.forEach(f => { f.H = [f.e[0], f.e[1], f.l[0], f.l[1]].map(homographie); f.M = carre(this.tr[f.i].q); f.K = carre(this.tr[f.i].l); f.E = f.M.clone().invert(); f.Ki = f.K.clone().invert(); f.t = null; f.b = null; f.cours = false; }); this.voulu = this.base; this.cours = 0; this.boot = dessin(toileBoot(this.C.ecr)); this.ecarts = [];
+    const u = this.u = { r: { value: new T.Vector4(0, 0, LARG, HAUTE) }, rg: { value: new T.Vector4() }, Mc: { value: new T.Matrix3() }, Eh: { value: new T.Matrix3() }, Mk: { value: new T.Matrix3() }, Ek: { value: new T.Matrix3() }, Kk: { value: new T.Matrix3() }, bas: { value: this.C.bas }, cc: { value: new T.Vector3() }, Lh: { value: new T.Matrix3() }, fente: { value: 0 }, part: { value: 1 }, dec: { value: new T.Vector2() }, m: { value: noire }, hh: { value: new T.Vector2() }, avec: { value: 0 }, op: { value: 1 }, k: { value: new T.Color(1, 1, 1) }, lum: { value: 0 }, eA: { value: noire }, eB: { value: noire }, eM: { value: 0 }, et: { value: noire }, Ea: { value: new T.Matrix3() }, Eb: { value: new T.Matrix3() }, La: { value: new T.Matrix3() }, Lb: { value: new T.Matrix3() } };
+    this.sc = new T.Scene(); const m = new T.Mesh(plan, new T.ShaderMaterial({ uniforms: u, ...melange, vertexShader: VS, fragmentShader: `precision highp float;varying vec2 P;vec2 S;uniform sampler2D m,et;uniform vec4 rg;uniform mat3 Mc,Eh,Mk,Ek,Kk;uniform float bas;uniform vec3 cc;uniform mat3 Lh;uniform float fente,part;uniform vec2 hh;uniform vec3 k;uniform float avec,op,lum;uniform mat3 Ea,Eb,La,Lb;${LIN}${ECR}
     vec2 pr(mat3 A,mat3 B,float t){vec3 z=A*vec3(S,1.)*(1.-t)+B*vec3(S,1.)*t;return z.xy/z.z;}
-    // chaque point de l'écran retrouve sa place dans la dernière image prête : Mc suit la console, cd la cartouche
-    void main(){vec3 z=Mc*vec3(P,1.);S=z.xy/z.z;z=Eh*vec3(P,1.);float e=z.y/z.z;if(fente<0.){z=Lh*vec3(P,1.);vec2 w=z.xy/z.z;if(e<fente&&w.x>-.14&&w.x<1.21&&w.y>-.8&&w.y<1.6)S=P-cd;}else if(fente<1.&&distance(P,cc.xy)<cc.z&&e<-.2)S=P-cd;vec2 q=(S-rg.xy)/rg.zw;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)discard;float a=hh.x/hh.y,y=a+q.y*a*.5,b=.5/hh.y;vec3 c=li(texture2D(m,vec2(q.x,min(q.y*a,a-b))).rgb);y=clamp(y,a+b,a*1.5-b);
+    // chaque point de l'écran retrouve sa place dans l'image clé : Mc suit la console, Mk la cartouche ; part = poids de cette image
+    void main(){vec3 z=Mc*vec3(P,1.);S=z.xy/z.z;z=Eh*vec3(P,1.);float e=z.y/z.z;bool k2=false;if(fente<0.){z=Lh*vec3(P,1.);vec2 w=z.xy/z.z;k2=e<fente&&w.x>-.16&&w.x<(w.y<.3?1.7:1.2)&&w.y>-4.&&w.y<bas;}else if(fente<1.)k2=distance(P,cc.xy)<cc.z&&e<-.2;float p=part;if(k2){z=Mk*vec3(P,1.);S=z.xy/z.z;if(part<.999&&fente<-.3){z=Ek*vec3(S,1.);if(z.y/z.z>fente-.01)discard;}}else if(part<.999&&fente<0.){z=Kk*vec3(S,1.);vec2 w=z.xy/z.z;z=Ek*vec3(S,1.);if(z.y/z.z<fente&&w.x>-.16&&w.x<1.2&&w.y>-.8&&w.y<bas)discard;}
+    vec2 q=(S-rg.xy)/rg.zw;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)discard;if(part<.999&&avec<.5){vec2 g=min(q,1.-q);p*=smoothstep(0.,.06,min(g.x,g.y));}float a=hh.x/hh.y,y=a+q.y*a*.5,b=.5/hh.y;vec3 c=li(texture2D(m,vec2(q.x,min(q.y*a,a-b))).rgb);y=clamp(y,a+b,a*1.5-b);
     float ml=texture2D(m,vec2(min(q.x*.5,.4995),y)).g,me=texture2D(m,vec2(max(.5+q.x*.5,.5005),y)).g,al=1.;if(avec>.5)al=texture2D(m,vec2(q.x,clamp(a*1.5+q.y*a,a*1.5+b,1.-b))).g;
     if(ml>.02){vec3 s=vec3(0.);for(int i=0;i<9;i++)s+=texture2D(et,pr(La,Lb,float(i)*.125)).rgb;s=li(s/9.);float f=l1(ml)*2.;c=c*(1.-.6*smoothstep(0.,.35,f))+s*min(f*1.05,1.1);}
     if(me>.02&&lum>.001){vec3 s=vec3(0.);for(int i=0;i<5;i++)s+=image(pr(Ea,Eb,float(i)*.25));c+=s*.2*l1(me)*lum;}
-    gl_FragColor=vec4(sr(c*k)*op,al*op);}` })); m.frustumCulled = false; this.sc.add(m);
+    gl_FragColor=vec4(sr(c*k)*op*p,al*p);}` })); m.frustumCulled = false; this.sc.add(m);
   }
-  async lire(i) { // une image décodée hors du fil de la page
-    if (this.pr.has(i)) return; this.pr.set(i, null); this.cours++;
-    try { const b = atob(this.im[i].d), o = new Uint8Array(b.length); for (let j = 0; j < b.length; j++) o[j] = b.charCodeAt(j); const im = await createImageBitmap(new Blob([o], { type: 'image/webp' }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); if (this.pr.has(i)) this.pr.set(i, im); else im.close(); } catch (e) { noter('image ' + i + ' illisible ' + e.message); } this.cours--; this.suite();
+  /** Décompresse une image hors du fil de la page ; elle attend ensuite un moment calme pour partir vers la puce. */
+  async lire(f) {
+    f.cours = true; this.cours++;
+    try { const t = atob(f.d), q = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) q[i] = t.charCodeAt(i); const b = await createImageBitmap(new Blob([q], { type: 'image/webp' }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); if (this.im.indexOf(f) < this.voulu) f.b = b; else b.close(); } catch (e) { noter('image ' + f.i + ' illisible ' + e.message); f.rate = true; } this.cours--; f.cours = false;
   }
-  suite() { const max = this.joue ? Math.min(this.im.length, this.ici + AVANCE) : this.garde; for (let i = this.joue ? this.ici : 0; i < max && this.cours < 3; i++) if (i % this.saut === 0 && !this.pr.has(i)) this.lire(i); }
-  /** Le film de la machine choisie garde une demi-seconde d'avance ; les autres, juste de quoi partir. */
-  prechauffer(oui) { this.garde = oui ? GARDE : VEILLE; if (!oui && !this.joue) this.pr.forEach((im, i) => { if (i >= VEILLE) { if (im) im.close(); this.pr.delete(i); } }); this.suite(); }
-  pret() { for (let i = 0; i < 12; i++) if (!this.pr.get(i)) return false; return true; }
+  /** Appelé dans les moments calmes : avance d'un petit pas. Rend faux quand tout est prêt. */
+  avancer(R) {
+    let reste = false, envoi = false; for (let n = 0; n < this.voulu; n++) { const f = this.im[n]; if (f.t || f.rate) continue; reste = true;
+      if (f.b) { if (envoi) continue; envoi = true; f.t = brute(f.b); R.initTexture(f.t); f.b.close(); f.t.image = { width: 1, height: 1 }; f.b = null; } else if (!f.cours) { if (this.cours < 2) this.lire(f); else break; } } return reste;
+  }
+  /** Le film de la machine choisie est préparé en entier ; les autres ne gardent que leur squelette. */
+  vouloir(tout) { this.voulu = tout ? this.im.length : this.base; if (!tout) this.im.forEach((f, n) => { if (n >= this.base) { if (f.t) f.t.dispose(); if (f.b) f.b.close(); f.t = f.b = null; } }); }
+  pret() { for (let n = 0; n < this.base; n++) if (!this.im[n].t) return false; return true; }
+  compte() { return this.im.filter(f => f.t).length; }
   preparer(cle, vue, face) {
     if (this.cle === cle) return; this.cle = cle; [this.eE, this.eT].forEach(t => t && t.dispose()); const c = toileEcran(vue, face, this.s), e = toile(...this.C.eti), g = e.getContext('2d'); couvrir(g, face, ...this.C.eti, .3); this.ton = teinte(c); this.eE = dessin(c, true); this.eT = dessin(e, true); this.u.eA.value = this.u.eB.value = this.eE; this.u.et.value = this.eT; return [this.eE, this.eT];
   }
-  demarrer() { this.joue = true; this.ici = 0; this.n = -1; this.rates = 0; this.vus = 0; this.suite(); }
-  arreter() { if (this.joue && this.vus > 60 && this.rates > this.vus * .3) this.saut = 2; this.joue = false; // la TV ne suit pas : une image sur deux aux lancements suivants
-    this.pr.forEach((im, i) => { if (i >= this.garde) { if (im) im.close(); this.pr.delete(i); } }); if (this.tex) { this.tex.dispose(); this.tex = null; } if (this.avance) { this.avance.t.dispose(); this.avance = null; } this.u.m.value = noire; this.n = -1; this.suite(); }
+  demarrer() { this.suite = this.im.filter(f => f.t).sort((a, b) => a.i - b.i); this.ecarts = []; }
+  arreter() { this.u.m.value = noire; }
+  poser(f, o, t, part) {
+    const u = this.u, d = this.tr[f.i]; u.part.value = part; u.m.value = f.t; u.rg.value.set(...f.r); u.hh.value.set(f.h[0], f.h[1]); u.avec.value = f.a; [u.Ea.value, u.Eb.value, u.La.value, u.Lb.value] = f.H; u.Mc.value.multiplyMatrices(f.M, u.Eh.value); u.Ek.value.copy(f.E); u.Kk.value.copy(f.Ki); if (u.fente.value < 0) u.Mk.value.multiplyMatrices(f.K, u.Lh.value); else u.Mk.value.set(1, 0, d.c[0] - o.c[0], 0, 1, d.c[1] - o.c[1], 0, 0, 1);
+  }
   /** Dessine l'instant t ; rend l'éclat de l'écran (0 à 1). */
   dessiner(R, t, x0, y0, lampe) {
-    const x = Math.min(this.im.length - 1, t * IPS), v = Math.floor(x / this.saut + .02) * this.saut, u = this.u; this.ici = v; let n = v; while (n > this.n && !this.pr.get(n)) n--; if (n < v) this.rates++; this.vus++;
-    if (n !== this.n && this.pr.get(n)) { const f = this.im[n]; let y; if (this.avance && this.avance.n === n) y = this.avance.t; else { y = brute(this.pr.get(n)); R.initTexture(y); if (this.avance) this.avance.t.dispose(); } this.avance = null; if (this.tex) this.tex.dispose(); this.tex = y; this.n = n; u.m.value = y; u.rg.value.set(...f.r); u.hh.value.set(f.h[0], f.h[1]); u.avec.value = f.a; [u.Ea.value, u.Eb.value, u.La.value, u.Lb.value] = f.H; }
-    if (this.n >= 0) { const f = this.im[this.n], o = entre(this.im, x), E = carre(o.q).invert(); u.Eh.value.copy(E); u.Mc.value.multiplyMatrices(f.M, E); u.cd.value.set(o.c[0] - f.lc[0], o.c[1] - f.lc[1]); u.cc.value.set(o.c[0], o.c[1], o.r); const entree = t >= 1.24 && t < 1.645; u.fente.value = entree ? this.C.fente : t < 1.24 ? 0 : 1; if (entree) u.Lh.value.copy(carre(o.l).invert()); } // pendant l'entrée, la cartouche est découpée au bord de la fente ; ensuite elle suit la console
-    if (this.joue) this.pr.forEach((im, i) => { if (i < n && i >= this.garde) { if (im) im.close(); this.pr.delete(i); } }); this.suite(); if (this.n < 0) return 0;
+    const l = this.suite, u = this.u, x = Math.min(this.tr.length - 1, t * IPS), o = entre(this.tr, x); let n = 0; while (n < l.length - 1 && l[n + 1].i <= x + .01) n++; if (!l.length) return 0; const A = l[n], B = l[n + 1], s = B ? Math.max(0, Math.min(1, (x - A.i) / (B.i - A.i))) : 0;
+    u.Eh.value.copy(carre(o.q).invert()); u.cc.value.set(o.c[0], o.c[1], o.r); u.fente.value = t < .87 ? 0 : t < 1.24 ? -.24 : t < 1.645 ? this.C.fente : 1; if (u.fente.value < 0) u.Lh.value.copy(carre(o.l).invert()); // la cartouche suit sa propre perspective, découpée au bord de la fente quand elle entre ; ensuite elle suit la console
     const av = t < 1.5; if (av) { u.eA.value = u.eB.value = this.eE; u.eM.value = 0; u.lum.value = .95 * (1 - ss(.3, .95, t)); } else { u.eA.value = this.boot; u.eB.value = this.eE; u.eM.value = ss(2.28, 2.52, t); u.lum.value = ss(1.86, 2.1, t); }
-    const fin = 1 - ss(3.28, this.C.fin - .03, t); u.op.value = fin; { const d = this.depart(t); u.dec.value.set(x0 * d, y0 * d); u.r.value.set(-x0 * d, -y0 * d, LARG, HAUTE); } u.k.value.set(1, 1, 1).lerp(lampe, 1 - ss(.08, .85, t)); R.render(this.sc, orth);
-    { const k = this.n + this.saut; if (this.joue && !this.avance && this.pr.get(k)) { const y = brute(this.pr.get(k)); R.initTexture(y); this.avance = { n: k, t: y }; } } // l'image suivante part d'avance vers la puce
-    return av ? 0 : u.lum.value * u.eM.value * fin;
+    const fin = 1 - ss(3.28, this.C.fin - .03, t), d = this.depart(t); u.op.value = fin; u.dec.value.set(x0 * d, y0 * d); u.r.value.set(-x0 * d, -y0 * d, LARG, HAUTE); u.k.value.set(1, 1, 1).lerp(lampe, 1 - ss(.08, .85, t));
+    this.poser(A, o, t, 1); R.render(this.sc, orth); if (B && s > .08) { this.poser(B, o, t, s); R.render(this.sc, orth); } return av ? 0 : u.lum.value * u.eM.value * fin;
   }
   depart(t) { return 1 - ss(0, .8, t); }
+  bilan() { const e = [...this.ecarts].sort((a, b) => a - b); return e.length ? e.length + ' images, 95 % sous ' + e[Math.floor(e.length * .95)].toFixed(1) + ' ms, pire ' + e[e.length - 1].toFixed(0) + ', ratées ' + e.filter(x => x > 25).length + ', ' + this.suite.length + ' clés' : ''; }
 }
 export { toileEcran, dessin };

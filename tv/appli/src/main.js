@@ -176,19 +176,30 @@ const poser = s => posees[s] || (posees[s] = new Posee(s, tex, dem));
 async function vueDe(j) { if (!ecrans.has(j.k)) { let v = null; try { const b = await S.reglage('derniere:' + j.k, null); if (b) v = await createImageBitmap(b); } catch (e) { /* pas encore de partie */ } ecrans.set(j.k, v); if (ecrans.size > 24) { const [k, x] = ecrans.entries().next().value; if (k !== j.k) { ecrans.delete(k); if (x) x.close(); } } } return ecrans.get(j.k); }
 /** L'écran de la console suit le jeu choisi ; ailleurs, il garde le dernier jeu de cette machine. */
 function suivreEcran(tout) {
-  clearTimeout(filEcran); const faire = async () => { for (const s of Object.keys(CONSOLES)) {
+  clearTimeout(filEcran); if (rangs.length) for (const s in films) films[s].vouloir(choisi().j.s === s || (!CONSOLES[choisi().j.s] && films[s].voulu > films[s].base)); const faire = async () => { for (const s of Object.keys(CONSOLES)) {
     if (!rangs.some(r => r.c.some(c => c.s === s))) continue; const c = choisi().j, p = poser(s); let j = c.s === s ? c : null; if (!j && p.cle && jeux.some(x => x.k === p.cle)) continue; if (!j) j = jeux.filter(x => x.s === s).sort((a, b) => (b.p || 0) - (a.p || 0))[0]; if (!j) continue;
-    const v = await vueDe(j); if (lan || !rangs.length || c !== choisi().j) return; if (p.cle !== j.k) { const t = dessin(toileEcran(v, face(j), s), true); R.initTexture(t); p.montrer(j.k, t); } const f = films[s]; if (f && c.s === s) { const neuf = f.cle !== j.k; f.preparer(j.k, v, face(j)); if (neuf) { R.initTexture(f.eE); R.initTexture(f.eT); } f.prechauffer(true); } else if (f) f.prechauffer(false);
-  } }; if (tout) return faire().catch(e => noter('écran ' + e.message)); filEcran = setTimeout(() => faire().catch(e => noter('écran ' + e.message)), 260);
+    const v = await vueDe(j); if (lan || !rangs.length || c !== choisi().j) return; if (p.cle !== j.k) { const t = dessin(toileEcran(v, face(j), s), true); R.initTexture(t); p.montrer(j.k, t); } const f = films[s]; if (f && c.s === s) { const neuf = f.cle !== j.k; f.preparer(j.k, v, face(j)); if (neuf) { R.initTexture(f.eE); R.initTexture(f.eT); } }
+  } }; if (tout) return faire().catch(e => noter('écran ' + e.message)); filEcran = setTimeout(() => faire().catch(e => noter('écran ' + e.message)), performance.now() - rentre < 900 ? 900 : 260);
 }
-let montage = false;
-async function chargerFilms() { if (montage) return; montage = true; for (const s of Object.keys(CONSOLES)) { if (films[s] || !jeux.some(j => j.s === s)) continue; try { const f = await Film.charger(s); f.prechauffer(); for (let i = 0; i < 100 && !f.pret(); i++) await attendre(40); films[s] = f; const c = new T.WebGLRenderTarget(8, 8); R.setRenderTarget(c); f.dessiner(R, 0, 0, 0, DOUCE.value); f.arreter(); R.setRenderTarget(null); c.dispose(); noter('cinématique ' + s + ' prête'); dem(); } catch (e) { noter('cinématique ' + s + ' : ' + e.message); } } montage = false; suivreEcran(); }
+let montage = false, rentre = -1e4;
+async function chargerFilms() { // un film à la fois, une fois l'accueil installé
+  if (montage) return; montage = true; await attendre(1200); const ici = rangs.length ? choisi().j.s : null; for (const s of Object.keys(CONSOLES).sort((a, b) => (b === ici) - (a === ici))) { if (films[s] || !jeux.some(j => j.s === s)) continue; try { const f = await Film.charger(s); films[s] = f; suivreEcran(); await attendre(700); } catch (e) { noter('cinématique ' + s + ' : ' + e.message); } } montage = false; suivreEcran();
+}
+/** Dans les moments calmes, prépare une image de cinématique de plus : d'abord la machine choisie, puis le squelette des autres. */
+let calme = 0, pretes = '';
+function preparerFilms() {
+  if (lan || besoin > 0 || ++calme < 14) { if (lan || besoin > 0) calme = 0; return; } calme = 12; const s = rangs.length ? choisi().j.s : null, l = Object.keys(films).sort((a, b) => (b === s) - (a === s));
+  for (const k of l) if (films[k].avancer(R)) return; const t = l.map(k => k + ' ' + films[k].compte()).join(', '); if (t && t !== pretes) { pretes = t; noter('cinématiques prêtes : ' + t); }
+}
+/** Jeu lancé avant que sa cinématique soit prête : on finit de la préparer, une seconde et demie au plus. */
+let presse = null;
+function hater() { const f = films[presse.j.s], t = performance.now() - presse.t; if (!rangs.length || lan || choisi().j !== presse.j || G.enJeu()) { presse = null; return; } if (f && !f.pret() && t < 1500) { f.avancer(R); return; } presse.fini = true; lancer(); presse = null; }
 function lancerFilm(j) {
-  const f = films[j.s]; if (!f || !f.pret() || niveau > 1) return false; f.preparer(j.k, ecrans.get(j.k), face(j)); f.demarrer(); const q = y + 1, n = !rangs[y].c.some(c => c.s === j.s) && rangs[q] && rangs[q].c.some(c => c.s === j.s) ? q : y, r = rangs[n], c = r.c.find(c => c.s === j.s), ici = c ? (c.x - CONSOLES[j.s].centre - GAUCHE + r.x) * 250 : -760, Y = c ? (n - defile) * PLAQUE : 0;
+  const f = films[j.s]; if (CONSOLES[j.s] && !(f && f.pret()) && !(presse && presse.fini)) { if (!presse) { presse = { j, t: performance.now() }; toc(); } return true; } if (!f || !f.pret()) return false; f.preparer(j.k, ecrans.get(j.k), face(j)); f.demarrer(); const q = y + 1, n = !rangs[y].c.some(c => c.s === j.s) && rangs[q] && rangs[q].c.some(c => c.s === j.s) ? q : y, r = rangs[n], c = r.c.find(c => c.s === j.s), ici = c ? (c.x - CONSOLES[j.s].centre - GAUCHE + r.x) * 250 : -760, Y = c ? (n - defile) * PLAQUE : 0;
   lan = { film: f, j, t: 0, t0: 0, r: n, lampe: DOUCE.value.clone().multiplyScalar(c ? .1 + .9 * r.k : 1), posee: c && ici > -700 ? poser(j.s) : null, dx: Math.max(-900, ici), dy: Y }; $('haut').style.opacity = 0; const k = CONSOLES[j.s].choc;
   voix = []; bout('lancement', .65, 0, 0, .46); bout('lancement', .65, k - 1, 1, .5); bout('lancement', .75, k + .12, 2.06, 3); bout('clac', 1, k - .275, 0, 2); suivre(j); besoin = 3; return true;
 }
-function finLancer(annule) { const l = lan; if (!l) return; lan = null; if (l.film) { if (!annule) noter('cinématique : ' + l.film.vus + ' images, ' + l.film.rates + ' en retard' + (l.film.saut > 1 ? ', une sur deux' : '')); l.film.arreter(); if (annule) revenir(); else partir(l.j); besoin = 3; return; } l.tc.dispose(); GL.clear(); l.cart.material.dispose(); l.bo.material.dispose(); if (l.vide) return; if (annule) { revenir(); } else partir(l.j); besoin = 3; }
+function finLancer(annule) { const l = lan; if (!l) return; lan = null; if (l.film) { if (!annule) noter('cinématique ' + l.film.s + ' : ' + l.film.bilan()); l.film.arreter(); if (annule) revenir(); else partir(l.j); besoin = 3; return; } l.tc.dispose(); GL.clear(); l.cart.material.dispose(); l.bo.material.dispose(); if (l.vide) return; if (annule) { revenir(); } else partir(l.j); besoin = 3; }
 let retourLum = 1;
 function scene(l) {
   const t = l.t, h = l.b.h, a = sorti(pct(0, .5, t)), S0_ = 1.1 * (F / (D - .32)) / 250, S = S0_ + (1.62 - S0_) * a, chute = Math.pow(pct(.98, 1.42, t), 2.2), noir = 1 - lisse(2.68, 3.07, t), sc0 = l.sc, cy = 1.72 - l.hc * sc0 - h * .81;
@@ -228,7 +239,7 @@ function ranger(jeux) {
   rangs = lots.map((g, n) => { const r = { n, b: [], p: [], c: [], seul: !!g[0].seul, x: 0, vx: 0, k: n ? 0 : 1, i: 0, ton: new T.Color(TON[g[0].l[0].s][0]) }; let x = GAUCHE; g.forEach(o => { const x0 = x, K = CONSOLES[o.s]; if (K) { r.c.push({ s: o.s, x: x + K.centre }); x += K.place; } o.l.forEach(j => { const w = pas((FORME[j.s] || [1])[0]); r.b.push(new Boite(j, r, x + (w - ECART) / 2)); x += w; }); const p = plaque(o.nom, o.seul ? '' : o.l.length + (o.l.length > 1 ? ' jeux' : ' jeu')); r.p.push({ m: p, a: x0, z: x - ECART }); x += .3; }); r.fin = x - .3 - ECART; return r; });
 }
 const choisi = () => rangs[y].b[rangs[y].i];
-function viser() { const r = rangs[y], b = choisi(); let x = r.cx || 0; if (b.x + x < -2.55) x = -2.55 - b.x; if (b.x + x > 2.55) x = 2.55 - b.x; r.cx = Math.max(Math.min(0, 3.42 - r.fin), Math.min(0, x)); besoin = 3; texte(); }
+function viser() { const r = rangs[y], b = choisi(); let x = r.cx || 0; if (b.x + x < -2.55) x = -2.55 - b.x; if (b.x + x > 2.55) x = 2.55 - b.x; const k = r.c.filter(c => c.x < b.x).pop(); if (k && !r.b.some(o => o.x > k.x && o.x < b.x)) { const g = k.x - CONSOLES[k.s].centre; if (g + x < GAUCHE) x = GAUCHE - g; } r.cx = Math.max(Math.min(0, 3.42 - r.fin), Math.min(0, x)); besoin = 3; texte(); }
 const vif = new T.Color(), tmp = new T.Color(); vif.set('#fff');
 function avancer(dt) {
   let bouge = false; const vers = (a, b, v) => { const d = b - a; if (Math.abs(d) < .0006) return b; bouge = true; return a + d * (1 - Math.exp(-dt * v)); };
@@ -258,7 +269,7 @@ function dessiner() {
 let lent = 0, av = 0, mes = [], suite = false, niveau = 0;
 let calc = 0, calcP = 0, chauffe = 40, pire = 0;
 function mesurer(ms) { // images trop lentes : on allège, d'abord les reflets, puis la finesse
-  if (couture) { if (ms > pire) pire = ms; mes = []; calc = calcP = 0; return; } // pendant la mise en place, on ne juge pas la TV
+  if (lan && lan.film) { lan.film.ecarts.push(ms); mes = []; calc = calcP = 0; return; } if (couture) { if (ms > pire) pire = ms; mes = []; calc = calcP = 0; return; } // pendant la mise en place, on ne juge pas la TV
   if (chauffe > 0) { chauffe--; calc = calcP = 0; return; } mes.push(ms); if (mes.length < 90) return; mes.sort((a, b) => a - b); const med = mes[45], p95 = mes[85]; noter('niveau ' + niveau + ' : ' + med.toFixed(1) + ' ms par image, 95 % sous ' + p95.toFixed(1) + ', pire ' + mes[89].toFixed(0) + ', ratées ' + mes.filter(x => x > 25).length + ' ; calcul ' + (calc / 90).toFixed(1) + ' ms, pire ' + calcP.toFixed(0)); mes = []; calc = calcP = 0; if (med > 21 || p95 > 30) lent++; else lent = 0; if (lent > 1 && niveau < 2) { lent = 0; niveau++; if (niveau === 2) R.setPixelRatio(.75); }
 }
 
@@ -291,7 +302,7 @@ async function charger(garder, avance) {
   const ici = garder && rangs.length ? choisi().j.k : null; if (!jeux.length) { rangs.forEach(r => { r.b.forEach(b => b.jeter()); }); rangs = []; y = 0; return; }
   ranger(jeux); y = Math.min(y, rangs.length - 1); if (ici) rangs.some((r, n) => { const i = r.b.findIndex(b => b.j.k === ici); if (i < 0) return false; y = n; r.i = i; return true; }); defile = y; rangs.forEach((r, n) => { r.k = n === y ? 1 : 0; }); viser(); besoin = 3; if (!visible('ouv')) chargerFilms();
 }
-const revenir = () => { retourLum = 0; $('haut').style.opacity = 1; besoin = 3; };
+const revenir = () => { rentre = performance.now(); chauffe = Math.max(chauffe, 50); retourLum = 0; $('haut').style.opacity = 1; besoin = 3; };
 
 /* ---- petits messages ---- */
 let filMsg = 0;
@@ -497,7 +508,7 @@ const heure = () => { const d = new Date(); if (!window.essaiHeure) eclairer(d.g
 function tour(t) {
   requestAnimationFrame(tour); manettes(); const b = t - av, dt = Math.min(.05, b / 1000 || .016); av = t; if (G.enJeu() || visible('jeu') || !rangs.length || visible('nuit')) { suite = false; return; }
   if (lan) { lan.t = lan.fige ? lan.t : lan.film ? (lan.t0 ? (t - lan.t0) / 1000 : (lan.t0 = t, 0)) : lan.t + dt; besoin = 2; if (lan.t > (lan.film ? lan.film.C.fin : FIN)) finLancer(); } else if (retourLum < 1) { retourLum = Math.min(1, retourLum + dt * 2.2); besoin = 2; } if (!rangs.length) return; for (const s in posees) if (posees[s].avancer(dt)) besoin = 2; if (avancer(dt)) besoin = 2;
-  if (besoin > 0) { besoin--; if (suite && b < 200) mesurer(b); suite = true; const c = performance.now(); dessiner(); const d = performance.now() - c; calc += d; if (d > calcP) calcP = d; } else suite = false;
+  if (besoin > 0) { besoin--; if (suite && b < 200) mesurer(b); suite = true; const c = performance.now(); dessiner(); const d = performance.now() - c; calc += d; if (d > calcP) calcP = d; } else suite = false; if (presse) hater(); else preparerFilms();
 }
 async function depart() {
   noter('ouverture'); await Promise.all([700, 800, 900].map(p => document.fonts.load(p + ' 40px Raleway', 'é'))); await S.ouvrir(); const boites = S.tout('jeux').then(l => toutHabiller(l, (n, t) => { $('ouvT').textContent = 'Je prépare tes boîtes de jeux, une seule fois'; $('ouvI').style.visibility = 'visible'; $('ouvB').style.width = n / t * 100 + '%'; })).catch(e => noter('boîtes : ' + e.message)); await TC.charger(); S.place(); muet = await S.reglage('muet', false); temps = await S.reglage('temps', {}); favoris = new Set(await S.reglage('favoris', [])); await G.lireReglages(); adoucir(!!G.reglages().doux); options.exclus = (await S.reglage('exclus', [])).length; preparerSons();
@@ -508,6 +519,6 @@ async function depart() {
   while (couture) await attendre(300); // la synchronisation attend que l'accueil soit prêt
   if (N.relie()) { try { for (const d of await N.distantes()) { const j = jeux.find(x => x.k === d.k); if (j && d.t > (j.p || 0)) { j.p = d.t; await S.ecrire('jeux', j.k, j); } } } catch (e) { noter('parties en ligne : ' + e.message); } N.envoyerTout(); }
 }
-window.essai = { etat: () => ({ jeux: jeux.map(j => j.t), rangs: rangs.length, choisi: rangs.length ? choisi().j.t : null, jeu: G.enJeu(), lan: !!lan, film: lan && lan.film ? lan.t : 0, films: Object.keys(films), feuille: feuille ? $('fT').textContent : null, relie: N.relie(), rech: rech ? [rech.q, rech.l.map(j => j.t)] : null, nom: $('nom').textContent, det: $('det').textContent, noms: rangs.map(r => r.b.length + (r.seul ? '*' : '')), verrou, msg: $('msg').textContent, badge: badge.t }), S, N, G, eclairer: h => { window.essaiHeure = 1; eclairer(h); besoin = 3; }, filmer: async t => { const l = lan; if (l && l.film) { const n = Math.min(l.film.im.length - 1, Math.floor(t * 60 + .001)); l.film.ici = Math.max(0, n - 2); for (let i = 0; i < 400 && !l.film.pr.get(n); i++) { l.film.suite(); await attendre(20); } l.t = t; l.film.n = -1; l.fige = true; dessiner(); } }, fige: () => { for (let i = 0; i < 90; i++) avancer(.05); dessiner(); } };
+window.essai = { etat: () => ({ jeux: jeux.map(j => j.t), rangs: rangs.length, choisi: rangs.length ? choisi().j.t : null, jeu: G.enJeu(), lan: !!lan, film: lan && lan.film ? lan.t : 0, films: Object.keys(films), feuille: feuille ? $('fT').textContent : null, relie: N.relie(), rech: rech ? [rech.q, rech.l.map(j => j.t)] : null, nom: $('nom').textContent, det: $('det').textContent, noms: rangs.map(r => r.b.length + (r.seul ? '*' : '')), verrou, msg: $('msg').textContent, badge: badge.t }), S, N, G, eclairer: h => { window.essaiHeure = 1; eclairer(h); besoin = 3; }, filmer: t => { const l = lan; if (l && l.film) { l.t = t; l.fige = true; dessiner(); } }, prets: () => Object.keys(films).map(k => [k, films[k].compte(), films[k].voulu]), fige: () => { for (let i = 0; i < 90; i++) avancer(.05); dessiner(); } };
 depart().catch(e => { cache('ouv'); noter('DÉPART ' + (e.stack || e)); montre('vide'); $('videT').textContent = 'Koalarcade n’a pas pu démarrer'; $('videP').textContent = e.message; });
 document.addEventListener('visibilitychange', () => { activite = performance.now(); if (document.hidden) sortie('caché'); else { if (G.enJeu()) menuJeu(); retourEcran(); } });
