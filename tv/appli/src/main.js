@@ -178,7 +178,7 @@ async function vueDe(j) { if (!ecrans.has(j.k)) { let v = null; try { const b = 
 function suivreEcran(tout) {
   clearTimeout(filEcran); const faire = async () => { for (const s of Object.keys(CONSOLES)) {
     if (!rangs.some(r => r.c.some(c => c.s === s))) continue; const c = choisi().j, p = poser(s); let j = c.s === s ? c : null; if (!j && p.cle && jeux.some(x => x.k === p.cle)) continue; if (!j) j = jeux.filter(x => x.s === s).sort((a, b) => (b.p || 0) - (a.p || 0))[0]; if (!j) continue;
-    const v = await vueDe(j); if (lan || !rangs.length || c !== choisi().j) return; if (p.cle !== j.k) { const t = dessin(toileEcran(v, face(j)), true); R.initTexture(t); p.montrer(j.k, t); } const f = films[s]; if (f && c.s === s) { const neuf = f.cle !== j.k; f.preparer(j.k, v, face(j)); if (neuf) { R.initTexture(f.eE); R.initTexture(f.eT); } f.prechauffer(); }
+    const v = await vueDe(j); if (lan || !rangs.length || c !== choisi().j) return; if (p.cle !== j.k) { const t = dessin(toileEcran(v, face(j), s), true); R.initTexture(t); p.montrer(j.k, t); } const f = films[s]; if (f && c.s === s) { const neuf = f.cle !== j.k; f.preparer(j.k, v, face(j)); if (neuf) { R.initTexture(f.eE); R.initTexture(f.eT); } f.prechauffer(true); } else if (f) f.prechauffer(false);
   } }; if (tout) return faire().catch(e => noter('écran ' + e.message)); filEcran = setTimeout(() => faire().catch(e => noter('écran ' + e.message)), 260);
 }
 let montage = false;

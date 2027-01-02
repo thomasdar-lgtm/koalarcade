@@ -3,10 +3,14 @@ import * as T from 'three';
 import GP from './img/gba_pose.webp';
 import GS from './img/gba_socle.webp';
 import GE from './img/gba_ecran.webp';
+import GBCP from './img/gbc_pose.webp';
+import GBCS from './img/gbc_socle.webp';
+import GBCE from './img/gbc_ecran.webp';
 import { noter } from './outils.js';
 /** place prise sur l'étagère, centre de la console, moment du clac et durée, coins de l'écran posé (pixels, étagère du haut) */
-export const CONSOLES = { gba: { place: 1.84, centre: .76, choc: 1.62, fin: 3.5, x0: 0, y0: 270, w: 692, h: 380, ecran: [[215.52, 533.22], [395.35, 524.95], [394.23, 406.49], [215.48, 413.26]], img: [GP, GS, GE] } };
-const IPS = 60, AVANCE = 24, GARDE = 28, LARG = 1920, HAUTE = 1080;
+export const CONSOLES = { gba: { place: 1.84, centre: .76, choc: 1.62, fin: 3.5, x0: 0, y0: 270, w: 692, h: 380, ecran: [[215.52, 533.22], [395.35, 524.95], [394.23, 406.49], [215.48, 413.26]], ecr: [960, 640], eti: [1024, 632], img: [GP, GS, GE] },
+  gbc: { place: 0.9, centre: 0.27, choc: 1.62, fin: 3.5, x0: 0, y0: 205, w: 470, h: 445, ecran: [[129.28, 457.59], [235.07, 453.29], [234.95, 359.98], [129.66, 363.59]], ecr: [960, 864], eti: [1024, 854], img: [GBCP, GBCS, GBCE] } /*suite*/ };
+const IPS = 60, AVANCE = 24, GARDE = 28, VEILLE = 14, LARG = 1920, HAUTE = 1080;
 const borne = x => Math.max(0, Math.min(1, x)), ss = (a, b, t) => { const x = borne((t - a) / (b - a)); return x * x * x * (x * (6 * x - 15) + 10); };
 /** Passage des pixels de l'écran vers l'image d'un quadrilatère. Coins : bas gauche, bas droite, haut droite, haut gauche. */
 export function homographie(q) {
@@ -24,13 +28,13 @@ const dessin = (c, mip) => { const t = new T.CanvasTexture(c); t.flipY = false; 
 const toile = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 function couvrir(g, im, w, h, haut) { const r = Math.max(w / im.width, h / im.height), a = im.width * r, b = im.height * r; g.imageSmoothingQuality = 'high'; g.drawImage(im, (w - a) / 2, (h - b) * haut, a, b); }
 /** Ce que montre l'écran : la dernière image de la partie, sinon la pochette. */
-function toileEcran(vue, face) {
-  const c = toile(960, 640), g = c.getContext('2d'); g.fillRect(0, 0, 960, 640);
-  if (vue) { g.imageSmoothingEnabled = false; const r = Math.min(960 / vue.width, 640 / vue.height), a = vue.width * r, b = vue.height * r; g.drawImage(vue, (960 - a) / 2, (640 - b) / 2, a, b); }
-  else if (face) { g.filter = 'blur(26px) brightness(.55)'; couvrir(g, face, 960, 640, .5); g.filter = 'none'; const r = 600 / face.height; g.imageSmoothingQuality = 'high'; g.drawImage(face, 480 - face.width * r / 2, 20, face.width * r, 600); }
+function toileEcran(vue, face, s) {
+  const [L, H] = CONSOLES[s].ecr, c = toile(L, H), g = c.getContext('2d'); g.fillRect(0, 0, L, H);
+  if (vue) { g.imageSmoothingEnabled = false; const r = Math.min(L / vue.width, H / vue.height), a = vue.width * r, b = vue.height * r; g.drawImage(vue, (L - a) / 2, (H - b) / 2, a, b); }
+  else if (face) { g.filter = 'blur(26px) brightness(.55)'; couvrir(g, face, L, H, .5); g.filter = 'none'; const h = H * .9375, r = h / face.height; g.imageSmoothingQuality = 'high'; g.drawImage(face, (L - face.width * r) / 2, (H - h) / 2, face.width * r, h); }
   return c;
 }
-const toileBoot = () => { const c = toile(960, 640), g = c.getContext('2d'); g.fillRect(0, 0, 960, 640); g.fillStyle = '#fff4e4'; g.font = '900 126px Raleway'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('KOALA', 480, 322); return c; };
+const toileBoot = ([L, H]) => { const c = toile(L, H), g = c.getContext('2d'); g.fillRect(0, 0, L, H); g.fillStyle = '#fff4e4'; g.font = '900 126px Raleway'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('KOALA', L / 2, H / 2 + 2); return c; };
 const teinte = c => { const p = toile(1, 1), g = p.getContext('2d'); g.drawImage(c, 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; return new T.Color(d[0] / 255, d[1] / 255, d[2] / 255); };
 
 /* ---- console posée ---- */
@@ -54,7 +58,7 @@ const films = {};
 export class Film {
   static charger(s) { return films[s] || (films[s] = new Promise((ok, ko) => { const e = document.createElement('script'); e.src = 'cine/' + s + '.js'; e.onload = ok; e.onerror = () => ko(new Error('cinématique absente')); document.head.appendChild(e); }).then(() => new Film(s, window.CINE[s]))); }
   constructor(s, im) {
-    this.s = s; this.im = im; this.C = CONSOLES[s]; this.pr = new Map(); this.cours = 0; this.ici = 0; this.joue = false; this.tex = null; this.n = -1; this.rates = 0; this.saut = 1; this.boot = dessin(toileBoot()); im.forEach(f => { f.H = [f.e[0], f.e[1], f.l[0], f.l[1]].map(homographie); });
+    this.s = s; this.im = im; this.C = CONSOLES[s]; this.pr = new Map(); this.cours = 0; this.ici = 0; this.joue = false; this.tex = null; this.n = -1; this.rates = 0; this.saut = 1; this.garde = VEILLE; this.boot = dessin(toileBoot(this.C.ecr)); im.forEach(f => { f.H = [f.e[0], f.e[1], f.l[0], f.l[1]].map(homographie); });
     const u = this.u = { r: { value: new T.Vector4() }, dec: { value: new T.Vector2() }, m: { value: noire }, hh: { value: new T.Vector2() }, avec: { value: 0 }, op: { value: 1 }, k: { value: new T.Color(1, 1, 1) }, lum: { value: 0 }, eA: { value: noire }, eB: { value: noire }, eM: { value: 0 }, et: { value: noire }, Ea: { value: new T.Matrix3() }, Eb: { value: new T.Matrix3() }, La: { value: new T.Matrix3() }, Lb: { value: new T.Matrix3() } };
     this.sc = new T.Scene(); const m = new T.Mesh(plan, new T.ShaderMaterial({ uniforms: u, ...melange, vertexShader: VS, fragmentShader: `precision highp float;varying vec2 P,v;uniform sampler2D m,et;uniform vec2 hh;uniform vec3 k;uniform float avec,op,lum;uniform mat3 Ea,Eb,La,Lb;${LIN}${ECR}
     vec2 pr(mat3 A,mat3 B,float t){vec3 z=A*vec3(P,1.)*(1.-t)+B*vec3(P,1.)*t;return z.xy/z.z;}
@@ -68,20 +72,21 @@ export class Film {
     if (this.pr.has(i)) return; this.pr.set(i, null); this.cours++;
     try { const b = atob(this.im[i].d), o = new Uint8Array(b.length); for (let j = 0; j < b.length; j++) o[j] = b.charCodeAt(j); const im = await createImageBitmap(new Blob([o], { type: 'image/webp' }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); if (this.pr.has(i)) this.pr.set(i, im); else im.close(); } catch (e) { noter('image ' + i + ' illisible ' + e.message); } this.cours--; this.suite();
   }
-  suite() { const max = this.joue ? Math.min(this.im.length, this.ici + AVANCE) : GARDE; for (let i = this.joue ? this.ici : 0; i < max && this.cours < 3; i++) if (i % this.saut === 0 && !this.pr.has(i)) this.lire(i); }
-  prechauffer() { this.suite(); }
+  suite() { const max = this.joue ? Math.min(this.im.length, this.ici + AVANCE) : this.garde; for (let i = this.joue ? this.ici : 0; i < max && this.cours < 3; i++) if (i % this.saut === 0 && !this.pr.has(i)) this.lire(i); }
+  /** Le film de la machine choisie garde une demi-seconde d'avance ; les autres, juste de quoi partir. */
+  prechauffer(oui) { this.garde = oui ? GARDE : VEILLE; if (!oui && !this.joue) this.pr.forEach((im, i) => { if (i >= VEILLE) { if (im) im.close(); this.pr.delete(i); } }); this.suite(); }
   pret() { for (let i = 0; i < 12; i++) if (!this.pr.get(i)) return false; return true; }
   preparer(cle, vue, face) {
-    if (this.cle === cle) return; this.cle = cle; [this.eE, this.eT].forEach(t => t && t.dispose()); const c = toileEcran(vue, face), e = toile(1024, 632), g = e.getContext('2d'); couvrir(g, face, 1024, 632, .3); this.ton = teinte(c); this.eE = dessin(c, true); this.eT = dessin(e, true); this.u.eA.value = this.u.eB.value = this.eE; this.u.et.value = this.eT; return [this.eE, this.eT];
+    if (this.cle === cle) return; this.cle = cle; [this.eE, this.eT].forEach(t => t && t.dispose()); const c = toileEcran(vue, face, this.s), e = toile(...this.C.eti), g = e.getContext('2d'); couvrir(g, face, ...this.C.eti, .3); this.ton = teinte(c); this.eE = dessin(c, true); this.eT = dessin(e, true); this.u.eA.value = this.u.eB.value = this.eE; this.u.et.value = this.eT; return [this.eE, this.eT];
   }
   demarrer() { this.joue = true; this.ici = 0; this.n = -1; this.rates = 0; this.vus = 0; this.suite(); }
   arreter() { if (this.joue && this.vus > 60 && this.rates > this.vus * .3) this.saut = 2; this.joue = false; // la TV ne suit pas : une image sur deux aux lancements suivants
-    this.pr.forEach((im, i) => { if (i >= GARDE) { if (im) im.close(); this.pr.delete(i); } }); if (this.tex) { this.tex.dispose(); this.tex = null; } this.u.m.value = noire; this.n = -1; this.suite(); }
+    this.pr.forEach((im, i) => { if (i >= this.garde) { if (im) im.close(); this.pr.delete(i); } }); if (this.tex) { this.tex.dispose(); this.tex = null; } this.u.m.value = noire; this.n = -1; this.suite(); }
   /** Dessine l'instant t ; rend l'éclat de l'écran (0 à 1). */
   dessiner(R, t, x0, y0, lampe) {
     const v = Math.min(this.im.length - 1, Math.floor(t * IPS / this.saut + .001) * this.saut), u = this.u; this.ici = v; let n = v; while (n > this.n && !this.pr.get(n)) n--; if (n < v) this.rates++; this.vus++;
     if (n !== this.n && this.pr.get(n)) { const f = this.im[n], x = brute(this.pr.get(n)); R.initTexture(x); if (this.tex) this.tex.dispose(); this.tex = x; this.n = n; u.m.value = x; u.r.value.set(...f.r); u.hh.value.set(f.h[0], f.h[1]); u.avec.value = f.a; [u.Ea.value, u.Eb.value, u.La.value, u.Lb.value] = f.H; }
-    if (this.joue) this.pr.forEach((im, i) => { if (i < n && i >= GARDE) { if (im) im.close(); this.pr.delete(i); } }); this.suite(); if (this.n < 0) return 0;
+    if (this.joue) this.pr.forEach((im, i) => { if (i < n && i >= this.garde) { if (im) im.close(); this.pr.delete(i); } }); this.suite(); if (this.n < 0) return 0;
     const av = t < 1.5; if (av) { u.eA.value = u.eB.value = this.eE; u.eM.value = 0; u.lum.value = .95 * (1 - ss(.3, .95, t)); } else { u.eA.value = this.boot; u.eB.value = this.eE; u.eM.value = ss(2.28, 2.52, t); u.lum.value = ss(1.86, 2.1, t); }
     const fin = 1 - ss(3.28, this.C.fin - .03, t); u.op.value = fin; { const d = this.depart(this.n / IPS); u.dec.value.set(x0 * d, y0 * d); } u.k.value.set(1, 1, 1).lerp(lampe, 1 - ss(.08, .85, t)); R.render(this.sc, orth); return av ? 0 : u.lum.value * u.eM.value * fin;
   }
