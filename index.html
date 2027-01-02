@@ -533,7 +533,7 @@ button.rtLaiton::after{content:"";position:absolute;inset:-12px -14px}button.rtL
 .gb .rtFente::before{background-image:url(img/r3d/fente_gb.webp)}.gbc .rtFente::before{background-image:url(img/r3d/fente_gbc.webp)}.gba .rtFente::before{background-image:url(img/r3d/fente_gba.webp)}
 /* consoles posées et leur film (retro3d.js) */
 .rtCons{position:relative;flex:none;align-self:flex-end;margin:0 calc(var(--b)*.12) calc(var(--b)*.01) 0;pointer-events:none}.rtConsZ{position:absolute;left:0;top:0;width:692px;height:380px;transform-origin:0 0}.rtConsZ>*{position:absolute;left:0;top:0;transform-origin:0 0}.rtConsS{opacity:0}.rtCons.parti .rtConsS{opacity:1}.rtCons.parti .rtConsP,.rtCons.parti .rtConsE{opacity:0;transition:opacity .12s}.rtConsE{opacity:.95}
-#rtIns.film{background:transparent}#rtIns.film>:not(.rtFilm){display:none}.rtFilm{position:absolute;inset:0;width:100%;height:100%}
+#rtIns.film{background:transparent}#rtIns.film>:not(.rtFilm):not(.rtNoir){display:none}.rtFilm,.rtNoir{position:absolute;inset:0;width:100%;height:100%}.rtNoir{background:#000;opacity:0;will-change:opacity}.rtFilmOn #rtMain{visibility:hidden}
 @keyframes rtChoc{0%,83%{transform:none}89%{transform:translateY(8px)}100%{transform:none}}
 /* ---- profil et trophées ---- */
 #vProf{--g:var(--sun)}
@@ -2588,7 +2588,7 @@ img.av{background:radial-gradient(circle at 50% 40%,#ffffff,#c7cdea);padding:3px
 <script src="retro3d.js"></script>
 <script>
 'use strict';
-const APP_VERSION='2.30.0';
+const APP_VERSION='2.30.1';
 document.getElementById('ver').textContent='Koalarcade v'+APP_VERSION;
 document.getElementById('mVer').textContent='Version installée : v'+APP_VERSION;
 
