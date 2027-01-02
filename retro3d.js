@@ -24,7 +24,7 @@
     const im=(u,cl)=>{const i=new Image();i.alt='';i.src=u;i.className=cl;i.width=c.w;i.height=c.h;return i},[L,H]=c.ecr.map(v=>v/2),e=toile(L,H);e.className='rtConsE';
     const m=vers(c.ecran.map(([x,y])=>[x,y-c.y0]));e.style.transform='matrix3d('+[m[0]/L,m[3]/L,0,m[6]/L,m[1]/H,m[4]/H,0,m[7]/H,0,0,1,0,m[2],m[5],0,1].join(',')+')';
     z.append(im(c.socle,'rtConsS'),im(c.pose,'rtConsP'),e);o.append(z);
-    o.cadrer=b=>{const k=b*.003824;o.style.width=(c.d-c.g)*k+'px';o.style.height=(c.sol-c.haut)*k+'px';z.style.transform='translate('+-c.g*k+'px,'+-(c.haut-c.y0)*k+'px) scale('+k+')';o.k=k};
+    o.cadrer=b=>{const k=b*.003824*(innerWidth<600?s==='gba'?.48:.66:1);o.style.width=(c.d-c.g)*k+'px';o.style.marginRight=innerWidth<600?'0':'';o.style.height=(c.sol-c.haut)*k+'px';z.style.transform='translate('+-c.g*k+'px,'+-(c.haut-c.y0)*k+'px) scale('+k+')';o.k=k};
     o.montrer=(k,face)=>{if(o.jeu===k&&o.art===!!face.vraie)return;o.jeu=k;o.art=!!face.vraie;const g=e.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(ecran(face,c.ecr),0,0,L,H)};
     return o;
   }
