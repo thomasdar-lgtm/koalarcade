@@ -22,6 +22,7 @@ def film(TV):
             else: dy=-540
         al=a[...,3]; c=a[...,:3]*al[...,None]; mm=mm[...,:2]*mm[...,3:]
         if 26<=i<34 and dy: r=(i-25)/9; c[:600]*=r; al=al.copy(); al[:600]*=r; mm[:300]*=r
+        if s=='gb' and i>160: u=min(1,(i-160)/21); c*=1-u*u*(3-2*u) # la console passe devant ses lampes : on l'éteint en douceur avant
         Hh,Ww=al.shape; ys,xs=np.where(al>.004); x0,x1,y0,y1=[int(v) for v in (xs.min()//4*4,min(Ww,(xs.max()+5)//4*4),ys.min()//4*4,min(Hh,(ys.max()+5)//4*4))]; w,hh=x1-x0,y1-y0; c=c[y0:y1,x0:x1]; al=al[y0:y1,x0:x1]; mm=mm[y0//2:y0//2+hh//2,x0//2:x0//2+w//2]; R=[round(x0*1.2,1),round(y0*1.2+dy,1),round(w*1.2,1),round(hh*1.2,1)]; boites.append(R); lum.append(float(c.sum()))
         if i>=171:
             red=lambda z,W,H:np.stack([np.asarray(Image.fromarray(z[...,k]).resize((W,H),Image.LANCZOS)) for k in range(z.shape[2])],-1).clip(0,1)

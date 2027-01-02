@@ -6,10 +6,14 @@ import GE from './img/gba_ecran.webp';
 import GBCP from './img/gbc_pose.webp';
 import GBCS from './img/gbc_socle.webp';
 import GBCE from './img/gbc_ecran.webp';
+import GBP from './img/gb_pose.webp';
+import GBS from './img/gb_socle.webp';
+import GBE from './img/gb_ecran.webp';
 import { noter } from './outils.js';
 /** place prise sur l'étagère, centre de la console, moment du clac et durée, coins de l'écran posé (pixels, étagère du haut) */
 export const CONSOLES = { gba: { place: 1.84, centre: .76, choc: 1.62, fin: 3.5, x0: 0, y0: 270, w: 692, h: 380, ecran: [[215.52, 533.22], [395.35, 524.95], [394.23, 406.49], [215.48, 413.26]], ecr: [960, 640], eti: [1024, 632], img: [GP, GS, GE] },
-  gbc: { place: 0.9, centre: 0.27, choc: 1.62, fin: 3.5, x0: 0, y0: 205, w: 470, h: 445, ecran: [[129.28, 457.59], [235.07, 453.29], [234.95, 359.98], [129.66, 363.59]], ecr: [960, 864], eti: [1024, 854], img: [GBCP, GBCS, GBCE] } /*suite*/ };
+  gbc: { place: 0.9, centre: 0.27, choc: 1.62, fin: 3.5, x0: 0, y0: 205, w: 470, h: 445, ecran: [[129.28, 457.59], [235.07, 453.29], [234.95, 359.98], [129.66, 363.59]], ecr: [960, 864], eti: [1024, 854], img: [GBCP, GBCS, GBCE] },
+  gb: { place: 1.0, centre: 0.32, choc: 1.62, fin: 3.5, x0: 0, y0: 205, w: 470, h: 445, ecran: [[133.78, 446.54], [255.54, 441.69], [255.29, 334.4], [134.2, 338.35]], ecr: [960, 864], eti: [1024, 854], img: [GBP, GBS, GBE] } /*suite*/ };
 const IPS = 60, AVANCE = 24, GARDE = 28, VEILLE = 14, LARG = 1920, HAUTE = 1080;
 const borne = x => Math.max(0, Math.min(1, x)), ss = (a, b, t) => { const x = borne((t - a) / (b - a)); return x * x * x * (x * (6 * x - 15) + 10); };
 /** Passage des pixels de l'écran vers l'image d'un quadrilatère. Coins : bas gauche, bas droite, haut droite, haut gauche. */
